@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>A Letter for Gladys</title>
+	<style>
+		:root {
+			--ink: #28231f;
+			--muted-ink: #786e66;
+			--paper: #fffdf8;
+			--desk: #d9d1c5;
+			--rule: #d8cfc2;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		html {
+			background: var(--desk);
+		}
+
+		body {
+			margin: 0;
+			color: var(--ink);
+			background:
+				radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.42), transparent 28rem),
+				linear-gradient(135deg, #d9d1c5, #c9c0b4);
+			font-family: "Times New Roman", Times, serif;
+			padding: 3rem 1.5rem;
+		}
+
+		.letter {
+			display: grid;
+			gap: 2rem;
+			justify-items: center;
+		}
+
+		.page {
+			width: 210mm;
+			height: 297mm;
+			position: relative;
+			overflow: hidden;
+			padding: 25mm 24mm 24mm;
+			background: var(--paper);
+			box-shadow: 0 1.2rem 2.8rem rgba(58, 48, 40, 0.2);
+		}
+
+		.page::before {
+			content: "";
+			position: absolute;
+			inset: 14mm;
+			border: 1px solid rgba(216, 207, 194, 0.58);
+			pointer-events: none;
+		}
+
+		.page-content {
+			position: relative;
+			z-index: 1;
+		}
+
+		.eyebrow {
+			margin: 0 0 11mm;
+			color: var(--muted-ink);
+			font-size: 0.72rem;
+			font-weight: 500;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+		}
+
+		.date {
+			margin: 0 0 11mm;
+			color: var(--muted-ink);
+			font-size: 0.95rem;
+		}
+
+		h1 {
+			margin: 0 0 6mm;
+			font-family: "Times New Roman", Times, serif;
+			font-size: 3.8rem;
+			font-weight: 600;
+			line-height: 0.9;
+		}
+
+		.salutation {
+			margin: 0 0 9mm;
+			font-family: "Times New Roman", Times, serif;
+			font-size: 1.55rem;
+			font-weight: 600;
+		}
+
+		.letter-copy {
+			max-width: 160mm;
+			margin: 0 auto;
+			font-size: 1.02rem;
+			line-height: 1.65;
+			text-align: justify;
+		}
+
+		.letter-copy p {
+			margin: 0 0 5.2mm;
+			text-indent: 1.27cm;
+		}
+
+		.closing-mark {
+			width: 25mm;
+			margin-top: 9mm;
+			border-top: 1px solid var(--rule);
+		}
+
+		.final-page {
+			display: grid;
+			place-items: center;
+			padding: 25mm;
+			text-align: center;
+		}
+
+		.final-page .page-content {
+			max-width: 130mm;
+		}
+
+		.final-page p {
+			margin: 0;
+			font-family: "Times New Roman", Times, serif;
+			font-size: 2.35rem;
+			font-weight: 600;
+			line-height: 1.15;
+		}
+
+		@media print {
+			@page {
+				size: A4;
+				margin: 0;
+			}
+
+			html,
+			body {
+				background: white;
+			}
+
+			body {
+				padding: 0;
+			}
+
+			.letter {
+				display: block;
+			}
+
+			.page {
+				margin: 0;
+				box-shadow: none;
+				break-after: page;
+			}
+
+			.page:last-child {
+				break-after: auto;
+			}
+		}
+
+		@media screen and (max-width: 850px) {
+			body {
+				padding: 1rem 0;
+				overflow-x: auto;
+			}
+
+			.letter {
+				gap: 1rem;
+			}
+
+			.page {
+				padding: 18mm 16mm;
+			}
+
+			h1 {
+				font-size: clamp(2.8rem, 12vw, 3.8rem);
+			}
+
+			.letter-copy {
+				font-size: 1rem;
+			}
+
+			.final-page p {
+				font-size: clamp(2rem, 9vw, 2.35rem);
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="letter" aria-label="A five-page letter for Gladys">
+		<section class="page" aria-label="Page 1">
+			<div class="page-content">
+				<p class="eyebrow">A little note for you</p>
+				<p class="date">9/2/2026</p>
+				<h1>Hi, glad!</h1>
+				<p class="salutation">Congratulations sa pinning ceremony mo!</p>
+				<div class="letter-copy">
+					<p>I wanted to apologize earlier for everything I've done to you and saying congratulations while hugging you kaya me nag-ask nung hug hahaha.</p>
+					<p>Pero ayun, congratulations sa panibagong achievement na naman! Next na ang graduation, wow! You've grown so well, so magaling, so bright, so kind, so awesome, so cool, so amazing, so astig, and so on and so forth (wala nang maisip na words) hahahaha basta alam mo na yan.</p>
+					<p>Again, I'm so so proud of you sa lahat ng na achieve at na accomplish mo sa buhay. Keep doing good and great, lahat ng sacrifices mo pangako maganda magiging bunga niyan. And to add lang, if there are mean to you or hindi naniniwala sayo, hayaan mo lang sila, fuck 'em all hahahaha eme.</p>
+					<p>Earlier, I really really wanted to hug you kasi feel ko iyon na yung huling pagkikita natin, and na-miss din kasi kita kahit alam kong mali na hahahaha.</p>
+					<div class="closing-mark" aria-hidden="true"></div>
+				</div>
+			</div>
+		</section>
+
+		<section class="page" aria-label="Page 2"></section>
+		<section class="page" aria-label="Page 3"></section>
+		<section class="page" aria-label="Page 4"></section>
+
+		<section class="page final-page" aria-label="Page 5">
+			<div class="page-content">
+				<p>If there's still a chance someday na pwedeng maging tayo, can we still try again?</p>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

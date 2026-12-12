@@ -1,0 +1,289 @@
+// PiperSmart MongoDB schema, modeled in DBML for https://dbdiagram.io
+// This documents Mongoose model structure, not the current database records/data.
+// Collection names use Mongoose's default pluralization. MongoDB refs are logical ObjectId refs,
+// not enforced foreign keys. Embedded objects/arrays are represented as json columns.
+// The two backends share MongoDB but have schema differences; see notes on affected tables.
+
+Table users {
+  _id ObjectId [pk]
+  name varchar [not null]
+  email varchar [not null, unique]
+  password varchar [not null, note: 'Excluded from queries by default']
+  avatar json [note: '{ public_id: string, url: string }']
+  contact varchar
+  address json [note: '{ city, barangay, street, zipcode: string }']
+  role varchar [note: 'enum: user, admin']
+  isActive boolean
+  isDeleted boolean
+  isVerified boolean
+  friends json [note: 'ObjectId[] refs users._id']
+  friendRequests json [note: '[{ from: ObjectId ref users._id, status, createdAt }]']
+  emailVerificationToken varchar
+  emailVerificationExpire timestamp
+  resetPasswordToken varchar
+  resetPasswordExpire timestamp
+  createdAt timestamp
+  firebaseUID varchar [note: 'Web backend only']
+  authProvider varchar [note: 'Web only; enum: local, firebase-email, google, facebook']
+  lastOnline timestamp [note: 'Web backend only']
+  __v int
+}
+
+Table chats {
+  _id ObjectId [pk]
+  participants json [not null, note: 'ObjectId[] refs users._id; many-to-many participants']
+  lastMessage varchar
+  lastMessageBy ObjectId [note: 'Optional ref users._id']
+  lastMessageTime timestamp
+  isActive boolean
+  settings json [note: 'Web only: { bgColor, bgImage, nickname }']
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table messages {
+  _id ObjectId [pk]
+  chatId varchar [not null, note: 'String in schema; not declared as a Chat ref']
+  sender ObjectId [not null]
+  content varchar
+  isRead boolean
+  readAt timestamp
+  isEdited boolean
+  editedAt timestamp
+  attachment json [note: 'Backend only: { url, type, cloudinaryId }']
+  reactions json [note: 'Backend only: [{ userId: ObjectId ref users._id, emoji }]']
+  imageUrl varchar [note: 'Web only']
+  isDeleted boolean [note: 'Web only']
+  replyTo ObjectId [note: 'Web only; optional self-reference to messages._id']
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table notifications {
+  _id ObjectId [pk]
+  userId ObjectId [not null]
+  type varchar [not null, note: 'Enum differs between backends; backend includes friend_post']
+  title varchar [not null]
+  message varchar [not null]
+  severity varchar [note: 'enum: info, warning, critical']
+  read boolean
+  actionUrl varchar
+  data json
+  createdAt timestamp [note: 'TTL index expires after 30 days']
+  __v int
+}
+
+Table forumthreads {
+  _id ObjectId [pk]
+  title varchar [not null]
+  description varchar [not null, note: 'Backend max 300 chars; web has no max']
+  category varchar [note: 'enum: Disease ID, Best Practices, Regional Tips, Equipment, Success Stories, General']
+  images json [note: '[{ url, publicId }]']
+  createdBy ObjectId [not null]
+  status varchar [note: 'enum: draft, published']
+  likes json [note: 'ObjectId[] refs users._id']
+  likesCount int
+  views int
+  repliesCount int
+  lastActivity timestamp
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table forumposts {
+  _id ObjectId [pk]
+  threadId ObjectId [not null]
+  content varchar [not null, note: 'Backend max 300 chars; web has no max']
+  images json [note: '[{ url, publicId }]']
+  createdBy ObjectId [not null]
+  status varchar [note: 'enum: draft, published']
+  likes json [note: 'ObjectId[] refs users._id']
+  likesCount int
+  isEdited boolean
+  editedAt timestamp
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table postinteractions {
+  _id ObjectId [pk]
+  postId ObjectId [not null]
+  userId ObjectId [not null]
+  interactionType varchar [note: 'enum: interested, uninterested, none']
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+
+  indexes {
+    (postId, userId) [unique]
+  }
+}
+
+Table threadinteractions {
+  _id ObjectId [pk]
+  threadId ObjectId [not null]
+  userId ObjectId [not null]
+  interactionType varchar [note: 'enum: interested, uninterested, none']
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+
+  indexes {
+    (threadId, userId) [unique]
+  }
+}
+
+Table savedposts {
+  _id ObjectId [pk]
+  postId ObjectId [not null]
+  userId ObjectId [not null]
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+
+  indexes {
+    (postId, userId) [unique]
+  }
+}
+
+Table savedthreads {
+  _id ObjectId [pk]
+  threadId ObjectId [not null]
+  userId ObjectId [not null]
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+
+  indexes {
+    (threadId, userId) [unique]
+  }
+}
+
+Table postreports {
+  _id ObjectId [pk]
+  postId ObjectId [not null]
+  reportedBy ObjectId [not null]
+  reason varchar [not null]
+  status varchar [note: 'enum: pending, reviewed, dismissed, action-taken']
+  adminNotes varchar
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table threadreports {
+  _id ObjectId [pk]
+  threadId ObjectId [not null]
+  reportedBy ObjectId [not null]
+  reason varchar [not null]
+  status varchar [note: 'enum: pending, reviewed, dismissed, action-taken']
+  adminNotes varchar
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+Table bungaanalyses {
+  _id ObjectId [pk]
+  user ObjectId [not null]
+  image json [not null, note: '{ public_id: string, url: string }']
+  results json [not null, note: '{ ripeness, ripeness_percentage, health_class, health_percentage, confidence, market_grade }']
+  processingTime float
+  createdAt timestamp
+  __v int
+}
+
+Table leafanalyses {
+  _id ObjectId [pk]
+  user ObjectId [not null]
+  image json [not null, note: '{ public_id: string, url: string }']
+  results json [not null, note: '{ disease, confidence, detections: [{ class, confidence, bbox: number[] }] }']
+  processingTime float
+  createdAt timestamp
+  __v int
+}
+
+Table notes {
+  _id ObjectId [pk]
+  user ObjectId [not null]
+  title varchar [not null]
+  content text
+  isCompleted boolean
+  color varchar
+  createdAt timestamp
+  updatedAt timestamp
+  __v int
+}
+
+Table savedlocations {
+  _id ObjectId [pk]
+  userId ObjectId [not null]
+  farm json [note: '{ id: number, name, latitude, longitude, address, location, specialty }']
+  userNotes varchar
+  tags json [note: 'string[]']
+  isFavorite boolean
+  visitCount int
+  lastVisited timestamp
+  rating float [note: '0 to 5']
+  accessibilityRating float [note: '1 to 5 or null']
+  savedAt timestamp
+  createdAt timestamp [note: 'Added by timestamps option']
+  updatedAt timestamp [note: 'Explicit path and timestamps-managed field']
+  __v int
+}
+
+Table macromappings {
+  _id ObjectId [pk]
+  user ObjectId [not null]
+  name varchar [not null]
+  displayName varchar
+  locationDetails json [note: '{ street, village, town, city, county, state, country, postalcode }']
+  latitude float [not null]
+  longitude float [not null]
+  weather json [note: '{ temp, humidity, rainProbability, windSpeed, condition }']
+  elevation float
+  annualRainfall float
+  soilPH float
+  score float [not null]
+  scoreFactors json [note: '{ temperature, humidity, rainfall, elevation, soilPH, latitude }']
+  rating varchar [not null, note: 'enum: Excellent, Good, Fair, Poor, Unsuitable']
+  recommendations json [note: '[{ title, message, type }]']
+  timestamp timestamp
+  createdAt timestamp [not null]
+  updatedAt timestamp [not null]
+  __v int
+}
+
+// Scalar ObjectId refs declared in Mongoose schemas.
+Ref: chats.lastMessageBy > users._id
+Ref: messages.sender > users._id
+Ref: messages.replyTo > messages._id
+Ref: notifications.userId > users._id
+Ref: forumthreads.createdBy > users._id
+Ref: forumposts.threadId > forumthreads._id
+Ref: forumposts.createdBy > users._id
+Ref: postinteractions.postId > forumposts._id
+Ref: postinteractions.userId > users._id
+Ref: threadinteractions.threadId > forumthreads._id
+Ref: threadinteractions.userId > users._id
+Ref: savedposts.postId > forumposts._id
+Ref: savedposts.userId > users._id
+Ref: savedthreads.threadId > forumthreads._id
+Ref: savedthreads.userId > users._id
+Ref: postreports.postId > forumposts._id
+Ref: postreports.reportedBy > users._id
+Ref: threadreports.threadId > forumthreads._id
+Ref: threadreports.reportedBy > users._id
+Ref: bungaanalyses.user > users._id
+Ref: leafanalyses.user > users._id
+Ref: notes.user > users._id
+Ref: savedlocations.userId > users._id
+Ref: macromappings.user > users._id
+
+// Array refs are kept as JSON because MongoDB stores them in arrays:
+// users.friends[], users.friendRequests[].from, chats.participants[],
+// forumthreads.likes[], forumposts.likes[], messages.reactions[].userId.
