@@ -85,8 +85,8 @@ export default function UserProfileCard({
         </div>
 
         {user?.address && (() => {
-          const { city, barangay, street, zipcode } = user.address;
-          const hasAny = city || barangay || street || zipcode;
+          const { region, province, city, barangay, street, zipcode } = user.address;
+          const hasAny = region || province || city || barangay || street || zipcode;
           if (!hasAny) {
             return (
               <div className="profile-address-section">
@@ -100,7 +100,15 @@ export default function UserProfileCard({
               <h3 className="profile-section-title">📍 Address</h3>
               <div className="profile-address-grid">
                 <div className="profile-address-item">
-                  <p className="profile-info-label">City</p>
+                  <p className="profile-info-label">Region</p>
+                  <p className="profile-info-value">{region || '-'}</p>
+                </div>
+                <div className="profile-address-item">
+                  <p className="profile-info-label">Province</p>
+                  <p className="profile-info-value">{province || '-'}</p>
+                </div>
+                <div className="profile-address-item">
+                  <p className="profile-info-label">City / Municipality</p>
                   <p className="profile-info-value">{city || '-'}</p>
                 </div>
                 <div className="profile-address-item">

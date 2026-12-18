@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -31,14 +36,14 @@ export default function IndexScreen({ navigation }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [user, setUser] = useState(null);
   const drawerSlideAnim = React.useRef(new Animated.Value(-280)).current;
-  
+
   // Pulse animation for FAB
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   // Carousel State
   const [currentSlide, setCurrentSlide] = useState(0);
   const carouselTimerRef = useRef(null);
-  
+
   // Recent Activity Toggle
   const [showRecentActivity, setShowRecentActivity] = useState(false);
 
@@ -82,7 +87,7 @@ export default function IndexScreen({ navigation }) {
       setUser(userData);
     };
     fetchUser();
-    
+
     // Start pulse animation
     Animated.loop(
       Animated.sequence([
@@ -176,8 +181,8 @@ export default function IndexScreen({ navigation }) {
 
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.primary} />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="dark-content" backgroundColor={colors.primary} />
 
       <MobileHeader
         navigation={navigation}
@@ -190,32 +195,32 @@ export default function IndexScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View pointerEvents="none" style={styles.backgroundDecor}>
-          <View style={styles.decorCircleA} />
-          <View style={styles.decorCircleB} />
-        </View>
+        <AppView pointerEvents="none" style={styles.backgroundDecor}>
+          <AppView style={styles.decorCircleA} />
+          <AppView style={styles.decorCircleB} />
+        </AppView>
         {/* Welcome Section */}
-        <View style={styles.welcomeCard}>
-          <View style={styles.welcomeSection}>
-            <View style={styles.welcomeLeft}>
-              <Text style={styles.greetingText}>{getGreeting()},</Text>
-              <Text style={styles.userNameText}>{user ? user.name.split(' ')[0] : 'Guest'}</Text>
-              <View style={styles.statusIndicator}>
-                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-                <Text style={styles.statusText}>System Online</Text>
-              </View>
-            </View>
-            <View style={styles.welcomeRight}>
-              <Text style={styles.dateText}>{new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
-              <View style={styles.weatherBadge}>
+        <AppView style={styles.welcomeCard}>
+          <AppView style={styles.welcomeSection}>
+            <AppView style={styles.welcomeLeft}>
+              <AppText style={styles.greetingText}>{getGreeting()},</AppText>
+              <AppText style={styles.userNameText}>{user ? user.name.split(' ')[0] : 'Guest'}</AppText>
+              <AppView style={styles.statusIndicator}>
+                <AppView style={[styles.statusDot, { backgroundColor: colors.success }]} />
+                <AppText style={styles.statusText}>System Online</AppText>
+              </AppView>
+            </AppView>
+            <AppView style={styles.welcomeRight}>
+              <AppText style={styles.dateText}>{new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</AppText>
+              <AppView style={styles.weatherBadge}>
                 <Feather name="sun" size={20} color={colors.warning} />
-                <Text style={styles.weatherText}>28 C</Text>
-              </View>
-            </View>
-          </View>
-        </View>
+                <AppText style={styles.weatherText}>28 C</AppText>
+              </AppView>
+            </AppView>
+          </AppView>
+        </AppView>
         {/* Image Slides / Carousel */}
-        <View style={styles.carouselContainer}>
+        <AppView style={styles.carouselContainer}>
           <ImageBackground
             source={slides[currentSlide].image}
             style={styles.carouselSlide}
@@ -226,14 +231,14 @@ export default function IndexScreen({ navigation }) {
               colors={['rgba(14, 59, 46, 0.1)', 'rgba(14, 59, 46, 0.7)']}
               style={styles.carouselOverlay}
             />
-            <View style={styles.carouselContent}>
-              <Text style={styles.carouselTitle}>{slides[currentSlide].title}</Text>
-              <Text style={styles.carouselDescription}>{slides[currentSlide].description}</Text>
-            </View>
+            <AppView style={styles.carouselContent}>
+              <AppText style={styles.carouselTitle}>{slides[currentSlide].title}</AppText>
+              <AppText style={styles.carouselDescription}>{slides[currentSlide].description}</AppText>
+            </AppView>
             {/* Carousel Indicators */}
-            <View style={styles.indicatorsContainer}>
+            <AppView style={styles.indicatorsContainer}>
               {slides.map((_, index) => (
-                <View
+                <AppView
                   key={index}
                   style={[
                     styles.indicator,
@@ -241,38 +246,38 @@ export default function IndexScreen({ navigation }) {
                   ]}
                 />
               ))}
-            </View>
+            </AppView>
           </ImageBackground>
-        </View>
+        </AppView>
 
         {/* About PiperSmart Introduction Card */}
-        <View style={styles.introCard}>
-          <View style={styles.introHeader}>
-            <View style={styles.introIcon}>
+        <AppView style={styles.introCard}>
+          <AppView style={styles.introHeader}>
+            <AppView style={styles.introIcon}>
               <Feather name="shield" size={24} color={colors.primary} />
-            </View>
-            <Text style={styles.introTitle}>About PiperSmart</Text>
-          </View>
-          <Text style={styles.introText}>
+            </AppView>
+            <AppText style={styles.introTitle}>About PiperSmart</AppText>
+          </AppView>
+          <AppText style={styles.introText}>
             Your advanced AI companion for black pepper farming. Detect diseases early, get expert advice, and manage your crops efficiently.
-          </Text>
-        </View>
+          </AppText>
+        </AppView>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.testMapButton}
           onPress={() => navigation.navigate('TestMap')}
           activeOpacity={0.85}
         >
           <Feather name="map" size={18} color="#FFFFFF" />
-          <Text style={styles.testMapButtonText}>Open Test Map</Text>
+          <AppText style={styles.testMapButtonText}>Open Test Map</AppText>
           <Feather name="arrow-right" size={16} color="#FFFFFF" />
-        </TouchableOpacity>
+        </AppTouchableOpacity>
 
         {/* Main Functions - Bento Grid Layout */}
-        <View style={styles.bentoGrid}>
+        <AppView style={styles.bentoGrid}>
           {/* Main Action Card - Leaf Analysis */}
-          <TouchableOpacity 
-            style={styles.mainCard} 
+          <AppTouchableOpacity
+            style={styles.mainCard}
             onPress={() => handleNavigation('LeafAnalysis')}
             activeOpacity={0.9}
           >
@@ -285,169 +290,169 @@ export default function IndexScreen({ navigation }) {
                 colors={['rgba(14, 59, 46, 0.2)', 'rgba(14, 59, 46, 0.75)']}
                 style={styles.mainCardOverlay}
               />
-              <View style={styles.mainCardContent}>
-                <View style={styles.mainCardHeader}>
-                  <View style={styles.iconCircle}>
+              <AppView style={styles.mainCardContent}>
+                <AppView style={styles.mainCardHeader}>
+                  <AppView style={styles.iconCircle}>
                     <Feather name="camera" size={24} color={colors.primary} />
-                  </View>
-                  <View style={styles.liveBadge}>
-                    <View style={styles.liveDot} />
-                    <Text style={styles.liveText}>AI READY</Text>
-                  </View>
-                </View>
-                <View>
-                  <Text style={styles.mainCardTitle}>Start Detection</Text>
-                  <Text style={styles.mainCardSubtitle}>Scan peppercorns and leaves</Text>
-                </View>
-              </View>
+                  </AppView>
+                  <AppView style={styles.liveBadge}>
+                    <AppView style={styles.liveDot} />
+                    <AppText style={styles.liveText}>AI READY</AppText>
+                  </AppView>
+                </AppView>
+                <AppView>
+                  <AppText style={styles.mainCardTitle}>Start Detection</AppText>
+                  <AppText style={styles.mainCardSubtitle}>Scan peppercorns and leaves</AppText>
+                </AppView>
+              </AppView>
             </ImageBackground>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
           {/* Secondary Features Grid */}
-          <View style={styles.gridRow}>
-            <TouchableOpacity 
-              style={[styles.gridCard, { backgroundColor: colors.cardBg }]} 
+          <AppView style={styles.gridRow}>
+            <AppTouchableOpacity
+              style={[styles.gridCard, { backgroundColor: colors.cardBg }]}
               onPress={() => handleNavigation('PiperKnowledge')}
             >
-              <View style={[styles.gridIcon, { backgroundColor: '#E3F2FD' }]}>
+              <AppView style={[styles.gridIcon, { backgroundColor: '#E3F2FD' }]}>
                 <Feather name="book-open" size={24} color="#1565C0" />
-              </View>
-              <Text style={styles.gridTitle}>Knowledge</Text>
-              <Text style={styles.gridSubtitle}>Pepper guide</Text>
-            </TouchableOpacity>
+              </AppView>
+              <AppText style={styles.gridTitle}>Knowledge</AppText>
+              <AppText style={styles.gridSubtitle}>Pepper guide</AppText>
+            </AppTouchableOpacity>
 
-            <TouchableOpacity 
-              style={[styles.gridCard, { backgroundColor: colors.cardBg }]} 
+            <AppTouchableOpacity
+              style={[styles.gridCard, { backgroundColor: colors.cardBg }]}
               onPress={() => handleNavigation('Forum')}
             >
-              <View style={[styles.gridIcon, { backgroundColor: '#FFF3E0' }]}>
+              <AppView style={[styles.gridIcon, { backgroundColor: '#FFF3E0' }]}>
                 <Feather name="users" size={24} color="#EF6C00" />
-              </View>
-              <Text style={styles.gridTitle}>Community</Text>
-              <Text style={styles.gridSubtitle}>Ask experts</Text>
-            </TouchableOpacity>
-          </View>
+              </AppView>
+              <AppText style={styles.gridTitle}>Community</AppText>
+              <AppText style={styles.gridSubtitle}>Ask experts</AppText>
+            </AppTouchableOpacity>
+          </AppView>
 
-          <View style={styles.gridRow}>
-            <TouchableOpacity 
-              style={[styles.gridCard, { backgroundColor: colors.cardBg }]} 
+          <AppView style={styles.gridRow}>
+            <AppTouchableOpacity
+              style={[styles.gridCard, { backgroundColor: colors.cardBg }]}
               onPress={() => handleNavigation('TestMap')}
             >
-              <View style={[styles.gridIcon, { backgroundColor: '#EAF4EF' }]}>
+              <AppView style={[styles.gridIcon, { backgroundColor: '#EAF4EF' }]}>
                 <Feather name="map" size={24} color="#2E7D32" />
-              </View>
-              <Text style={styles.gridTitle}>Farm Map</Text>
-              <Text style={styles.gridSubtitle}>Track crops & weather</Text>
-            </TouchableOpacity>
+              </AppView>
+              <AppText style={styles.gridTitle}>Farm Map</AppText>
+              <AppText style={styles.gridSubtitle}>Track crops & weather</AppText>
+            </AppTouchableOpacity>
 
-            <TouchableOpacity 
-              style={[styles.gridCard, { backgroundColor: colors.cardBg }]} 
+            <AppTouchableOpacity
+              style={[styles.gridCard, { backgroundColor: colors.cardBg }]}
               onPress={() => handleNavigation('Messenger')}
             >
-              <View style={[styles.gridIcon, { backgroundColor: '#F3E5F5' }]}>
+              <AppView style={[styles.gridIcon, { backgroundColor: '#F3E5F5' }]}>
                 <Feather name="message-circle" size={24} color="#7B1FA2" />
-              </View>
-              <Text style={styles.gridTitle}>Messages</Text>
-              <Text style={styles.gridSubtitle}>Chat & discuss</Text>
-            </TouchableOpacity>
-          </View>
-          
+              </AppView>
+              <AppText style={styles.gridTitle}>Messages</AppText>
+              <AppText style={styles.gridSubtitle}>Chat & discuss</AppText>
+            </AppTouchableOpacity>
+          </AppView>
+
           {/* About & Contact Row (Public Access) */}
-          <View style={styles.gridRow}>
-             <TouchableOpacity 
-              style={[styles.smallCard, { backgroundColor: colors.cardBg }]} 
+          <AppView style={styles.gridRow}>
+             <AppTouchableOpacity
+              style={[styles.smallCard, { backgroundColor: colors.cardBg }]}
               onPress={() => navigation.navigate('About')}
             >
               <Feather name="info" size={20} color={colors.textLight} />
-              <Text style={styles.smallCardText}>About</Text>
-            </TouchableOpacity>
-             <TouchableOpacity 
-              style={[styles.smallCard, { backgroundColor: colors.cardBg }]} 
+              <AppText style={styles.smallCardText}>About</AppText>
+            </AppTouchableOpacity>
+             <AppTouchableOpacity
+              style={[styles.smallCard, { backgroundColor: colors.cardBg }]}
               onPress={() => navigation.navigate('Contact')}
             >
               <Feather name="mail" size={20} color={colors.textLight} />
-              <Text style={styles.smallCardText}>Contact</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+              <AppText style={styles.smallCardText}>Contact</AppText>
+            </AppTouchableOpacity>
+          </AppView>
+        </AppView>
 
         {/* How It Works - Horizontal Scroll */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>How It Works</Text>
+        <AppView style={styles.section}>
+          <AppText style={styles.sectionTitle}>How It Works</AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stepsContainer}>
-            <View style={styles.stepCard}>
-              <View style={[styles.stepNumber, { backgroundColor: '#E3F2FD' }]}>
-                <Text style={[styles.stepNumberText, { color: '#1565C0' }]}>1</Text>
-              </View>
-              <Text style={styles.stepTitle}>Capture</Text>
-              <Text style={styles.stepDesc}>Take a photo of the leaf</Text>
-            </View>
-            <View style={styles.stepCard}>
-              <View style={[styles.stepNumber, { backgroundColor: '#EAF4EF' }]}>
-                <Text style={[styles.stepNumberText, { color: '#2E7D32' }]}>2</Text>
-              </View>
-              <Text style={styles.stepTitle}>Upload</Text>
-              <Text style={styles.stepDesc}>Submit to PiperSmart AI</Text>
-            </View>
-            <View style={styles.stepCard}>
-              <View style={[styles.stepNumber, { backgroundColor: '#FFF3E0' }]}>
-                <Text style={[styles.stepNumberText, { color: '#EF6C00' }]}>3</Text>
-              </View>
-              <Text style={styles.stepTitle}>Analyze</Text>
-              <Text style={styles.stepDesc}>Get instant diagnosis</Text>
-            </View>
-            <View style={styles.stepCard}>
-              <View style={[styles.stepNumber, { backgroundColor: '#F3E5F5' }]}>
-                <Text style={[styles.stepNumberText, { color: '#7B1FA2' }]}>4</Text>
-              </View>
-              <Text style={styles.stepTitle}>Act</Text>
-              <Text style={styles.stepDesc}>Follow expert advice</Text>
-            </View>
+            <AppView style={styles.stepCard}>
+              <AppView style={[styles.stepNumber, { backgroundColor: '#E3F2FD' }]}>
+                <AppText style={[styles.stepNumberText, { color: '#1565C0' }]}>1</AppText>
+              </AppView>
+              <AppText style={styles.stepTitle}>Capture</AppText>
+              <AppText style={styles.stepDesc}>Take a photo of the leaf</AppText>
+            </AppView>
+            <AppView style={styles.stepCard}>
+              <AppView style={[styles.stepNumber, { backgroundColor: '#EAF4EF' }]}>
+                <AppText style={[styles.stepNumberText, { color: '#2E7D32' }]}>2</AppText>
+              </AppView>
+              <AppText style={styles.stepTitle}>Upload</AppText>
+              <AppText style={styles.stepDesc}>Submit to PiperSmart AI</AppText>
+            </AppView>
+            <AppView style={styles.stepCard}>
+              <AppView style={[styles.stepNumber, { backgroundColor: '#FFF3E0' }]}>
+                <AppText style={[styles.stepNumberText, { color: '#EF6C00' }]}>3</AppText>
+              </AppView>
+              <AppText style={styles.stepTitle}>Analyze</AppText>
+              <AppText style={styles.stepDesc}>Get instant diagnosis</AppText>
+            </AppView>
+            <AppView style={styles.stepCard}>
+              <AppView style={[styles.stepNumber, { backgroundColor: '#F3E5F5' }]}>
+                <AppText style={[styles.stepNumberText, { color: '#7B1FA2' }]}>4</AppText>
+              </AppView>
+              <AppText style={styles.stepTitle}>Act</AppText>
+              <AppText style={styles.stepDesc}>Follow expert advice</AppText>
+            </AppView>
           </ScrollView>
-        </View>
+        </AppView>
 
         {/* Recent Activity Section with Toggle */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <TouchableOpacity onPress={() => setShowRecentActivity(!showRecentActivity)}>
-              <Feather 
-                name={showRecentActivity ? 'chevron-up' : 'chevron-down'} 
-                size={24} 
-                color={colors.textLight} 
+        <AppView style={styles.section}>
+          <AppView style={styles.sectionHeader}>
+            <AppText style={styles.sectionTitle}>Recent Activity</AppText>
+            <AppTouchableOpacity onPress={() => setShowRecentActivity(!showRecentActivity)}>
+              <Feather
+                name={showRecentActivity ? 'chevron-up' : 'chevron-down'}
+                size={24}
+                color={colors.textLight}
               />
-            </TouchableOpacity>
-          </View>
-          
+            </AppTouchableOpacity>
+          </AppView>
+
           {/* Recent Activity Content - Toggled */}
           {showRecentActivity && (
-            <View style={styles.emptyState}>
+            <AppView style={styles.emptyState}>
               <Feather name="activity" size={32} color={colors.border} />
-              <Text style={styles.emptyStateText}>No recent scans found</Text>
-              <TouchableOpacity 
+              <AppText style={styles.emptyStateText}>No recent scans found</AppText>
+              <AppTouchableOpacity
                 style={styles.scanButtonSmall}
                 onPress={() => navigation.navigate('Login')}
               >
-                <Text style={styles.scanButtonText}>Get Started</Text>
-              </TouchableOpacity>
-            </View>
+                <AppText style={styles.scanButtonText}>Get Started</AppText>
+              </AppTouchableOpacity>
+            </AppView>
           )}
-        </View>
+        </AppView>
 
-        <View style={{ height: 80 }} />
+        <AppView style={{ height: 80 }} />
       </ScrollView>
 
       {/* Floating Action Button - Camera */}
       <Animated.View style={[styles.fabContainer, { transform: [{ scale: pulseAnim }] }]}>
-        <TouchableOpacity 
+        <AppTouchableOpacity
           style={styles.fab}
           onPress={() => handleNavigation('LeafAnalysis')}
           activeOpacity={0.8}
         >
           <Feather name="camera" size={32} color="#FFFFFF" />
-        </TouchableOpacity>
+        </AppTouchableOpacity>
       </Animated.View>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

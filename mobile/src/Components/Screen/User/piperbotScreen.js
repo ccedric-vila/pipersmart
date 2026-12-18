@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -146,9 +151,9 @@ const renderInlineFormatting = (text) => {
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
     parts.push(
-      <Text key={`formatted-${key}`} style={styles.messageTextEmphasis}>
+      <AppText key={`formatted-${key}`} style={styles.messageTextEmphasis}>
         {match[1] || match[2] || match[3]}
-      </Text>,
+      </AppText>,
     );
     key += 1;
     lastIndex = pattern.lastIndex;
@@ -158,25 +163,25 @@ const renderInlineFormatting = (text) => {
 };
 
 const FormattedBotMessage = ({ text, textStyle }) => (
-  <View>
+  <AppView>
     {parseMessageBlocks(text).map((block, index) => {
       if (block.type === 'list') {
         return (
-          <View key={`list-${index}`} style={styles.messageList}>
+          <AppView key={`list-${index}`} style={styles.messageList}>
             {block.items.map((item, itemIndex) => (
-              <View key={`item-${itemIndex}`} style={styles.messageBulletRow}>
-                <Text style={[styles.messageText, textStyle, styles.messageBulletMark]}>•</Text>
-                <Text style={[styles.messageText, textStyle, styles.messageBulletText]}>
+              <AppView key={`item-${itemIndex}`} style={styles.messageBulletRow}>
+                <AppText style={[styles.messageText, textStyle, styles.messageBulletMark]}>•</AppText>
+                <AppText style={[styles.messageText, textStyle, styles.messageBulletText]}>
                   {renderInlineFormatting(item)}
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
             ))}
-          </View>
+          </AppView>
         );
       }
 
       return (
-        <Text
+        <AppText
           key={`${block.type}-${index}`}
           style={[
             styles.messageText,
@@ -185,10 +190,10 @@ const FormattedBotMessage = ({ text, textStyle }) => (
           ]}
         >
           {renderInlineFormatting(block.text)}
-        </Text>
+        </AppText>
       );
     })}
-  </View>
+  </AppView>
 );
 
 const PiperbotScreen = ({ navigation }) => {
@@ -357,11 +362,11 @@ const PiperbotScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View pointerEvents="none" style={styles.bgDecor}>
-        <View style={styles.bgOrbOne} />
-        <View style={styles.bgOrbTwo} />
-      </View>
+    <AppSafeAreaView style={styles.container}>
+      <AppView pointerEvents="none" style={styles.bgDecor}>
+        <AppView style={styles.bgOrbOne} />
+        <AppView style={styles.bgOrbTwo} />
+      </AppView>
 
       <MobileHeader
         navigation={navigation}
@@ -385,31 +390,31 @@ const PiperbotScreen = ({ navigation }) => {
             end={{ x: 1, y: 1 }}
             style={styles.heroCard}
           >
-            <View style={styles.heroTopRow}>
-              <View style={styles.botIconCircle}>
+            <AppView style={styles.heroTopRow}>
+              <AppView style={styles.botIconCircle}>
                 <Feather name="cpu" size={18} color="#FFFFFF" />
-              </View>
-              <View style={styles.heroTextWrap}>
-                <Text style={styles.heroTitle}>PiperBot Assistant</Text>
-                <Text style={styles.heroSubtitle}>Live agronomy help for pepper growers</Text>
-              </View>
-              <View style={styles.onlineBadge}>
-                <View style={styles.onlineDot} />
-                <Text style={styles.onlineText}>Online</Text>
-              </View>
-            </View>
+              </AppView>
+              <AppView style={styles.heroTextWrap}>
+                <AppText style={styles.heroTitle}>PiperBot Assistant</AppText>
+                <AppText style={styles.heroSubtitle}>Live agronomy help for pepper growers</AppText>
+              </AppView>
+              <AppView style={styles.onlineBadge}>
+                <AppView style={styles.onlineDot} />
+                <AppText style={styles.onlineText}>Online</AppText>
+              </AppView>
+            </AppView>
 
-            <View style={styles.heroChipsRow}>
-              <View style={styles.heroChip}>
-                <Text style={styles.heroChipText}>Disease Tips</Text>
-              </View>
-              <View style={styles.heroChip}>
-                <Text style={styles.heroChipText}>Harvest Timing</Text>
-              </View>
-              <View style={styles.heroChip}>
-                <Text style={styles.heroChipText}>Weather Advice</Text>
-              </View>
-            </View>
+            <AppView style={styles.heroChipsRow}>
+              <AppView style={styles.heroChip}>
+                <AppText style={styles.heroChipText}>Disease Tips</AppText>
+              </AppView>
+              <AppView style={styles.heroChip}>
+                <AppText style={styles.heroChipText}>Harvest Timing</AppText>
+              </AppView>
+              <AppView style={styles.heroChip}>
+                <AppText style={styles.heroChipText}>Weather Advice</AppText>
+              </AppView>
+            </AppView>
           </LinearGradient>
         </Animated.View>
 
@@ -422,16 +427,16 @@ const PiperbotScreen = ({ navigation }) => {
             showsVerticalScrollIndicator={false}
           >
             {messages.map((msg) => (
-              <View key={msg.id} style={[styles.messageRow, msg.type === 'user' ? styles.rowUser : styles.rowBot]}>
+              <AppView key={msg.id} style={[styles.messageRow, msg.type === 'user' ? styles.rowUser : styles.rowBot]}>
                 {msg.type === 'bot' && (
-                  <View style={styles.botBadgeCircle}>
+                  <AppView style={styles.botBadgeCircle}>
                     <Feather name="zap" size={12} color={colors.forest} />
-                  </View>
+                  </AppView>
                 )}
 
-                <View style={styles.bubbleColumn}>
-                  {msg.type === 'bot' && <Text style={styles.senderLabel}>PiperBot</Text>}
-                  <View
+                <AppView style={styles.bubbleColumn}>
+                  {msg.type === 'bot' && <AppText style={styles.senderLabel}>PiperBot</AppText>}
+                  <AppView
                     style={[
                       styles.messageBubble,
                       msg.type === 'user' ? styles.userBubble : styles.botBubble,
@@ -440,55 +445,55 @@ const PiperbotScreen = ({ navigation }) => {
                     {msg.type === 'bot' ? (
                       <FormattedBotMessage text={msg.text} textStyle={styles.botText} />
                     ) : (
-                      <Text style={[styles.messageText, styles.userText]}>{msg.text}</Text>
+                      <AppText style={[styles.messageText, styles.userText]}>{msg.text}</AppText>
                     )}
-                  </View>
+                  </AppView>
 
                   {msg.type === 'bot' && (
-                    <TouchableOpacity style={styles.copyBtn} onPress={() => copyToClipboard(msg.text)}>
+                    <AppTouchableOpacity style={styles.copyBtn} onPress={() => copyToClipboard(msg.text)}>
                       <Feather name="copy" size={13} color={colors.forestSoft} />
-                      <Text style={styles.copyText}>Copy</Text>
-                    </TouchableOpacity>
+                      <AppText style={styles.copyText}>Copy</AppText>
+                    </AppTouchableOpacity>
                   )}
-                </View>
-              </View>
+                </AppView>
+              </AppView>
             ))}
 
             {isLoading && (
-              <View style={[styles.messageRow, styles.rowBot]}>
-                <View style={styles.botBadgeCircle}>
+              <AppView style={[styles.messageRow, styles.rowBot]}>
+                <AppView style={styles.botBadgeCircle}>
                   <Feather name="zap" size={12} color={colors.forest} />
-                </View>
-                <View style={styles.bubbleColumn}>
-                  <Text style={styles.senderLabel}>PiperBot</Text>
-                  <View style={[styles.messageBubble, styles.botBubble]}>
-                    <View style={styles.typingIndicator}>
-                      <View style={styles.typingDot} />
-                      <View style={styles.typingDot} />
-                      <View style={styles.typingDot} />
-                    </View>
-                  </View>
-                </View>
-              </View>
+                </AppView>
+                <AppView style={styles.bubbleColumn}>
+                  <AppText style={styles.senderLabel}>PiperBot</AppText>
+                  <AppView style={[styles.messageBubble, styles.botBubble]}>
+                    <AppView style={styles.typingIndicator}>
+                      <AppView style={styles.typingDot} />
+                      <AppView style={styles.typingDot} />
+                      <AppView style={styles.typingDot} />
+                    </AppView>
+                  </AppView>
+                </AppView>
+              </AppView>
             )}
           </ScrollView>
 
           {messages.length <= 1 && !isLoading && (
-            <View style={styles.quickQuestionsContainer}>
-              <Text style={styles.quickLabel}>Try a starter question</Text>
+            <AppView style={styles.quickQuestionsContainer}>
+              <AppText style={styles.quickLabel}>Try a starter question</AppText>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRow}>
                 {quickQuestions.map((q, idx) => (
-                  <TouchableOpacity key={idx} style={styles.quickBtn} onPress={() => handleQuickQuestion(q)}>
-                    <Text style={styles.quickBtnText}>{q}</Text>
-                  </TouchableOpacity>
+                  <AppTouchableOpacity key={idx} style={styles.quickBtn} onPress={() => handleQuickQuestion(q)}>
+                    <AppText style={styles.quickBtnText}>{q}</AppText>
+                  </AppTouchableOpacity>
                 ))}
               </ScrollView>
-            </View>
+            </AppView>
           )}
 
-          <View style={styles.inputContainer}>
-            <View style={styles.inputWrapper}>
-              <TextInput
+          <AppView style={styles.inputContainer}>
+            <AppView style={styles.inputWrapper}>
+              <AppTextInput
                 style={styles.input}
                 placeholder="Ask about pepper farming, disease, harvest..."
                 placeholderTextColor={colors.textSoft}
@@ -498,10 +503,10 @@ const PiperbotScreen = ({ navigation }) => {
                 multiline
                 maxLength={500}
               />
-              <Text style={styles.counterText}>{input.length}/500</Text>
-            </View>
+              <AppText style={styles.counterText}>{input.length}/500</AppText>
+            </AppView>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[styles.sendBtn, !canSend && styles.sendBtnDisabled]}
               onPress={sendMessage}
               disabled={!canSend}
@@ -518,13 +523,13 @@ const PiperbotScreen = ({ navigation }) => {
                   <Feather name="send" size={18} color="#FFFFFF" />
                 )}
               </LinearGradient>
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
         </Animated.View>
       </KeyboardAvoidingView>
 
       <Notepad side="left" bottom={26} offset={16} />
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 };
 

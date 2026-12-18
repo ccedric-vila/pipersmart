@@ -1,3 +1,9 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -1436,33 +1442,33 @@ export default function TestMapScreen({ navigation }) {
     : routeSummary?.steps?.[activeRouteStepIndex] || null;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <AppSafeAreaView style={styles.container}>
+      <AppStatusBar barStyle="dark-content" />
 
-      <View style={styles.header}>
-        <TouchableOpacity
+      <AppView style={styles.header}>
+        <AppTouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
           <Feather name="arrow-left" size={22} color="#0E3B2E" />
-        </TouchableOpacity>
+        </AppTouchableOpacity>
 
-        <View style={styles.headerTitleGroup}>
-          <Text style={styles.title}>Pepper Map</Text>
-          <Text style={styles.subtitle}>Farms, retailers, and growing conditions</Text>
-        </View>
-        <TouchableOpacity
+        <AppView style={styles.headerTitleGroup}>
+          <AppText style={styles.title}>Pepper Map</AppText>
+          <AppText style={styles.subtitle}>Farms, retailers, and growing conditions</AppText>
+        </AppView>
+        <AppTouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="How to use the map"
           onPress={() => setShowMapGuide(true)}
           style={styles.headerGuideButton}
         >
           <Feather name="help-circle" size={17} color="#0E3B2E" />
-          <Text style={styles.headerGuideButtonText}>Guide</Text>
-        </TouchableOpacity>
-      </View>
+          <AppText style={styles.headerGuideButtonText}>Guide</AppText>
+        </AppTouchableOpacity>
+      </AppView>
 
       <Modal
         visible={showMapGuide}
@@ -1471,31 +1477,31 @@ export default function TestMapScreen({ navigation }) {
         onRequestClose={() => setShowMapGuide(false)}
         statusBarTranslucent
       >
-        <View style={styles.mapGuideOverlay}>
+        <AppView style={styles.mapGuideOverlay}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close map guide"
             onPress={() => setShowMapGuide(false)}
             style={styles.mapGuideBackdrop}
           />
-          <View style={styles.mapGuideCard}>
-            <View style={styles.mapGuideHeader}>
-              <View style={styles.mapGuideHeaderIcon}>
+          <AppView style={styles.mapGuideCard}>
+            <AppView style={styles.mapGuideHeader}>
+              <AppView style={styles.mapGuideHeaderIcon}>
                 <Feather name="compass" size={19} color="#0E3B2E" />
-              </View>
-              <View style={styles.mapGuideHeaderCopy}>
-                <Text style={styles.mapGuideTitle}>Map guide</Text>
-                <Text style={styles.mapGuideSubtitle}>Where to find features · collapse details to return to map controls</Text>
-              </View>
-              <TouchableOpacity
+              </AppView>
+              <AppView style={styles.mapGuideHeaderCopy}>
+                <AppText style={styles.mapGuideTitle}>Map guide</AppText>
+                <AppText style={styles.mapGuideSubtitle}>Where to find features · collapse details to return to map controls</AppText>
+              </AppView>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Close map guide"
                 onPress={() => setShowMapGuide(false)}
                 style={styles.mapGuideClose}
               >
                 <Feather name="x" size={19} color="#617169" />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
 
             <ScrollView style={styles.mapGuideList} showsVerticalScrollIndicator={false}>
               {[
@@ -1507,27 +1513,27 @@ export default function TestMapScreen({ navigation }) {
                 { icon: 'bookmark', title: 'Save a place', detail: 'Select a farm, retailer, or searched place, then tap Save place in its details. Find it again with the Saved filter.' },
                 { icon: 'navigation', title: 'Directions and route steps', detail: 'Scroll below the weather information to Route and choose Get directions. Expand Route details; tap a step or Start step-by-step view to focus its map segment, then use Previous/Next.' },
               ].map((item) => (
-                <View key={item.title} style={styles.mapGuideRow}>
-                  <View style={styles.mapGuideRowIcon}>
+                <AppView key={item.title} style={styles.mapGuideRow}>
+                  <AppView style={styles.mapGuideRowIcon}>
                     <Feather name={item.icon} size={16} color="#1769D2" />
-                  </View>
-                  <View style={styles.mapGuideRowCopy}>
-                    <Text style={styles.mapGuideRowTitle}>{item.title}</Text>
-                    <Text style={styles.mapGuideRowDetail}>{item.detail}</Text>
-                  </View>
-                </View>
+                  </AppView>
+                  <AppView style={styles.mapGuideRowCopy}>
+                    <AppText style={styles.mapGuideRowTitle}>{item.title}</AppText>
+                    <AppText style={styles.mapGuideRowDetail}>{item.detail}</AppText>
+                  </AppView>
+                </AppView>
               ))}
             </ScrollView>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               accessibilityRole="button"
               onPress={() => setShowMapGuide(false)}
               style={styles.mapGuideDoneButton}
             >
-              <Text style={styles.mapGuideDoneButtonText}>Got it</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+              <AppText style={styles.mapGuideDoneButtonText}>Got it</AppText>
+            </AppTouchableOpacity>
+          </AppView>
+        </AppView>
       </Modal>
 
       <Modal
@@ -1537,33 +1543,33 @@ export default function TestMapScreen({ navigation }) {
         onRequestClose={() => setShowSavedPlaces(false)}
         statusBarTranslucent
       >
-        <View style={styles.savedPlacesOverlay}>
+        <AppView style={styles.savedPlacesOverlay}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close saved places"
             onPress={() => setShowSavedPlaces(false)}
             style={styles.savedPlacesBackdrop}
           />
-          <View style={styles.savedPlacesSheet}>
-            <View style={styles.savedPlacesHeader}>
-              <View style={styles.savedPlacesHeaderIcon}>
+          <AppView style={styles.savedPlacesSheet}>
+            <AppView style={styles.savedPlacesHeader}>
+              <AppView style={styles.savedPlacesHeaderIcon}>
                 <Feather name="bookmark" size={18} color="#0E3B2E" />
-              </View>
-              <View style={styles.savedPlacesHeaderCopy}>
-                <Text style={styles.savedPlacesTitle}>My saved places</Text>
-                <Text style={styles.savedPlacesSubtitle}>
+              </AppView>
+              <AppView style={styles.savedPlacesHeaderCopy}>
+                <AppText style={styles.savedPlacesTitle}>My saved places</AppText>
+                <AppText style={styles.savedPlacesSubtitle}>
                   {savedPlaces.length} {savedPlaces.length === 1 ? 'place' : 'places'} saved
-                </Text>
-              </View>
-              <TouchableOpacity
+                </AppText>
+              </AppView>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Close saved places"
                 onPress={() => setShowSavedPlaces(false)}
                 style={styles.savedPlacesClose}
               >
                 <Feather name="x" size={19} color="#617169" />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
 
             {savedPlaces.length ? (
               <FlatList
@@ -1574,7 +1580,7 @@ export default function TestMapScreen({ navigation }) {
                 renderItem={({ item }) => {
                   const isAccountSave = ['Farms', 'Retailers'].includes(item.type);
                   return (
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       accessibilityRole="button"
                       accessibilityLabel={`View ${item.name}`}
                       onPress={() => {
@@ -1584,7 +1590,7 @@ export default function TestMapScreen({ navigation }) {
                       }}
                       style={styles.savedPlaceRow}
                     >
-                      <View style={[
+                      <AppView style={[
                         styles.savedPlaceIcon,
                         item.type === 'Retailers' && styles.savedPlaceRetailerIcon,
                         item.type === 'Places' && styles.savedPlaceSearchIcon,
@@ -1594,37 +1600,37 @@ export default function TestMapScreen({ navigation }) {
                           size={17}
                           color={item.type === 'Retailers' ? '#B76A00' : '#0E3B2E'}
                         />
-                      </View>
-                      <View style={styles.savedPlaceCopy}>
-                        <Text numberOfLines={1} style={styles.savedPlaceName}>{item.name}</Text>
-                        <Text numberOfLines={1} style={styles.savedPlaceAddress}>
+                      </AppView>
+                      <AppView style={styles.savedPlaceCopy}>
+                        <AppText numberOfLines={1} style={styles.savedPlaceName}>{item.name}</AppText>
+                        <AppText numberOfLines={1} style={styles.savedPlaceAddress}>
                           {item.location || item.address || 'Location details unavailable'}
-                        </Text>
-                        <Text style={styles.savedPlaceStorage}>
+                        </AppText>
+                        <AppText style={styles.savedPlaceStorage}>
                           {isAccountSave ? 'Saved to your account' : 'Saved on this device'}
-                        </Text>
-                      </View>
+                        </AppText>
+                      </AppView>
                       <Feather name="chevron-right" size={18} color="#718078" />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   );
                 }}
               />
             ) : (
-              <View style={styles.savedPlacesEmpty}>
-                <View style={styles.savedPlacesEmptyIcon}>
+              <AppView style={styles.savedPlacesEmpty}>
+                <AppView style={styles.savedPlacesEmptyIcon}>
                   <Feather name="bookmark" size={22} color="#718078" />
-                </View>
-                <Text style={styles.savedPlacesEmptyTitle}>No saved places yet</Text>
-                <Text style={styles.savedPlacesEmptyText}>
+                </AppView>
+                <AppText style={styles.savedPlacesEmptyTitle}>No saved places yet</AppText>
+                <AppText style={styles.savedPlacesEmptyText}>
                   Save a farm, retailer, or searched location from its details to find it here.
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
             )}
-          </View>
-        </View>
+          </AppView>
+        </AppView>
       </Modal>
 
-      <View
+      <AppView
         style={styles.map}
         onLayout={(event) => setMapHeight(event.nativeEvent.layout.height)}
       >
@@ -1684,44 +1690,44 @@ export default function TestMapScreen({ navigation }) {
         />
 
         {mapReady && !selectedDirectoryItem && !weatherSheetExpanded && (
-          <View pointerEvents="none" style={styles.mapTapInstruction}>
+          <AppView pointerEvents="none" style={styles.mapTapInstruction}>
             <Feather name="crosshair" size={16} color="#0E3B2E" />
-            <Text style={styles.mapTapInstructionText}>
+            <AppText style={styles.mapTapInstructionText}>
               {mapTapHint || `Zoom in to level ${MIN_LOCATION_PICK_ZOOM}+, then tap the map to inspect a location.`}
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
         )}
 
         {mapLoading && (
-          <View style={styles.loadingOverlay}>
+          <AppView style={styles.loadingOverlay}>
             <ActivityIndicator size="large" color="#0E3B2E" />
-          </View>
+          </AppView>
         )}
 
         {mapError && !mapReady && !mapLoading && (
-          <View style={styles.mapError}>
+          <AppView style={styles.mapError}>
             <Feather name="alert-circle" size={24} color="#B42318" />
-            <Text style={styles.mapErrorText}>{mapError}</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={retryMap}>
+            <AppText style={styles.mapErrorText}>{mapError}</AppText>
+            <AppTouchableOpacity style={styles.retryButton} onPress={retryMap}>
               <Feather name="refresh-cw" size={15} color="#FFFFFF" />
-              <Text style={styles.retryButtonText}>Retry map</Text>
-            </TouchableOpacity>
-          </View>
+              <AppText style={styles.retryButtonText}>Retry map</AppText>
+            </AppTouchableOpacity>
+          </AppView>
         )}
 
         {mapError && mapReady && (
-          <View style={styles.mapStatusBanner}>
-            <Text numberOfLines={2} style={styles.mapStatusText}>{mapError}</Text>
-            <TouchableOpacity accessibilityLabel="Retry map tiles" onPress={retryMap}>
+          <AppView style={styles.mapStatusBanner}>
+            <AppText numberOfLines={2} style={styles.mapStatusText}>{mapError}</AppText>
+            <AppTouchableOpacity accessibilityLabel="Retry map tiles" onPress={retryMap}>
               <Feather name="refresh-cw" size={17} color="#0E3B2E" />
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
         )}
 
-        <View style={styles.searchContainer}>
-          <View style={styles.searchBox}>
+        <AppView style={styles.searchContainer}>
+          <AppView style={styles.searchBox}>
             <Feather name="search" size={19} color="#617169" />
-            <TextInput
+            <AppTextInput
               accessibilityLabel="Search places"
               value={query}
               onChangeText={(text) => {
@@ -1740,28 +1746,28 @@ export default function TestMapScreen({ navigation }) {
             {searching ? (
               <ActivityIndicator size="small" color="#0E3B2E" />
             ) : query.length > 0 ? (
-              <TouchableOpacity
+              <AppTouchableOpacity
                 accessibilityLabel="Clear search"
                 onPress={() => {
                   clearMapSelection();
                 }}
               >
                 <Feather name="x-circle" size={18} color="#89968F" />
-              </TouchableOpacity>
+              </AppTouchableOpacity>
             ) : null}
-          </View>
+          </AppView>
 
           {(suggestions.length > 0 || searchError) && (
-            <View style={styles.suggestions}>
+            <AppView style={styles.suggestions}>
               {searchError ? (
-                <View style={styles.searchErrorRow}>
-                  <Text style={styles.searchError}>{searchError}</Text>
+                <AppView style={styles.searchErrorRow}>
+                  <AppText style={styles.searchError}>{searchError}</AppText>
                   {searchError.startsWith('Could not search') && (
-                    <TouchableOpacity accessibilityRole="button" onPress={() => searchPlaces(query)} style={styles.searchRetryButton}>
-                      <Text style={styles.searchRetryText}>Retry</Text>
-                    </TouchableOpacity>
+                    <AppTouchableOpacity accessibilityRole="button" onPress={() => searchPlaces(query)} style={styles.searchRetryButton}>
+                      <AppText style={styles.searchRetryText}>Retry</AppText>
+                    </AppTouchableOpacity>
                   )}
-                </View>
+                </AppView>
               ) : null}
               <FlatList
                 keyboardShouldPersistTaps="handled"
@@ -1770,49 +1776,49 @@ export default function TestMapScreen({ navigation }) {
                 renderItem={({ item }) => (
                   <Pressable style={styles.suggestion} onPress={() => selectPlace(item)}>
                     <Feather name="map-pin" size={17} color="#0E3B2E" />
-                    <Text numberOfLines={2} style={styles.suggestionText}>
+                    <AppText numberOfLines={2} style={styles.suggestionText}>
                       {item.place_name}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 )}
               />
-            </View>
+            </AppView>
           )}
-        </View>
+        </AppView>
 
-        <View style={styles.directoryFilters}>
+        <AppView style={styles.directoryFilters}>
           {['All', 'Farms', 'Retailers', 'Saved'].map((filter) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={filter}
               accessibilityRole="button"
               accessibilityState={{ selected: directoryFilter === filter }}
               onPress={() => setDirectoryFilter(filter)}
               style={[styles.filterChip, directoryFilter === filter && styles.filterChipActive]}
             >
-              <Text style={[styles.filterChipText, directoryFilter === filter && styles.filterChipTextActive]}>
+              <AppText style={[styles.filterChipText, directoryFilter === filter && styles.filterChipTextActive]}>
                 {filter}{filter === 'Saved' ? ` ${savedPlaces.length}` : ''}
-              </Text>
-            </TouchableOpacity>
+              </AppText>
+            </AppTouchableOpacity>
           ))}
-        </View>
+        </AppView>
 
         {!weatherSheetExpanded && (
-          <TouchableOpacity
+          <AppTouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={`My saved places, ${savedPlaces.length} saved`}
             onPress={() => setShowSavedPlaces(true)}
             style={styles.savedPlacesButton}
           >
             <Feather name="bookmark" size={15} color="#0E3B2E" />
-            <Text style={styles.savedPlacesButtonText}>My saved places</Text>
-            <View style={styles.savedPlacesCount}>
-              <Text style={styles.savedPlacesCountText}>{savedPlaces.length}</Text>
-            </View>
-          </TouchableOpacity>
+            <AppText style={styles.savedPlacesButtonText}>My saved places</AppText>
+            <AppView style={styles.savedPlacesCount}>
+              <AppText style={styles.savedPlacesCountText}>{savedPlaces.length}</AppText>
+            </AppView>
+          </AppTouchableOpacity>
         )}
 
-        {!weatherSheetExpanded && <View style={styles.mapStyleControls}>
-          <TouchableOpacity
+        {!weatherSheetExpanded && <AppView style={styles.mapStyleControls}>
+          <AppTouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={`Map style: ${selectedMapStyle.label}`}
             accessibilityState={{ expanded: showMapStylePicker }}
@@ -1820,14 +1826,14 @@ export default function TestMapScreen({ navigation }) {
             style={styles.mapStyleButton}
           >
             <Feather name={selectedMapStyle.icon} size={16} color="#0E3B2E" />
-            <Text style={styles.mapStyleButtonText}>{selectedMapStyle.label}</Text>
+            <AppText style={styles.mapStyleButtonText}>{selectedMapStyle.label}</AppText>
             <Feather name={showMapStylePicker ? 'chevron-up' : 'chevron-down'} size={15} color="#617169" />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
           {showMapStylePicker && (
-            <View style={styles.mapStyleMenu}>
+            <AppView style={styles.mapStyleMenu}>
               {MAP_STYLES.map((style) => (
-                <TouchableOpacity
+                <AppTouchableOpacity
                   key={style.id}
                   accessibilityRole="button"
                   accessibilityState={{ selected: selectedMapStyle.id === style.id }}
@@ -1837,21 +1843,21 @@ export default function TestMapScreen({ navigation }) {
                     selectedMapStyle.id === style.id && styles.mapStyleOptionSelected,
                   ]}
                 >
-                  <View style={styles.mapStyleOptionIcon}>
+                  <AppView style={styles.mapStyleOptionIcon}>
                     <Feather name={style.icon} size={16} color={selectedMapStyle.id === style.id ? '#0E3B2E' : '#617169'} />
-                  </View>
-                  <View style={styles.mapStyleOptionCopy}>
-                    <Text style={styles.mapStyleOptionTitle}>{style.label}</Text>
-                    <Text style={styles.mapStyleOptionSubtitle}>{style.subtitle}</Text>
-                  </View>
+                  </AppView>
+                  <AppView style={styles.mapStyleOptionCopy}>
+                    <AppText style={styles.mapStyleOptionTitle}>{style.label}</AppText>
+                    <AppText style={styles.mapStyleOptionSubtitle}>{style.subtitle}</AppText>
+                  </AppView>
                   {selectedMapStyle.id === style.id && <Feather name="check" size={17} color="#16845B" />}
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               ))}
-              <View style={styles.overlayMenuSection}>
-                <Text style={styles.overlayMenuTitle}>Selected-site overlay</Text>
-                <View style={styles.overlayOptions}>
+              <AppView style={styles.overlayMenuSection}>
+                <AppText style={styles.overlayMenuTitle}>Selected-site overlay</AppText>
+                <AppView style={styles.overlayOptions}>
                   {MAP_OVERLAYS.map((overlay) => (
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       key={overlay.id}
                       accessibilityRole="button"
                       accessibilityState={{ selected: mapOverlayMode === overlay.id }}
@@ -1861,70 +1867,70 @@ export default function TestMapScreen({ navigation }) {
                         mapOverlayMode === overlay.id && styles.overlayOptionSelected,
                       ]}
                     >
-                      <Text style={[
+                      <AppText style={[
                         styles.overlayOptionText,
                         mapOverlayMode === overlay.id && styles.overlayOptionTextSelected,
-                      ]}>{overlay.label}</Text>
-                    </TouchableOpacity>
+                      ]}>{overlay.label}</AppText>
+                    </AppTouchableOpacity>
                   ))}
-                </View>
-                <Text style={styles.mapStyleFootnote}>Approximate 1 km site indicator, not a parcel boundary.</Text>
-              </View>
-              <View style={styles.markerLegend}>
-                <Text style={styles.markerLegendTitle}>Map pins</Text>
-                <View style={styles.markerLegendItems}>
-                  <Text style={styles.markerLegendItem}><Text style={styles.farmLegendDot}>●</Text> Farms</Text>
-                  <Text style={styles.markerLegendItem}><Text style={styles.retailerLegendDot}>●</Text> Retailers</Text>
-                  <Text style={styles.markerLegendItem}><Text style={styles.placeLegendDot}>●</Text> Saved places</Text>
-                  <Text style={styles.markerLegendItem}><Text style={styles.currentLegendDot}>●</Text> You</Text>
-                </View>
-              </View>
+                </AppView>
+                <AppText style={styles.mapStyleFootnote}>Approximate 1 km site indicator, not a parcel boundary.</AppText>
+              </AppView>
+              <AppView style={styles.markerLegend}>
+                <AppText style={styles.markerLegendTitle}>Map pins</AppText>
+                <AppView style={styles.markerLegendItems}>
+                  <AppText style={styles.markerLegendItem}><AppText style={styles.farmLegendDot}>●</AppText> Farms</AppText>
+                  <AppText style={styles.markerLegendItem}><AppText style={styles.retailerLegendDot}>●</AppText> Retailers</AppText>
+                  <AppText style={styles.markerLegendItem}><AppText style={styles.placeLegendDot}>●</AppText> Saved places</AppText>
+                  <AppText style={styles.markerLegendItem}><AppText style={styles.currentLegendDot}>●</AppText> You</AppText>
+                </AppView>
+              </AppView>
               {mapRenderer === 'mapbox-raster' && (
-                <Text style={styles.mapStyleFootnote}>Terrain is shown as a map style; 3D terrain needs Mapbox GL support.</Text>
+                <AppText style={styles.mapStyleFootnote}>Terrain is shown as a map style; 3D terrain needs Mapbox GL support.</AppText>
               )}
-            </View>
+            </AppView>
           )}
           {mapOverlayMode !== 'off' && selectedDirectoryItem && placeConditions && !showMapStylePicker && (
-            <View style={styles.mapOverlayBadge}>
-              <View style={[styles.mapOverlayDot, { backgroundColor: mapOverlayMode === 'rainfall' ? '#2684FF' : placeConditions.color }]} />
-              <Text style={styles.mapOverlayBadgeText}>
+            <AppView style={styles.mapOverlayBadge}>
+              <AppView style={[styles.mapOverlayDot, { backgroundColor: mapOverlayMode === 'rainfall' ? '#2684FF' : placeConditions.color }]} />
+              <AppText style={styles.mapOverlayBadgeText}>
                 {mapOverlayMode === 'rainfall'
                   ? `Rain chance · ${placeConditions.weather.rainProbability}%`
                   : `Pepper suitability · ${placeConditions.rating} (${placeConditions.score}/100)`}
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
           )}
-        </View>}
+        </AppView>}
 
         {activeRouteStep && routeSummary && !weatherSheetExpanded && (
-          <View style={[styles.routeStepNavigator, { bottom: weatherSheetCollapsedHeight + 12 }]}>
-            <View style={styles.routeStepNavigatorTop}>
-              <View style={styles.routeStepNavigatorIcon}>
+          <AppView style={[styles.routeStepNavigator, { bottom: weatherSheetCollapsedHeight + 12 }]}>
+            <AppView style={styles.routeStepNavigatorTop}>
+              <AppView style={styles.routeStepNavigatorIcon}>
                 <Feather
                   name={getManeuverIcon(activeRouteStep.maneuverModifier, activeRouteStep.maneuverType)}
                   size={16}
                   color="#1769D2"
                 />
-              </View>
-              <View style={styles.routeStepNavigatorCopy}>
-                <Text style={styles.routeStepNavigatorCount}>
+              </AppView>
+              <AppView style={styles.routeStepNavigatorCopy}>
+                <AppText style={styles.routeStepNavigatorCount}>
                   Step {activeRouteStepIndex + 1} of {routeSummary.steps.length}
-                </Text>
-                <Text style={styles.routeStepNavigatorHint}>Orange segment highlighted</Text>
-                <Text numberOfLines={2} style={styles.routeStepNavigatorInstruction}>
+                </AppText>
+                <AppText style={styles.routeStepNavigatorHint}>Orange segment highlighted</AppText>
+                <AppText numberOfLines={2} style={styles.routeStepNavigatorInstruction}>
                   {activeRouteStep.instruction}
-                </Text>
+                </AppText>
                 {!!activeRouteStep.roadName && activeRouteStep.roadName !== activeRouteStep.instruction && (
-                  <Text numberOfLines={1} style={styles.routeStepNavigatorRoad}>{activeRouteStep.roadName}</Text>
+                  <AppText numberOfLines={1} style={styles.routeStepNavigatorRoad}>{activeRouteStep.roadName}</AppText>
                 )}
-              </View>
-              <View style={styles.routeStepNavigatorMetrics}>
-                <Text style={styles.routeStepNavigatorDistance}>{formatDistance(activeRouteStep.distance)}</Text>
-                <Text style={styles.routeStepNavigatorDuration}>{formatDuration(activeRouteStep.duration)}</Text>
-              </View>
-            </View>
-            <View style={styles.routeStepNavigatorActions}>
-              <TouchableOpacity
+              </AppView>
+              <AppView style={styles.routeStepNavigatorMetrics}>
+                <AppText style={styles.routeStepNavigatorDistance}>{formatDistance(activeRouteStep.distance)}</AppText>
+                <AppText style={styles.routeStepNavigatorDuration}>{formatDuration(activeRouteStep.duration)}</AppText>
+              </AppView>
+            </AppView>
+            <AppView style={styles.routeStepNavigatorActions}>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Previous route step"
                 disabled={activeRouteStepIndex === 0}
@@ -1932,34 +1938,34 @@ export default function TestMapScreen({ navigation }) {
                 style={[styles.routeStepNavButton, activeRouteStepIndex === 0 && styles.routeStepNavButtonDisabled]}
               >
                 <Feather name="arrow-left" size={15} color="#0E3B2E" />
-                <Text style={styles.routeStepNavButtonText}>Previous</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+                <AppText style={styles.routeStepNavButtonText}>Previous</AppText>
+              </AppTouchableOpacity>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Next route step"
                 disabled={activeRouteStepIndex >= routeSummary.steps.length - 1}
                 onPress={() => moveRouteStep(1)}
                 style={[styles.routeStepNavButton, styles.routeStepNavButtonNext, activeRouteStepIndex >= routeSummary.steps.length - 1 && styles.routeStepNavButtonDisabled]}
               >
-                <Text style={styles.routeStepNavButtonNextText}>Next step</Text>
+                <AppText style={styles.routeStepNavButtonNextText}>Next step</AppText>
                 <Feather name="arrow-right" size={15} color="#FFFFFF" />
-              </TouchableOpacity>
-            </View>
-          </View>
+              </AppTouchableOpacity>
+            </AppView>
+          </AppView>
         )}
 
         {!weatherSheetExpanded && !activeRouteStep && selectedDirectoryItem && selectedDirectoryItem.type !== 'Current' && (
-          <TouchableOpacity
+          <AppTouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Center map on selected place"
             style={[styles.locationButton, { bottom: weatherSheetCollapsedHeight + 66 }]}
             onPress={focusSelectedPlace}
           >
             <Feather name="target" size={20} color="#0E3B2E" />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         )}
 
-        {!weatherSheetExpanded && !activeRouteStep && <TouchableOpacity
+        {!weatherSheetExpanded && !activeRouteStep && <AppTouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Show weather at my current location"
           style={[
@@ -1970,38 +1976,38 @@ export default function TestMapScreen({ navigation }) {
           onPress={openCurrentLocationDetails}
         >
           <Feather name="crosshair" size={21} color="#0E3B2E" />
-        </TouchableOpacity>}
+        </AppTouchableOpacity>}
 
         {(routing || routeSummary) && !selectedDirectoryItem && (
-          <View style={styles.routeCard}>
+          <AppView style={styles.routeCard}>
             {routing ? (
               <>
                 <ActivityIndicator size="small" color="#1769D2" />
-                <Text style={styles.routeLoadingText}>Finding the best driving route…</Text>
+                <AppText style={styles.routeLoadingText}>Finding the best driving route…</AppText>
               </>
             ) : (
               <>
-                <View style={styles.routeIcon}>
+                <AppView style={styles.routeIcon}>
                   <Feather name="navigation" size={18} color="#1769D2" />
-                </View>
+                </AppView>
 
-                <View style={styles.routeDetails}>
-                  <Text numberOfLines={1} style={styles.routeDestination}>{routeSummary.destination}</Text>
-                  <Text style={styles.routeMetrics}>
+                <AppView style={styles.routeDetails}>
+                  <AppText numberOfLines={1} style={styles.routeDestination}>{routeSummary.destination}</AppText>
+                  <AppText style={styles.routeMetrics}>
                     {formatDistance(routeSummary.distance)} · {formatDuration(routeSummary.duration)} by car
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
 
-                <TouchableOpacity
+                <AppTouchableOpacity
                   accessibilityLabel="Clear route"
                   onPress={clearRoute}
                   style={styles.clearRouteButton}
                 >
                   <Feather name="x" size={19} color="#617169" />
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               </>
             )}
-          </View>
+          </AppView>
         )}
 
         {selectedDirectoryItem && weatherSheetHeight > 0 && (
@@ -2014,15 +2020,15 @@ export default function TestMapScreen({ navigation }) {
               },
             ]}
           >
-            <View style={styles.sheetDragRegion} {...weatherSheetPanResponder.panHandlers}>
-              <View style={styles.sheetDragHandle} />
-              <Text style={styles.sheetDragHint}>
+            <AppView style={styles.sheetDragRegion} {...weatherSheetPanResponder.panHandlers}>
+              <AppView style={styles.sheetDragHandle} />
+              <AppText style={styles.sheetDragHint}>
                 {weatherSheetExpanded ? 'Drag down to collapse' : 'Swipe up for 24-hour and 7-day forecasts'}
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
 
-            <View style={styles.sheetPlaceHeader}>
-              <View style={[
+            <AppView style={styles.sheetPlaceHeader}>
+              <AppView style={[
                 styles.placeTypeIcon,
                 selectedDirectoryItem.type === 'Farms'
                   ? styles.farmIcon
@@ -2043,10 +2049,10 @@ export default function TestMapScreen({ navigation }) {
                   size={16}
                   color="#FFFFFF"
                 />
-              </View>
-              <View style={styles.placeHeadingText}>
-                <Text numberOfLines={1} style={styles.placeName}>{selectedDirectoryItem.name}</Text>
-                <Text numberOfLines={1} style={styles.placeType}>
+              </AppView>
+              <AppView style={styles.placeHeadingText}>
+                <AppText numberOfLines={1} style={styles.placeName}>{selectedDirectoryItem.name}</AppText>
+                <AppText numberOfLines={1} style={styles.placeType}>
                   {selectedDirectoryItem.type === 'Farms'
                     ? 'Farm'
                     : selectedDirectoryItem.type === 'Retailers'
@@ -2054,9 +2060,9 @@ export default function TestMapScreen({ navigation }) {
                       : selectedDirectoryItem.type === 'Current'
                         ? 'Current location'
                         : 'Searched place'} · {selectedDirectoryItem.location}
-                </Text>
-              </View>
-              <TouchableOpacity
+                </AppText>
+              </AppView>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Refresh weather forecast"
                 onPress={refreshSelectedWeather}
@@ -2066,36 +2072,36 @@ export default function TestMapScreen({ navigation }) {
                 {refreshingWeather
                   ? <ActivityIndicator size="small" color="#0E3B2E" />
                   : <Feather name="refresh-cw" size={16} color="#0E3B2E" />}
-              </TouchableOpacity>
+              </AppTouchableOpacity>
                     {selectedDirectoryItem.type !== 'Current' && (
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         accessibilityRole="button"
                         accessibilityLabel="Show current location weather"
                         onPress={openCurrentLocationDetails}
                         style={styles.sheetToggleButton}
                       >
                         <Feather name="crosshair" size={17} color="#0E3B2E" />
-                      </TouchableOpacity>
+                      </AppTouchableOpacity>
                     )}
-              <TouchableOpacity
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel={weatherSheetExpanded ? 'Collapse weather details' : 'Expand weather details'}
                 onPress={() => snapWeatherSheet(!weatherSheetExpanded)}
                 style={styles.sheetToggleButton}
               >
                 <Feather name={weatherSheetExpanded ? 'chevron-down' : 'chevron-up'} size={22} color="#0E3B2E" />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </AppTouchableOpacity>
+              <AppTouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Close place details"
                 onPress={clearMapSelection}
                 style={styles.placeCloseButton}
               >
                 <Feather name="x" size={18} color="#617169" />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
 
-            <View style={styles.sheetCompactWeather}>
+            <AppView style={styles.sheetCompactWeather}>
               <MaterialCommunityIcons
                 name={getForecastIcon(placeConditions?.weather.weatherCode)}
                 size={30}
@@ -2105,10 +2111,10 @@ export default function TestMapScreen({ navigation }) {
                 <ActivityIndicator size="small" color="#0E3B2E" />
               ) : placeConditions ? (
                 <>
-                  <Text style={styles.sheetCompactTemp}>{placeConditions.weather.temp}°C</Text>
-                  <View style={styles.sheetCompactMeta}>
-                    <Text style={styles.sheetCompactCondition}>{placeConditions.weather.condition}</Text>
-                    <Text style={styles.sheetCompactSubtext}>
+                  <AppText style={styles.sheetCompactTemp}>{placeConditions.weather.temp}°C</AppText>
+                  <AppView style={styles.sheetCompactMeta}>
+                    <AppText style={styles.sheetCompactCondition}>{placeConditions.weather.condition}</AppText>
+                    <AppText style={styles.sheetCompactSubtext}>
                       {placeConditions.weather.humidity}% humidity · {placeConditions.rating} suitability
                       {liveLocation && selectedDirectoryItem.type !== 'Current'
                         ? ` · ${formatDistanceKm(getDistanceKm(
@@ -2118,33 +2124,33 @@ export default function TestMapScreen({ navigation }) {
                           selectedDirectoryItem.longitude,
                         ))} away`
                         : ''}
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 </>
               ) : (
-                <Text style={styles.sheetCompactCondition}>Loading local forecast…</Text>
+                <AppText style={styles.sheetCompactCondition}>Loading local forecast…</AppText>
               )}
-            </View>
+            </AppView>
 
-            <View style={styles.sheetActions}>
+            <AppView style={styles.sheetActions}>
               {selectedDirectoryItem.type === 'Current' ? (
-                <TouchableOpacity style={styles.placeActionPrimary} onPress={openCurrentLocationDetails}>
+                <AppTouchableOpacity style={styles.placeActionPrimary} onPress={openCurrentLocationDetails}>
                   <Feather name="crosshair" size={15} color="#FFFFFF" />
-                  <Text style={styles.placeActionPrimaryText}>Refresh current location</Text>
-                </TouchableOpacity>
+                  <AppText style={styles.placeActionPrimaryText}>Refresh current location</AppText>
+                </AppTouchableOpacity>
               ) : (
-                <TouchableOpacity style={styles.placeActionSecondary} onPress={toggleFavorite} disabled={savingPlace}>
+                <AppTouchableOpacity style={styles.placeActionSecondary} onPress={toggleFavorite} disabled={savingPlace}>
                   <Feather name={isSelectedPlaceSaved ? 'check' : 'bookmark'} size={15} color="#0E3B2E" />
-                  <Text style={styles.placeActionSecondaryText}>
+                  <AppText style={styles.placeActionSecondaryText}>
                     {isSelectedPlaceSaved
                       ? ['Farms', 'Retailers'].includes(selectedDirectoryItem.type)
                         ? 'Saved to account'
                         : 'Saved on device'
                       : 'Save place'}
-                  </Text>
-                </TouchableOpacity>
+                  </AppText>
+                </AppTouchableOpacity>
               )}
-            </View>
+            </AppView>
 
             {weatherSheetExpanded && (
               <ScrollView
@@ -2155,52 +2161,52 @@ export default function TestMapScreen({ navigation }) {
                 keyboardShouldPersistTaps="handled"
               >
                 {loadingPlaceConditions ? (
-                  <View style={styles.sheetLoading}>
+                  <AppView style={styles.sheetLoading}>
                     <ActivityIndicator size="large" color="#0E3B2E" />
-                    <Text style={styles.sheetLoadingText}>Loading local weather and forecasts…</Text>
-                  </View>
+                    <AppText style={styles.sheetLoadingText}>Loading local weather and forecasts…</AppText>
+                  </AppView>
                 ) : placeConditions ? (
                   <>
-                    <View style={styles.locationSummaryCard}>
-                      <View style={styles.locationSummaryIcon}>
+                    <AppView style={styles.locationSummaryCard}>
+                      <AppView style={styles.locationSummaryIcon}>
                         <Feather name="map-pin" size={16} color="#0E3B2E" />
-                      </View>
-                      <View style={styles.locationSummaryCopy}>
-                        <Text style={styles.locationSummaryLabel}>Location</Text>
-                        <Text numberOfLines={2} style={styles.locationSummaryAddress}>
+                      </AppView>
+                      <AppView style={styles.locationSummaryCopy}>
+                        <AppText style={styles.locationSummaryLabel}>Location</AppText>
+                        <AppText numberOfLines={2} style={styles.locationSummaryAddress}>
                           {selectedDirectoryItem.address || selectedDirectoryItem.location}
-                        </Text>
-                        <Text style={styles.locationSummaryCoordinates}>
+                        </AppText>
+                        <AppText style={styles.locationSummaryCoordinates}>
                           {selectedDirectoryItem.latitude.toFixed(4)}, {selectedDirectoryItem.longitude.toFixed(4)}
-                        </Text>
-                      </View>
+                        </AppText>
+                      </AppView>
                       {liveLocation && selectedDirectoryItem.type !== 'Current' && (
-                        <Text style={styles.locationSummaryDistance}>
+                        <AppText style={styles.locationSummaryDistance}>
                           {formatDistanceKm(getDistanceKm(
                             liveLocation.latitude,
                             liveLocation.longitude,
                             selectedDirectoryItem.latitude,
                             selectedDirectoryItem.longitude,
                           ))}
-                        </Text>
+                        </AppText>
                       )}
-                    </View>
+                    </AppView>
 
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       accessibilityRole="button"
                       accessibilityLabel="Jump to route details below the weather forecast"
                       onPress={scrollToRouteSection}
                       style={styles.routeBelowHint}
                     >
-                      <View style={styles.routeBelowHintIcon}>
+                      <AppView style={styles.routeBelowHintIcon}>
                         <Feather name="navigation" size={14} color="#1769D2" />
-                      </View>
-                      <View style={styles.routeBelowHintCopy}>
-                        <Text style={styles.routeBelowHintTitle}>Route details are below</Text>
-                        <Text style={styles.routeBelowHintText}>Weather and forecasts come first. Tap to jump to directions.</Text>
-                      </View>
+                      </AppView>
+                      <AppView style={styles.routeBelowHintCopy}>
+                        <AppText style={styles.routeBelowHintTitle}>Route details are below</AppText>
+                        <AppText style={styles.routeBelowHintText}>Weather and forecasts come first. Tap to jump to directions.</AppText>
+                      </AppView>
                       <Feather name="arrow-down" size={16} color="#1769D2" />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
 
                     <LinearGradient
                       colors={['#123A2D', '#1B4D3E', '#2E6B57']}
@@ -2208,175 +2214,175 @@ export default function TestMapScreen({ navigation }) {
                       end={{ x: 1, y: 1 }}
                       style={styles.weatherHero}
                     >
-                      <View style={styles.weatherHeroTop}>
+                      <AppView style={styles.weatherHeroTop}>
                         <MaterialCommunityIcons
                           name={getForecastIcon(placeConditions.weather.weatherCode)}
                           size={48}
                           color="#FFFFFF"
                         />
-                        <View style={styles.weatherHeroMain}>
-                          <Text style={styles.weatherHeroLabel}>Weather now · forecast</Text>
-                          <Text style={styles.weatherHeroTemp}>{placeConditions.weather.temp}°C</Text>
-                          <Text style={styles.weatherHeroCondition}>{placeConditions.weather.condition}</Text>
-                        </View>
-                        <View style={styles.weatherHeroRange}>
-                          <Text style={styles.weatherHeroRangeText}>H: {placeConditions.weather.maxTemp}°</Text>
-                          <Text style={styles.weatherHeroRangeText}>L: {placeConditions.weather.minTemp}°</Text>
-                        </View>
-                      </View>
-                      <Text style={styles.weatherHeroCaption}>{selectedDirectoryItem.specialty}</Text>
-                      <Text style={styles.weatherFreshness}>
+                        <AppView style={styles.weatherHeroMain}>
+                          <AppText style={styles.weatherHeroLabel}>Weather now · forecast</AppText>
+                          <AppText style={styles.weatherHeroTemp}>{placeConditions.weather.temp}°C</AppText>
+                          <AppText style={styles.weatherHeroCondition}>{placeConditions.weather.condition}</AppText>
+                        </AppView>
+                        <AppView style={styles.weatherHeroRange}>
+                          <AppText style={styles.weatherHeroRangeText}>H: {placeConditions.weather.maxTemp}°</AppText>
+                          <AppText style={styles.weatherHeroRangeText}>L: {placeConditions.weather.minTemp}°</AppText>
+                        </AppView>
+                      </AppView>
+                      <AppText style={styles.weatherHeroCaption}>{selectedDirectoryItem.specialty}</AppText>
+                      <AppText style={styles.weatherFreshness}>
                         {placeConditions.weather.source || 'Weather forecast'} · {formatWeatherUpdate(placeConditions.weather.updatedAt)}
-                      </Text>
+                      </AppText>
                       {placeConditions.weather.isFallback && (
-                        <Text style={styles.weatherFallbackNotice}>
+                        <AppText style={styles.weatherFallbackNotice}>
                           {placeConditions.weather.errorMessage || 'Offline or estimated data; not live conditions.'}
-                        </Text>
+                        </AppText>
                       )}
                     </LinearGradient>
 
-                    <View style={styles.weatherMetricGrid}>
+                    <AppView style={styles.weatherMetricGrid}>
                       {[
                         { icon: 'water-percent', label: 'Humidity', value: `${placeConditions.weather.humidity}%` },
                         { icon: 'weather-windy', label: 'Wind', value: `${placeConditions.weather.windSpeed} km/h` },
                         { icon: 'weather-rainy', label: 'Rain chance', value: `${placeConditions.weather.rainProbability}%` },
                         { icon: 'water-opacity', label: 'Soil moisture', value: `${Number(placeConditions.weather.soilMoisture).toFixed(1)}%` },
                       ].map((metric) => (
-                        <View key={metric.label} style={styles.weatherMetricCard}>
+                        <AppView key={metric.label} style={styles.weatherMetricCard}>
                           <MaterialCommunityIcons name={metric.icon} size={19} color="#1B4D3E" />
-                          <Text style={styles.weatherMetricValue}>{metric.value}</Text>
-                          <Text style={styles.weatherMetricLabel}>{metric.label}</Text>
-                        </View>
+                          <AppText style={styles.weatherMetricValue}>{metric.value}</AppText>
+                          <AppText style={styles.weatherMetricLabel}>{metric.label}</AppText>
+                        </AppView>
                       ))}
-                    </View>
+                    </AppView>
 
-                    <View style={styles.forecastSection}>
-                      <View style={styles.forecastHeading}>
-                        <Text style={styles.forecastTitle}>Next 24 hours</Text>
-                        <Text style={styles.forecastSubtitle}>Hourly temperature and rain chance</Text>
-                      </View>
+                    <AppView style={styles.forecastSection}>
+                      <AppView style={styles.forecastHeading}>
+                        <AppText style={styles.forecastTitle}>Next 24 hours</AppText>
+                        <AppText style={styles.forecastSubtitle}>Hourly temperature and rain chance</AppText>
+                      </AppView>
                       {placeConditions.weather.hourly?.length ? (
                         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                           {placeConditions.weather.hourly.map((hour, index) => (
-                            <View key={`${hour.time}-${index}`} style={styles.hourForecastCard}>
-                              <Text style={styles.hourForecastTime}>{hour.time}</Text>
+                            <AppView key={`${hour.time}-${index}`} style={styles.hourForecastCard}>
+                              <AppText style={styles.hourForecastTime}>{hour.time}</AppText>
                               <MaterialCommunityIcons name={getForecastIcon(hour.weatherCode)} size={21} color="#1B4D3E" />
-                              <Text style={styles.hourForecastTemp}>{hour.temp}°</Text>
-                              <Text style={styles.hourForecastRain}>{hour.rainProbability}% rain</Text>
-                            </View>
+                              <AppText style={styles.hourForecastTemp}>{hour.temp}°</AppText>
+                              <AppText style={styles.hourForecastRain}>{hour.rainProbability}% rain</AppText>
+                            </AppView>
                           ))}
                         </ScrollView>
                       ) : (
-                        <Text style={styles.forecastEmpty}>Hourly forecast is currently unavailable.</Text>
+                        <AppText style={styles.forecastEmpty}>Hourly forecast is currently unavailable.</AppText>
                       )}
-                    </View>
+                    </AppView>
 
-                    <View style={styles.forecastSection}>
-                      <View style={styles.forecastHeading}>
-                        <Text style={styles.forecastTitle}>7-day forecast</Text>
-                        <Text style={styles.forecastSubtitle}>Daily outlook for farm planning</Text>
-                      </View>
+                    <AppView style={styles.forecastSection}>
+                      <AppView style={styles.forecastHeading}>
+                        <AppText style={styles.forecastTitle}>7-day forecast</AppText>
+                        <AppText style={styles.forecastSubtitle}>Daily outlook for farm planning</AppText>
+                      </AppView>
                       {placeConditions.weather.daily?.length ? placeConditions.weather.daily.map((day, index) => (
-                        <View key={`${day.date}-${index}`} style={styles.dayForecastRow}>
-                          <Text style={styles.dayForecastDate}>{day.date}</Text>
+                        <AppView key={`${day.date}-${index}`} style={styles.dayForecastRow}>
+                          <AppText style={styles.dayForecastDate}>{day.date}</AppText>
                           <MaterialCommunityIcons name={getForecastIcon(day.weatherCode)} size={20} color="#1B4D3E" />
-                          <Text style={styles.dayForecastTemps}>{day.maxTemp}° / {day.minTemp}°</Text>
-                          <Text style={styles.dayForecastRain}>{day.rainProbability}% rain</Text>
-                        </View>
+                          <AppText style={styles.dayForecastTemps}>{day.maxTemp}° / {day.minTemp}°</AppText>
+                          <AppText style={styles.dayForecastRain}>{day.rainProbability}% rain</AppText>
+                        </AppView>
                       )) : (
-                        <Text style={styles.forecastEmpty}>Daily forecast is currently unavailable.</Text>
+                        <AppText style={styles.forecastEmpty}>Daily forecast is currently unavailable.</AppText>
                       )}
-                    </View>
+                    </AppView>
 
-                    <View style={styles.suitabilityPanel}>
-                      <View style={styles.suitabilityPanelHeader}>
-                        <View>
-                          <Text style={styles.suitabilityPanelTitle}>Black pepper suitability</Text>
-                          <Text style={styles.suitabilityPanelSubtitle}>Based on weather and elevation</Text>
-                        </View>
-                        <View style={[styles.suitabilityPanelBadge, { backgroundColor: placeConditions.color }]}>
-                          <Text style={styles.suitabilityPanelBadgeText}>{placeConditions.rating}</Text>
-                        </View>
-                      </View>
-                      <Text style={[styles.suitabilityPanelScore, { color: placeConditions.color }]}>
-                        {placeConditions.score}<Text style={styles.suitabilityPanelOutOf}> / 100</Text>
-                      </Text>
-                      <Text style={styles.suitabilityPanelDescription}>{placeConditions.description}</Text>
-                      <Text style={styles.suitabilityPanelElevation}>Elevation: {Math.round(placeConditions.elevation)} m</Text>
-                    </View>
+                    <AppView style={styles.suitabilityPanel}>
+                      <AppView style={styles.suitabilityPanelHeader}>
+                        <AppView>
+                          <AppText style={styles.suitabilityPanelTitle}>Black pepper suitability</AppText>
+                          <AppText style={styles.suitabilityPanelSubtitle}>Based on weather and elevation</AppText>
+                        </AppView>
+                        <AppView style={[styles.suitabilityPanelBadge, { backgroundColor: placeConditions.color }]}>
+                          <AppText style={styles.suitabilityPanelBadgeText}>{placeConditions.rating}</AppText>
+                        </AppView>
+                      </AppView>
+                      <AppText style={[styles.suitabilityPanelScore, { color: placeConditions.color }]}>
+                        {placeConditions.score}<AppText style={styles.suitabilityPanelOutOf}> / 100</AppText>
+                      </AppText>
+                      <AppText style={styles.suitabilityPanelDescription}>{placeConditions.description}</AppText>
+                      <AppText style={styles.suitabilityPanelElevation}>Elevation: {Math.round(placeConditions.elevation)} m</AppText>
+                    </AppView>
 
                     {!!placeConditions.recommendations?.length && (
-                      <View style={styles.recommendationSection}>
-                        <Text style={styles.forecastTitle}>Farming recommendations</Text>
+                      <AppView style={styles.recommendationSection}>
+                        <AppText style={styles.forecastTitle}>Farming recommendations</AppText>
                         {placeConditions.recommendations.map((recommendation, index) => (
-                          <View key={`${recommendation.title}-${index}`} style={styles.recommendationRow}>
-                            <View style={styles.recommendationBullet} />
-                            <View style={styles.recommendationCopy}>
-                              <Text style={styles.recommendationTitle}>{recommendation.title}</Text>
-                              <Text style={styles.recommendationMessage}>{recommendation.message}</Text>
-                            </View>
-                          </View>
+                          <AppView key={`${recommendation.title}-${index}`} style={styles.recommendationRow}>
+                            <AppView style={styles.recommendationBullet} />
+                            <AppView style={styles.recommendationCopy}>
+                              <AppText style={styles.recommendationTitle}>{recommendation.title}</AppText>
+                              <AppText style={styles.recommendationMessage}>{recommendation.message}</AppText>
+                            </AppView>
+                          </AppView>
                         ))}
-                      </View>
+                      </AppView>
                     )}
                   </>
                 ) : (
-                  <View style={styles.sheetLoading}>
+                  <AppView style={styles.sheetLoading}>
                     <Feather name="cloud-off" size={24} color="#617169" />
-                    <Text style={styles.sheetLoadingText}>Pepper growing conditions are unavailable right now.</Text>
-                  </View>
+                    <AppText style={styles.sheetLoadingText}>Pepper growing conditions are unavailable right now.</AppText>
+                  </AppView>
                 )}
 
-                <View
+                <AppView
                   style={styles.routeSectionDivider}
                   onLayout={(event) => {
                     const nextY = event.nativeEvent.layout.y;
                     setRouteSectionY((currentY) => Math.abs(currentY - nextY) > 1 ? nextY : currentY);
                   }}
                 >
-                  <View style={styles.routeSectionDividerLine} />
-                  <View style={styles.routeSectionHeading}>
+                  <AppView style={styles.routeSectionDividerLine} />
+                  <AppView style={styles.routeSectionHeading}>
                     <Feather name="navigation" size={16} color="#1769D2" />
-                    <Text style={styles.routeSectionHeadingText}>Route</Text>
-                  </View>
-                  <Text style={styles.routeSectionSubtitle}>Directions are secondary to this location’s weather and growing conditions.</Text>
-                </View>
+                    <AppText style={styles.routeSectionHeadingText}>Route</AppText>
+                  </AppView>
+                  <AppText style={styles.routeSectionSubtitle}>Directions are secondary to this location’s weather and growing conditions.</AppText>
+                </AppView>
 
                 {routeSummary ? (
-                  <View style={styles.routeDetailsSection}>
-                    <View style={styles.routeDetailsTopRow}>
-                      <View style={styles.routeDetailsTitleGroup}>
-                        <View style={styles.routeDetailsIcon}>
+                  <AppView style={styles.routeDetailsSection}>
+                    <AppView style={styles.routeDetailsTopRow}>
+                      <AppView style={styles.routeDetailsTitleGroup}>
+                        <AppView style={styles.routeDetailsIcon}>
                           <Feather name="navigation" size={16} color="#1769D2" />
-                        </View>
-                        <View style={styles.routeDetailsTitleCopy}>
-                          <Text style={styles.routeDetailsTitle}>Driving route</Text>
-                          <Text style={styles.routeDetailsSubtitle}>
+                        </AppView>
+                        <AppView style={styles.routeDetailsTitleCopy}>
+                          <AppText style={styles.routeDetailsTitle}>Driving route</AppText>
+                          <AppText style={styles.routeDetailsSubtitle}>
                             {formatDistance(routeSummary.distance)} · {formatDuration(routeSummary.duration)} · {routeSummary.steps?.length || 0} steps
-                          </Text>
-                        </View>
-                      </View>
-                      <TouchableOpacity
+                          </AppText>
+                        </AppView>
+                      </AppView>
+                      <AppTouchableOpacity
                         accessibilityRole="button"
                         accessibilityLabel={routeDetailsExpanded ? 'Hide detailed route' : 'Show detailed route'}
                         accessibilityState={{ expanded: routeDetailsExpanded }}
                         onPress={() => setRouteDetailsExpanded((expanded) => !expanded)}
                         style={styles.routeDetailsButton}
                       >
-                        <Text style={styles.routeDetailsButtonText}>{routeDetailsExpanded ? 'Hide' : 'Route details'}</Text>
+                        <AppText style={styles.routeDetailsButtonText}>{routeDetailsExpanded ? 'Hide' : 'Route details'}</AppText>
                         <Feather name={routeDetailsExpanded ? 'chevron-up' : 'chevron-down'} size={16} color="#FFFFFF" />
-                      </TouchableOpacity>
-                    </View>
+                      </AppTouchableOpacity>
+                    </AppView>
 
                     {routeDetailsExpanded && (
-                      <View style={styles.routeStepsList}>
-                        <View style={styles.routeEndpointRow}>
-                          <View style={styles.routeOriginDot} />
-                          <Text style={styles.routeEndpointText}>Your current location</Text>
-                          <Text style={styles.routeEndpointCaption}>Start</Text>
-                        </View>
+                      <AppView style={styles.routeStepsList}>
+                        <AppView style={styles.routeEndpointRow}>
+                          <AppView style={styles.routeOriginDot} />
+                          <AppText style={styles.routeEndpointText}>Your current location</AppText>
+                          <AppText style={styles.routeEndpointCaption}>Start</AppText>
+                        </AppView>
                         {routeSummary.steps?.length ? routeSummary.steps.map((step, index) => (
-                          <TouchableOpacity
+                          <AppTouchableOpacity
                             key={`${index}-${step.instruction}`}
                             accessibilityRole="button"
                             accessibilityLabel={`Show route step ${index + 1}: ${step.instruction}`}
@@ -2387,54 +2393,54 @@ export default function TestMapScreen({ navigation }) {
                               activeRouteStepIndex === index && styles.routeStepRowActive,
                             ]}
                           >
-                            <View style={styles.routeStepIconWrap}>
+                            <AppView style={styles.routeStepIconWrap}>
                               <Feather
                                 name={getManeuverIcon(step.maneuverModifier, step.maneuverType)}
                                 size={15}
                                 color="#1769D2"
                               />
-                            </View>
-                            <View style={styles.routeStepCopy}>
-                              <Text style={styles.routeStepInstruction}>{step.instruction}</Text>
+                            </AppView>
+                            <AppView style={styles.routeStepCopy}>
+                              <AppText style={styles.routeStepInstruction}>{step.instruction}</AppText>
                               {!!step.roadName && step.roadName !== step.instruction && (
-                                <Text numberOfLines={1} style={styles.routeStepRoad}>{step.roadName}</Text>
+                                <AppText numberOfLines={1} style={styles.routeStepRoad}>{step.roadName}</AppText>
                               )}
-                            </View>
-                            <View style={styles.routeStepMetrics}>
-                              <Text style={styles.routeStepDistance}>{formatDistance(step.distance)}</Text>
-                              <Text style={styles.routeStepDuration}>{formatDuration(step.duration)}</Text>
-                            </View>
-                          </TouchableOpacity>
+                            </AppView>
+                            <AppView style={styles.routeStepMetrics}>
+                              <AppText style={styles.routeStepDistance}>{formatDistance(step.distance)}</AppText>
+                              <AppText style={styles.routeStepDuration}>{formatDuration(step.duration)}</AppText>
+                            </AppView>
+                          </AppTouchableOpacity>
                         )) : (
-                          <Text style={styles.routeStepsEmpty}>Turn-by-turn steps are not available for this route.</Text>
+                          <AppText style={styles.routeStepsEmpty}>Turn-by-turn steps are not available for this route.</AppText>
                         )}
-                        <View style={styles.routeEndpointRow}>
-                          <View style={styles.routeDestinationDot} />
-                          <Text numberOfLines={1} style={styles.routeEndpointText}>{routeSummary.destination}</Text>
-                          <Text style={styles.routeEndpointCaption}>Destination</Text>
-                        </View>
-                        <TouchableOpacity
+                        <AppView style={styles.routeEndpointRow}>
+                          <AppView style={styles.routeDestinationDot} />
+                          <AppText numberOfLines={1} style={styles.routeEndpointText}>{routeSummary.destination}</AppText>
+                          <AppText style={styles.routeEndpointCaption}>Destination</AppText>
+                        </AppView>
+                        <AppTouchableOpacity
                           accessibilityRole="button"
                           accessibilityLabel="Start step-by-step route view"
                           onPress={showRouteOnMap}
                           style={styles.showRouteOnMapButton}
                         >
                           <Feather name="map" size={16} color="#FFFFFF" />
-                          <Text style={styles.showRouteOnMapButtonText}>Start step-by-step view</Text>
-                        </TouchableOpacity>
+                          <AppText style={styles.showRouteOnMapButtonText}>Start step-by-step view</AppText>
+                        </AppTouchableOpacity>
                         {!!routeDisplayError && (
-                          <Text style={styles.routeDisplayError}>{routeDisplayError}</Text>
+                          <AppText style={styles.routeDisplayError}>{routeDisplayError}</AppText>
                         )}
-                      </View>
+                      </AppView>
                     )}
-                  </View>
+                  </AppView>
                 ) : routing ? (
-                  <View style={styles.routeLoadingPanel}>
+                  <AppView style={styles.routeLoadingPanel}>
                     <ActivityIndicator size="small" color="#1769D2" />
-                    <Text style={styles.routeLoadingPanelText}>Preparing directions…</Text>
-                  </View>
+                    <AppText style={styles.routeLoadingPanelText}>Preparing directions…</AppText>
+                  </AppView>
                 ) : (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     accessibilityRole="button"
                     disabled={selectedDirectoryItem.type === 'Current'}
                     onPress={() => calculateRoute(selectedDirectoryItem.longitude, selectedDirectoryItem.latitude, selectedDirectoryItem.name)}
@@ -2444,16 +2450,16 @@ export default function TestMapScreen({ navigation }) {
                     ]}
                   >
                     <Feather name="navigation" size={16} color="#FFFFFF" />
-                    <Text style={styles.routeStartButtonText}>
+                    <AppText style={styles.routeStartButtonText}>
                       {selectedDirectoryItem.type === 'Current' ? 'Select a destination to get directions' : 'Get directions to this place'}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 )}
 
                 {!!routeError && (
-                  <View style={styles.routeErrorNotice}>
-                    <Text style={styles.routeErrorText}>{routeError}</Text>
-                    <TouchableOpacity
+                  <AppView style={styles.routeErrorNotice}>
+                    <AppText style={styles.routeErrorText}>{routeError}</AppText>
+                    <AppTouchableOpacity
                       accessibilityRole="button"
                       onPress={() => {
                         const destination = routeDestinationRef.current;
@@ -2461,23 +2467,23 @@ export default function TestMapScreen({ navigation }) {
                       }}
                       style={styles.searchRetryButton}
                     >
-                      <Text style={styles.searchRetryText}>Retry</Text>
-                    </TouchableOpacity>
-                  </View>
+                      <AppText style={styles.searchRetryText}>Retry</AppText>
+                    </AppTouchableOpacity>
+                  </AppView>
                 )}
               </ScrollView>
             )}
           </Animated.View>
         )}
-      </View>
+      </AppView>
 
-      <View style={styles.footer}>
+      <AppView style={styles.footer}>
         <Feather name="info" size={16} color="#5A6B63" />
-        <Text style={styles.footerText}>
+        <AppText style={styles.footerText}>
           {locationStatus} · {selectedMapStyle.label} · {mapRenderer === 'mapbox-raster' ? 'raster map' : 'Mapbox GL'}
-        </Text>
-      </View>
-    </SafeAreaView>
+        </AppText>
+      </AppView>
+    </AppSafeAreaView>
   );
 }
 

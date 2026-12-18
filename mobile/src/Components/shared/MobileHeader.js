@@ -1,7 +1,6 @@
+import AppTouchableOpacity from './AppTouchableOpacity';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Modal,
@@ -16,9 +15,16 @@ import axios from 'axios';
 import { getUser, getToken, onAuthChange } from '../utils/helpers';
 import { BACKEND_URL } from 'react-native-dotenv';
 import { useIsFocused } from '@react-navigation/native';
+import { useAppPreferences } from '../../context/AppPreferencesContext';
+import AppText from './AppText';
+import AppView from './AppView';
+
+const View = AppView;
+const Text = AppText;
 
 export default function MobileHeader({ navigation, drawerOpen = false, openDrawer = () => {}, closeDrawer = () => {}, drawerSlideAnim, user, onLogout }) {
   const isFocused = useIsFocused();
+  const { theme, textScale } = useAppPreferences();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -31,20 +37,29 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
   const notificationAbortController = useRef(null);
   const notificationRetryTimeout = useRef(null);
 
-  const colors = {
-    primary: '#1B4D3E',
-    background: '#F8FAF7',
-    text: '#1B4D3E',
-    textLight: '#5A7A73',
-    border: '#D4E5DD',
-    danger: '#E74C3C',
-  };
+  const colors = theme === 'dark'
+    ? {
+        primary: '#79D9A5',
+        background: '#09251C',
+        text: '#FFFFFF',
+        textLight: '#BCD1C4',
+        border: '#35624D',
+        danger: '#FF8A80',
+      }
+    : {
+        primary: '#1B4D3E',
+        background: '#F8FAF7',
+        text: '#1B4D3E',
+        textLight: '#5A7A73',
+        border: '#D4E5DD',
+        danger: '#E74C3C',
+      };
 
   // Check if user is logged in and fetch latest user data from backend
   const checkAuthStatus = async () => {
     try {
       const token = await getToken();
-      
+
       if (!token) {
         setIsLoggedIn(false);
         setCurrentUser(null);
@@ -58,7 +73,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           headers: { Authorization: `Bearer ${token}` },
           timeout: 5000
         });
-        
+
         const userData = response.data.user;
         setIsLoggedIn(true);
         setCurrentUser(userData);
@@ -360,13 +375,13 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
   };
 
   const navigationView = (
-    <View style={[styles.drawer, { backgroundColor: colors.background }]}> 
-      <View style={[styles.drawerHeader, { backgroundColor: colors.primary }]}> 
+    <View style={[styles.drawer, { backgroundColor: colors.background }]}>
+      <View style={[styles.drawerHeader, { backgroundColor: colors.primary }]}>
         <Text style={styles.drawerHeaderText}>PiperSmart</Text>
         <Text style={styles.drawerHeaderSubtext}>Menu</Text>
       </View>
 
-      <TouchableOpacity
+      <AppTouchableOpacity
         style={styles.drawerItem}
         onPress={() => {
           if (!user && !currentUser) {
@@ -379,7 +394,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
       >
         <Feather name="home" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text }]}>Home</Text>
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
       {!isBuyer && (
         <>
@@ -387,21 +402,21 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
             <Text style={[styles.drawerSectionTitle, { color: colors.textLight }]}>CROP ANALYSIS</Text>
           </View>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.drawerItem}
             onPress={() => handleProtectedNavigation('LeafAnalysis')}
           >
             <Feather name="feather" size={20} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>Leaf Disease</Text>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.drawerItem}
             onPress={() => handleProtectedNavigation('BoundingBoxTest')}
           >
             <Feather name="circle" size={20} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>Peppercorn Analysis</Text>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         </>
       )}
 
@@ -409,44 +424,56 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
         <Text style={[styles.drawerSectionTitle, { color: colors.textLight }]}>FARM</Text>
       </View>
 
-      <TouchableOpacity
+      <AppTouchableOpacity
         style={styles.drawerItem}
         onPress={() => handleProtectedNavigation('TestMap')}
       >
         <Feather name="map" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text }]}>Farm Map</Text>
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
-      <TouchableOpacity style={styles.drawerItem} onPress={openMarketplace}>
+      <AppTouchableOpacity style={styles.drawerItem} onPress={openMarketplace}>
         <Feather name="shopping-bag" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text }]}>Marketplace</Text>
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
       <View style={[styles.drawerSection, { borderTopColor: colors.border }]}>
         <Text style={[styles.drawerSectionTitle, { color: colors.textLight }]}>CONNECT</Text>
       </View>
 
-      <TouchableOpacity
+      <AppTouchableOpacity
         style={styles.drawerItem}
         onPress={() => handleProtectedNavigation('Forum')}
       >
         <Feather name="message-circle" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text }]}>Community</Text>
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
-      <TouchableOpacity
+      <AppTouchableOpacity
         style={styles.drawerItem}
         onPress={() => handleProtectedNavigation('Messenger')}
       >
         <Feather name="message-square" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text }]}>Messages</Text>
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
       <View style={[styles.drawerSection, { borderTopColor: colors.border }]}>
         <Text style={[styles.drawerSectionTitle, { color: colors.textLight }]}>OTHER</Text>
       </View>
 
-      <TouchableOpacity
+      <AppTouchableOpacity
+        style={styles.drawerItem}
+        onPress={() => {
+          closeDrawer();
+          navigation.navigate('Settings');
+        }}
+        accessibilityRole="button"
+      >
+        <Feather name="settings" size={20} color={colors.primary} />
+        <Text style={[styles.drawerItemText, { color: colors.text }]}>Settings</Text>
+      </AppTouchableOpacity>
+
+      <AppTouchableOpacity
         style={styles.drawerItem}
         onPress={() => setMoreMenuOpen((isOpen) => !isOpen)}
         accessibilityRole="button"
@@ -455,32 +482,32 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
         <Feather name="grid" size={20} color={colors.primary} />
         <Text style={[styles.drawerItemText, { color: colors.text, flex: 1 }]}>More</Text>
         <Feather name={moreMenuOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textLight} />
-      </TouchableOpacity>
+      </AppTouchableOpacity>
 
       {moreMenuOpen && (
         <>
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.drawerSubItem}
             onPress={() => handleProtectedNavigation('PiperKnowledge')}
           >
             <Feather name="book-open" size={18} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>Piper Knowledge</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
             style={styles.drawerSubItem}
             onPress={() => handleProtectedNavigation('Pipebot')}
           >
             <MaterialCommunityIcons name="robot" size={18} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>PiperBot</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
             style={styles.drawerSubItem}
             onPress={() => handleProtectedNavigation('RecentActivities')}
           >
             <Feather name="activity" size={18} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>Recent Activities</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
             style={styles.drawerSubItem}
             onPress={() => {
               closeDrawer();
@@ -489,8 +516,8 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           >
             <Feather name="mail" size={18} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>Contact Us</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
             style={styles.drawerSubItem}
             onPress={() => {
               closeDrawer();
@@ -499,14 +526,14 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           >
             <Feather name="info" size={18} color={colors.primary} />
             <Text style={[styles.drawerItemText, { color: colors.text }]}>About Us</Text>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         </>
       )}
 
       <View style={{ flex: 1 }} />
 
       {isLoggedIn && currentUser && (
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={[styles.drawerItem, styles.drawerProfile]}
           onPress={async () => {
             closeDrawer();
@@ -517,11 +544,11 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           <Text style={[styles.drawerItemText, { color: colors.text }]}>
             {currentUser.name}
           </Text>
-        </TouchableOpacity>
+        </AppTouchableOpacity>
       )}
 
       {isLoggedIn && currentUser && (
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={[styles.drawerLogout, { borderTopColor: colors.border }]}
           onPress={() => {
             closeDrawer();
@@ -530,7 +557,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
         >
           <Feather name="log-out" size={20} color={colors.danger} />
           <Text style={[styles.drawerLogoutText, { color: colors.danger }]}>Logout</Text>
-        </TouchableOpacity>
+        </AppTouchableOpacity>
       )}
     </View>
   );
@@ -556,7 +583,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           >
             <ScrollView>{navigationView}</ScrollView>
           </Animated.View>
-          <TouchableOpacity style={styles.drawerBackdrop} activeOpacity={1} onPress={closeDrawer} />
+          <AppTouchableOpacity style={styles.drawerBackdrop} activeOpacity={1} onPress={closeDrawer} />
         </View>
       </Modal>
 
@@ -568,7 +595,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
         onRequestClose={() => setNotificationsOpen(false)}
       >
         <View style={styles.notificationOverlay}>
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.notificationBackdrop}
             activeOpacity={1}
             onPress={() => setNotificationsOpen(false)}
@@ -582,13 +609,13 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                   {unreadCount} unread
                 </Text>
               </View>
-              <TouchableOpacity onPress={() => setNotificationsOpen(false)} style={styles.notificationCloseBtn}>
+              <AppTouchableOpacity onPress={() => setNotificationsOpen(false)} style={styles.notificationCloseBtn}>
                 <Feather name="x" size={18} color={colors.text} />
-              </TouchableOpacity>
+              </AppTouchableOpacity>
             </View>
 
             <View style={styles.filterContainer}>
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[
                   styles.filterButton,
                   notificationFilter === 'all' && [styles.filterButtonActive, { backgroundColor: colors.primary }],
@@ -603,9 +630,9 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                 <Text style={[styles.filterButtonText, notificationFilter === 'all' && styles.filterButtonTextActive]}>
                   All
                 </Text>
-              </TouchableOpacity>
+              </AppTouchableOpacity>
 
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[
                   styles.filterButton,
                   notificationFilter === 'unread' && [styles.filterButtonActive, { backgroundColor: colors.primary }],
@@ -620,7 +647,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                 <Text style={[styles.filterButtonText, notificationFilter === 'unread' && styles.filterButtonTextActive]}>
                   Unread
                 </Text>
-              </TouchableOpacity>
+              </AppTouchableOpacity>
             </View>
 
             {loading ? (
@@ -668,7 +695,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                       )}
                     </View>
 
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       style={styles.notificationBody}
                       onPress={() => handleNotificationPress(notification)}
                     >
@@ -685,14 +712,14 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                       <Text style={[styles.notificationItemMessage, { color: colors.textLight }]} numberOfLines={3}>
                         {notification.message}
                       </Text>
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
 
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       onPress={() => deleteNotification(notification._id)}
                       style={styles.deleteButton}
                     >
                       <Feather name="trash-2" size={14} color={colors.danger} />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   </View>
                 ))}
               </ScrollView>
@@ -703,7 +730,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
 
       <View style={[styles.topNav, { backgroundColor: colors.primary }]}>
         <View style={styles.navLeading}>
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.navButton}
             onPress={handleOpenDrawer}
             accessibilityRole="button"
@@ -711,10 +738,10 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           >
             <Feather name="menu" size={23} color="#FFFFFF" strokeWidth={2.5} />
             <Text style={styles.navButtonLabel}>Menu</Text>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         </View>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.navTitle}
           onPress={() => {
             if (!user && !currentUser) {
@@ -727,10 +754,10 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
           accessibilityLabel="Go to homepage"
         >
           <Text style={styles.navTitleText}>PiperSmart</Text>
-        </TouchableOpacity>
+        </AppTouchableOpacity>
 
         <View style={styles.navActions}>
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[styles.navButton, styles.navButtonSoft]}
             accessibilityRole="button"
             accessibilityLabel={unreadCount > 0 ? `Alerts, ${unreadCount} unread` : 'Alerts'}
@@ -760,9 +787,9 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
                 <Text style={styles.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
               </View>
             )}
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[styles.navButton, styles.navButtonSoft]}
             accessibilityRole="button"
             accessibilityLabel={isLoggedIn && currentUser ? 'Open profile' : 'Create account'}
@@ -795,7 +822,7 @@ export default function MobileHeader({ navigation, drawerOpen = false, openDrawe
             <Text style={styles.navButtonLabel}>
               {isLoggedIn && currentUser ? 'Profile' : 'Sign up'}
             </Text>
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         </View>
       </View>
     </>

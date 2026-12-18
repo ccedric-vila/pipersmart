@@ -1,6 +1,7 @@
 import os
 import json
 import sys
+from contextlib import redirect_stdout
 import cv2
 import numpy as np
 from pathlib import Path
@@ -10,7 +11,7 @@ from ultralytics import YOLO
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
 
-def predict_leaf_disease(image_path, model_path):
+def predict_leaf_disease(image_path, model_path, model=None):
     """
     Detect pepper leaf disease using YOLOv8 model.
     Returns ONLY disease class and confidence (no bounding boxes - leaf analysis only).
@@ -51,10 +52,9 @@ def predict_leaf_disease(image_path, model_path):
                 "image_size": image_size
             }
         
-        print(f"🤖 Loading YOLOv8 leaf disease model...", file=sys.stderr)
-        
-        # Load YOLOv8 model
-        model = YOLO(model_path)
+        if model is None:
+            print("🤖 Loading YOLOv8 leaf disease model...", file=sys.stderr)
+            model = YOLO(model_path)
         
         # Print model details for debugging
         print(f"📋 Model names dict: {model.names}", file=sys.stderr)
@@ -120,6 +120,42 @@ def predict_leaf_disease(image_path, model_path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--worker":
+        model_path = sys.argv[2]
+        try:
+            print(f"🤖 Loading leaf model from: {model_path}", file=sys.stderr)
+            with redirect_stdout(sys.stderr):
+                worker_model = YOLO(model_path)
+            print(json.dumps({"ready": True}), flush=True)
+        except Exception as error:
+            print(json.dumps({"ready": False, "error": str(error)}), flush=True)
+            sys.exit(1)
+
+        for request_line in sys.stdin:
+            request = {}
+            try:
+                request = json.loads(request_line)
+                with redirect_stdout(sys.stderr):
+                    result = predict_leaf_disease(
+                        request["image_path"],
+                        model_path,
+                        model=worker_model
+                    )
+                response = {"requestId": request.get("requestId"), "result": result}
+            except Exception as error:
+                response = {
+                    "requestId": request.get("requestId"),
+                    "result": {
+                        "success": False,
+                        "error": str(error),
+                        "disease": None,
+                        "confidence": 0,
+                        "image_size": [0, 0]
+                    }
+                }
+            print(json.dumps(response), flush=True)
+        sys.exit(0)
+
     if len(sys.argv) < 2:
         print(json.dumps({
             "error": "No image path provided",

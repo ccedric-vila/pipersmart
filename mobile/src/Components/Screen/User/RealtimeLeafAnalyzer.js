@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -9,13 +14,11 @@ import {
   StatusBar,
   Alert,
   Platform,
-  Dimensions,
   Modal,
   ScrollView,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import { useFocusEffect } from '@react-navigation/native';
 import ObjectDetectionOverlay from './ObjectDetectionOverlay';
 import axios from 'axios';
@@ -23,10 +26,10 @@ import { BACKEND_URL } from 'react-native-dotenv';
 import { getToken, getUser } from '../../utils/helpers';
 import useDiseaseAnalysis from '../../../hooks/useDiseaseAnalysis';
 import { ensureGuestAnalysisAllowance } from '../../../utils/diseaseAnalysisService';
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
 
-export default function RealtimeLeafAnalyzer({ navigation }) {
+export default function RealtimeLeafAnalyzer({ navigation, onExitLive }) {
   const [permission, requestPermission] = useCameraPermissions();
-  const [permissionRequested, setPermissionRequested] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState(null);
@@ -38,6 +41,8 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
   const cameraRef = useRef(null);
   const analyzeIntervalRef = useRef(null);
   const { analyze } = useDiseaseAnalysis('leaf', navigation);
+  const { language, setLanguage } = useAppPreferences();
+  const isTagalog = language === 'tagalog';
 
   const colors = {
     primary: '#0E3B2E',
@@ -235,20 +240,6 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
     return leafAdvisoryGuide[normalizedName] || null;
   };
 
-  // Check permission status on mount
-  useEffect(() => {
-    if (permission) {
-      // Permission object exists, check if granted
-      if (permission.granted) {
-        setPermissionRequested(true);
-      } else if (permission.denied) {
-        setPermissionRequested(true);
-      } else {
-        setPermissionRequested(false);
-      }
-    }
-  }, [permission]);
-
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -263,7 +254,7 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
 
     try {
       setAnalyzing(true);
-      
+
       // Capture photo from camera
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.5, // Lower quality for faster processing
@@ -314,7 +305,7 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
     setError(null);
     setResult(null);
     setLatestPhoto(null);
-    
+
     // Capture ONE frame only
     await captureAndAnalyze();
   };
@@ -393,13 +384,12 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
   const handlePermissionRequest = async () => {
     try {
       const result = await requestPermission();
-      setPermissionRequested(true);
-      
+
       if (!result.granted) {
-        const platformMsg = Platform.OS === 'android' 
+        const platformMsg = Platform.OS === 'android'
           ? 'Open Settings > Apps > PiperSmart > Permissions > Camera and enable it'
           : 'Open Settings > PiperSmart > Camera and enable it';
-        
+
         Alert.alert(
           'Camera Permission Denied',
           `Camera access is required for real-time analysis.\n\n${platformMsg}`,
@@ -407,199 +397,186 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
         );
       }
     } catch (error) {
-      setPermissionRequested(true);
       Alert.alert('Error', 'Failed to request camera permission');
     }
   };
 
-  const handleDenyPermission = () => {
-    setPermissionRequested(true);
-    navigation.goBack();
-  };
-
-  if (!permissionRequested) {
-    // Permission request screen
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-        
-        <View style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Feather name="chevron-left" size={28} color="#FFFFFF" />
-          </TouchableOpacity>
-          <Text style={styles.permissionHeaderTitle}>Real-time Analyzer</Text>
-          <View style={{ width: 28 }} />
-        </View>
-
-        <View style={styles.permissionContent}>
-          <MaterialCommunityIcons name="camera" size={80} color={colors.primary} />
-          
-          <Text style={[styles.permissionTitle, { color: colors.primary }]}>
-            Camera Permission Required
-          </Text>
-          
-          <Text style={[styles.permissionDescription, { color: colors.textLight }]}>
-            We need access to your camera to analyze pepper leaves in real-time. This helps detect diseases quickly and accurately.
-          </Text>
-
-          <View style={styles.featuresList}>
-            <View style={styles.featureItem}>
-              <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Live camera preview</Text>
-            </View>
-            <View style={styles.featureItem}>
-              <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Continuous analysis</Text>
-            </View>
-            <View style={styles.featureItem}>
-              <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Instant disease detection</Text>
-            </View>
-          </View>
-
-          <Text style={[styles.platformNote, { color: colors.textLight }]}>
-            {Platform.OS === 'android' 
-              ? 'Android: Camera permission required from Settings'
-              : 'iOS: Camera access required to use this feature'}
-          </Text>
-        </View>
-
-        <View style={styles.permissionButtons}>
-          <TouchableOpacity
-            style={[styles.permissionButton, { backgroundColor: `${colors.danger}20`, borderColor: colors.danger, borderWidth: 2 }]}
-            onPress={handleDenyPermission}
-          >
-            <Text style={[styles.permissionButtonText, { color: colors.danger }]}>Deny</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.permissionButton, { backgroundColor: colors.primary }]}
-            onPress={handlePermissionRequest}
-          >
-            <Text style={[styles.permissionButtonText, { color: '#FFFFFF' }]}>Allow Camera</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (!permission?.granted) {
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Feather name="chevron-left" size={28} color="#FFFFFF" />
-          </TouchableOpacity>
-          <Text style={styles.permissionHeaderTitle}>Real-time Analyzer</Text>
-          <View style={{ width: 28 }} />
-        </View>
-
-        <View style={styles.centerContent}>
-          <MaterialCommunityIcons name="camera-off" size={80} color={colors.danger} />
-          <Text style={[styles.centerText, { color: colors.danger, marginTop: 24 }]}>
-            Camera Access Denied
-          </Text>
-          <Text style={[styles.subtitle, { marginTop: 12, textAlign: 'center' }]}>
-            Enable camera access in your device settings to use real-time analysis
-          </Text>
-          
-          <TouchableOpacity
-            style={[styles.retryButton, { backgroundColor: colors.primary, marginTop: 32 }]}
-            onPress={() => {
-              setPermissionRequested(false);
-            }}
-          >
-            <Feather name="repeat" size={18} color="#FFFFFF" />
-            <Text style={styles.retryButtonText}>Try Again</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-      
-      {/* Camera Feed */}
-      <CameraView
-        ref={cameraRef}
-        style={styles.camera}
-        facing="back"
-      />
+    <AppSafeAreaView style={styles.container}>
+      <AppStatusBar barStyle="light-content" backgroundColor="#09251C" translucent={false} />
 
-      {/* Camera Frame Guide */}
-      <View style={styles.frameGuide}>
-        <View style={styles.cornerTopLeft} />
-        <View style={styles.cornerTopRight} />
-        <View style={styles.cornerBottomLeft} />
-        <View style={styles.cornerBottomRight} />
-        <Text style={styles.frameGuideText}>Position leaf here</Text>
-      </View>
+      <AppView style={styles.analysisHeader}>
+        <AppTouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.analysisBackButton}
+          accessibilityRole="button"
+          accessibilityLabel={isTagalog ? 'Bumalik' : 'Go back'}
+        >
+          <Feather name="arrow-left" size={22} color="#FFFFFF" />
+        </AppTouchableOpacity>
+        <AppView style={styles.analysisHeaderText}>
+          <AppText style={styles.analysisTitle}>{isTagalog ? 'Pagsusuri ng dahon' : 'Leaf analysis'}</AppText>
+          <AppText style={styles.analysisSubtitle}>
+            {isTagalog ? 'Itutok ang camera para live na suriin ang dahon.' : 'Point the camera to scan leaves live.'}
+          </AppText>
+        </AppView>
+        <AppTouchableOpacity
+          onPress={() => navigation.navigate('Settings')}
+          style={styles.analysisSettingsButton}
+          accessibilityRole="button"
+          accessibilityLabel={isTagalog ? 'Buksan ang mga setting' : 'Open settings'}
+        >
+          <Feather name="settings" size={23} color="#FFFFFF" />
+        </AppTouchableOpacity>
+      </AppView>
 
-      {/* Top Header */}
-      <View style={[styles.header, { backgroundColor: `${colors.primary}F2` }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Feather name="chevron-left" size={28} color="#FFFFFF" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Real-time Analysis</Text>
-        <View style={{ width: 28 }} />
-      </View>
+      <AppView style={styles.analysisModePicker}>
+        <AppTouchableOpacity
+          accessibilityRole="button"
+          onPress={onExitLive}
+          style={styles.analysisModeButton}
+        >
+          <Feather name="camera" size={16} color="#D8E6DF" />
+          <AppText style={styles.analysisModeText}>{isTagalog ? 'Isang litrato' : 'Single photo'}</AppText>
+        </AppTouchableOpacity>
+        <AppView style={[styles.analysisModeButton, styles.analysisModeButtonSelected]}>
+          <Feather name="radio" size={16} color="#09251C" />
+          <AppText style={[styles.analysisModeText, styles.analysisModeTextSelected]}>
+            {isTagalog ? 'Live scan' : 'Live scan'}
+          </AppText>
+        </AppView>
+      </AppView>
 
-      {/* Live Result Overlay */}
-      {result && (
-        <View style={[styles.resultOverlay, { borderColor: diseaseColors[result.disease] || colors.primary }]}>
-          <Text style={styles.diseaseLabel}>{result.disease}</Text>
-          <Text style={[styles.confidenceText, { color: diseaseColors[result.disease] || colors.primary }]}>
-            {result.confidence}% confidence
-          </Text>
-        </View>
-      )}
+      <AppView style={styles.analysisContent}>
+        <AppView style={styles.analysisLanguageSection}>
+          <AppText style={styles.analysisLanguageTitle}>{isTagalog ? 'Wika' : 'Language'}</AppText>
+          <AppView style={styles.analysisLanguageOptions}>
+            {[
+              { value: 'en', label: 'English' },
+              { value: 'tagalog', label: 'Filipino' },
+            ].map((option) => (
+              <AppTouchableOpacity
+                key={option.value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: language === option.value }}
+                onPress={() => setLanguage(option.value)}
+                style={[
+                  styles.analysisLanguageOption,
+                  language === option.value && styles.analysisLanguageOptionSelected,
+                ]}
+              >
+                <AppText style={[
+                  styles.analysisLanguageOptionText,
+                  language === option.value && styles.analysisLanguageOptionTextSelected,
+                ]}>
+                  {option.label}
+                </AppText>
+              </AppTouchableOpacity>
+            ))}
+          </AppView>
+        </AppView>
 
-      {/* Error Overlay */}
-      {error && (
-        <View style={[styles.errorOverlay, { backgroundColor: `${colors.danger}E6` }]}>
-          <Feather name="alert-circle" size={16} color="#FFFFFF" />
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+        <AppView style={styles.analysisCameraFrame}>
+          {permission?.granted ? (
+            <>
+              <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
+              <AppView style={styles.analysisFrameGuide}>
+                <AppView style={styles.cornerTopLeft} />
+                <AppView style={styles.cornerTopRight} />
+                <AppView style={styles.cornerBottomLeft} />
+                <AppView style={styles.cornerBottomRight} />
+                <AppText style={styles.frameGuideText}>
+                  {isTagalog ? 'Iposisyon dito ang dahon' : 'Position leaf here'}
+                </AppText>
+              </AppView>
+            </>
+          ) : (
+            <AppView style={styles.analysisPermissionPanel}>
+              <Feather name="camera" size={30} color="#79D9A5" />
+              <AppText style={styles.analysisPermissionTitle}>
+                {isTagalog ? 'Kailangan ng pahintulot sa camera' : 'Camera access is needed'}
+              </AppText>
+              <AppText style={styles.analysisPermissionText}>
+                {isTagalog
+                  ? 'Payagan ang camera para live na suriin ang dahon.'
+                  : 'Allow camera access to scan pepper leaves live.'}
+              </AppText>
+              <AppTouchableOpacity
+                style={styles.analysisPermissionButton}
+                onPress={handlePermissionRequest}
+              >
+                <AppText style={styles.analysisPermissionButtonText}>
+                  {isTagalog ? 'Payagan ang camera' : 'Allow camera'}
+                </AppText>
+              </AppTouchableOpacity>
+            </AppView>
+          )}
+          {isActive && (
+            <AppView style={styles.analysisLiveBadge}>
+              <AppView style={styles.analysisLiveDot} />
+              <AppText style={styles.analysisLiveBadgeText}>LIVE</AppText>
+            </AppView>
+          )}
+          {result && (
+            <AppView style={[
+              styles.analysisResultOverlay,
+              { borderColor: diseaseColors[result.disease] || '#79D9A5' },
+            ]}>
+              <AppText style={styles.diseaseLabel}>{result.disease}</AppText>
+              <AppText style={[styles.confidenceText, { color: '#79D9A5' }]}>
+                {result.confidence}% {isTagalog ? 'kumpiyansa' : 'confidence'}
+              </AppText>
+            </AppView>
+          )}
+          {error && (
+            <AppView style={styles.analysisErrorOverlay}>
+              <Feather name="alert-circle" size={16} color="#FFFFFF" />
+              <AppText style={styles.errorText}>{error}</AppText>
+            </AppView>
+          )}
+          {analyzing && (
+            <AppView style={styles.analysisLoadingOverlay}>
+              <ActivityIndicator size="large" color="#79D9A5" />
+              <AppText style={styles.analyzeText}>{isTagalog ? 'Sinusuri…' : 'Analyzing...'}</AppText>
+            </AppView>
+          )}
+        </AppView>
 
-      {/* Loading Indicator */}
-      {analyzing && (
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#FFFFFF" />
-          <Text style={styles.analyzeText}>Analyzing...</Text>
-        </View>
-      )}
-
-      {/* Bottom Controls */}
-      <View style={[styles.controlsContainer, { backgroundColor: `${colors.primary}F2` }]}>
-        {isActive ? (
-          <>
-            <Text style={styles.statusText}>Please wait - Analyzing...</Text>
-            <TouchableOpacity
-              style={[styles.controlButton, { backgroundColor: colors.danger }]}
-              onPress={stopRealTimeAnalysis}
-              disabled
-            >
-              <ActivityIndicator size="small" color="#FFFFFF" />
-              <Text style={styles.controlButtonText}>Analyzing</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <>
-            <Text style={styles.instructionText}>Place camera on the leaf before clicking start</Text>
-            <Text style={styles.statusText}>Ready for analysis</Text>
-            <TouchableOpacity
-              style={[styles.controlButton, { backgroundColor: colors.primaryLight }]}
-              onPress={startRealTimeAnalysis}
-            >
-              <Feather name="play-circle" size={24} color="#FFFFFF" />
-              <Text style={styles.controlButtonText}>Start Capture</Text>
-            </TouchableOpacity>
-          </>
-        )}
-      </View>
+        <AppView style={styles.analysisBottomControls}>
+          <AppView style={styles.analysisStatusCard}>
+            <AppText style={styles.analysisStatusText}>
+              {analyzing
+                ? (isTagalog ? 'Sinusuri ang dahon…' : 'Analyzing leaf…')
+                : (isTagalog ? 'Handa nang suriin sa live scan' : 'Ready to analyze live')}
+            </AppText>
+          </AppView>
+          <AppTouchableOpacity
+            style={styles.analysisStartButton}
+            onPress={permission?.granted ? startRealTimeAnalysis : handlePermissionRequest}
+            disabled={analyzing}
+          >
+            {analyzing
+              ? <ActivityIndicator size="small" color="#09251C" />
+              : <Feather
+                name={permission?.granted ? 'radio' : 'camera'}
+                size={20}
+                color="#09251C"
+              />}
+            <AppText style={styles.analysisStartButtonText}>
+              {analyzing
+                ? (isTagalog ? 'Sinusuri…' : 'Analyzing...')
+                : permission?.granted
+                  ? (isTagalog ? 'Simulan ang live scan' : 'Start live scan')
+                  : (isTagalog ? 'Payagan ang camera' : 'Allow camera')}
+            </AppText>
+          </AppTouchableOpacity>
+          <AppText style={styles.analysisOfflineNotice}>
+            {isTagalog
+              ? 'Ginagawa ang live scan sa app. Lumipat sa Isang litrato para mag-save.'
+              : 'Live scan runs on the app. Switch to Single photo to save results.'}
+          </AppText>
+        </AppView>
+      </AppView>
 
       {/* Result Confirmation Modal */}
       <Modal
@@ -608,11 +585,11 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
         animationType="slide"
         onRequestClose={handleCancelResult}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <AppView style={styles.modalOverlay}>
+          <AppView style={styles.modalContent}>
             <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
               {/* Result Header */}
-              <View style={[styles.resultModalHeader, { 
+              <AppView style={[styles.resultModalHeader, {
                 backgroundColor: `${diseaseInfo?.color || colors.primary}15`,
               }]}>
                 <MaterialCommunityIcons
@@ -621,96 +598,96 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
                   color={diseaseInfo?.color || colors.primary}
                   style={styles.resultModalIcon}
                 />
-                <Text style={[styles.resultModalTitle, { color: diseaseInfo?.color || colors.primary }]}>
+                <AppText style={[styles.resultModalTitle, { color: diseaseInfo?.color || colors.primary }]}>
                   {diseaseInfo?.title || 'Analysis Result'}
-                </Text>
-                <Text style={[styles.resultModalConfidence, { color: diseaseInfo?.color || colors.primary }]}>
+                </AppText>
+                <AppText style={[styles.resultModalConfidence, { color: diseaseInfo?.color || colors.primary }]}>
                   {result?.confidence}% Confidence
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
               {/* Description */}
-              <Text style={styles.resultModalDescription}>
+              <AppText style={styles.resultModalDescription}>
                 {diseaseInfo?.description}
-              </Text>
+              </AppText>
 
               {/* Recommendations */}
               {diseaseInfo?.actions && (
-                <View style={styles.resultModalRecommendations}>
-                  <Text style={styles.resultModalRecommendationsTitle}>Recommended Actions</Text>
+                <AppView style={styles.resultModalRecommendations}>
+                  <AppText style={styles.resultModalRecommendationsTitle}>Recommended Actions</AppText>
                   {diseaseInfo.actions.map((action, idx) => (
-                    <View key={idx} style={styles.resultModalActionItem}>
+                    <AppView key={idx} style={styles.resultModalActionItem}>
                       <MaterialCommunityIcons
                         name="check"
                         size={16}
                         color={diseaseInfo.color}
                         style={styles.resultModalActionCheck}
                       />
-                      <Text style={styles.resultModalActionText}>
+                      <AppText style={styles.resultModalActionText}>
                         {action}
-                      </Text>
-                    </View>
+                      </AppText>
+                    </AppView>
                   ))}
-                </View>
+                </AppView>
               )}
 
               {(() => {
                 const advisory = getLeafAdvisory(result?.disease);
                 if (!advisory) return null;
                 return (
-                  <View style={[styles.resultModalAdvice, { borderColor: diseaseInfo?.color || colors.primary }]}>
-                    <View style={styles.resultModalAdviceHeader}>
-                      <Text style={styles.resultModalAdviceTitle}>Advisory Guide</Text>
-                      <Text style={[styles.resultModalAdviceStatus, { color: diseaseInfo?.color || colors.primary }]}>
+                  <AppView style={[styles.resultModalAdvice, { borderColor: diseaseInfo?.color || colors.primary }]}>
+                    <AppView style={styles.resultModalAdviceHeader}>
+                      <AppText style={styles.resultModalAdviceTitle}>Advisory Guide</AppText>
+                      <AppText style={[styles.resultModalAdviceStatus, { color: diseaseInfo?.color || colors.primary }]}>
                         {advisory.status}
-                      </Text>
-                    </View>
+                      </AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Description</Text>
-                      <Text style={styles.resultModalAdviceText}>{advisory.description}</Text>
-                    </View>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Description</AppText>
+                      <AppText style={styles.resultModalAdviceText}>{advisory.description}</AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Common Symptoms</Text>
-                      <Text style={styles.resultModalAdviceText}>{advisory.commonSymptoms}</Text>
-                    </View>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Common Symptoms</AppText>
+                      <AppText style={styles.resultModalAdviceText}>{advisory.commonSymptoms}</AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Prevention</Text>
-                      <Text style={styles.resultModalAdviceText}>{advisory.prevention}</Text>
-                    </View>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Prevention</AppText>
+                      <AppText style={styles.resultModalAdviceText}>{advisory.prevention}</AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Treatment</Text>
-                      <Text style={styles.resultModalAdviceText}>{advisory.treatment}</Text>
-                    </View>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Treatment</AppText>
+                      <AppText style={styles.resultModalAdviceText}>{advisory.treatment}</AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Primary Advice</Text>
-                      <Text style={styles.resultModalAdviceText}>{advisory.primaryAdvice}</Text>
-                    </View>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Primary Advice</AppText>
+                      <AppText style={styles.resultModalAdviceText}>{advisory.primaryAdvice}</AppText>
+                    </AppView>
 
-                    <View style={styles.resultModalAdviceSection}>
-                      <Text style={styles.resultModalAdviceLabel}>Advanced Pro-Tip</Text>
+                    <AppView style={styles.resultModalAdviceSection}>
+                      <AppText style={styles.resultModalAdviceLabel}>Advanced Pro-Tip</AppText>
                       {advisory.advancedProTips.map((tip, idx) => (
-                        <View key={idx} style={styles.resultModalAdviceBullet}>
-                          <View style={[styles.resultModalAdviceDot, { backgroundColor: diseaseInfo?.color || colors.primary }]} />
-                          <Text style={styles.resultModalAdviceText}>{tip}</Text>
-                        </View>
+                        <AppView key={idx} style={styles.resultModalAdviceBullet}>
+                          <AppView style={[styles.resultModalAdviceDot, { backgroundColor: diseaseInfo?.color || colors.primary }]} />
+                          <AppText style={styles.resultModalAdviceText}>{tip}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
+                    </AppView>
+                  </AppView>
                 );
               })()}
 
-              <View style={{ height: 20 }} />
+              <AppView style={{ height: 20 }} />
             </ScrollView>
 
             {/* Modal Buttons */}
-            <View style={styles.resultModalButtons}>
-              <TouchableOpacity
-                style={[styles.resultModalButton, { 
+            <AppView style={styles.resultModalButtons}>
+              <AppTouchableOpacity
+                style={[styles.resultModalButton, {
                   backgroundColor: `${colors.danger}20`,
                   borderColor: colors.danger,
                   borderWidth: 2
@@ -718,11 +695,11 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
                 onPress={handleCancelResult}
               >
                 <Feather name="x" size={20} color={colors.danger} />
-                <Text style={[styles.resultModalButtonText, { color: colors.danger }]}>Cancel</Text>
-              </TouchableOpacity>
+                <AppText style={[styles.resultModalButtonText, { color: colors.danger }]}>Cancel</AppText>
+              </AppTouchableOpacity>
 
-                <TouchableOpacity
-                  style={[styles.resultModalButton, { 
+                <AppTouchableOpacity
+                  style={[styles.resultModalButton, {
                     backgroundColor: colors.primaryLight
                   }]}
                   onPress={handleSaveResult}
@@ -733,22 +710,22 @@ export default function RealtimeLeafAnalyzer({ navigation }) {
                   ) : (
                     <Feather name="check" size={20} color="#FFFFFF" />
                   )}
-                  <Text style={[styles.resultModalButtonText, { color: '#FFFFFF' }]}>
+                  <AppText style={[styles.resultModalButtonText, { color: '#FFFFFF' }]}>
                     {saving ? 'Saving...' : 'Save Result'}
-                  </Text>
-                </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+                  </AppText>
+                </AppTouchableOpacity>
+            </AppView>
+          </AppView>
+        </AppView>
       </Modal>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#09251C',
   },
   permissionHeader: {
     flexDirection: 'row',
@@ -898,8 +875,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderTopWidth: 3,
     borderLeftWidth: 3,
-    borderTopColor: '#2BB673',
-    borderLeftColor: '#2BB673',
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
     borderTopLeftRadius: 8,
   },
   cornerTopRight: {
@@ -910,8 +887,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderTopWidth: 3,
     borderRightWidth: 3,
-    borderTopColor: '#2BB673',
-    borderRightColor: '#2BB673',
+    borderTopColor: '#FFFFFF',
+    borderRightColor: '#FFFFFF',
     borderTopRightRadius: 8,
   },
   cornerBottomLeft: {
@@ -922,8 +899,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderBottomWidth: 3,
     borderLeftWidth: 3,
-    borderBottomColor: '#2BB673',
-    borderLeftColor: '#2BB673',
+    borderBottomColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
     borderBottomLeftRadius: 8,
   },
   cornerBottomRight: {
@@ -934,12 +911,12 @@ const styles = StyleSheet.create({
     height: 40,
     borderBottomWidth: 3,
     borderRightWidth: 3,
-    borderBottomColor: '#2BB673',
-    borderRightColor: '#2BB673',
+    borderBottomColor: '#FFFFFF',
+    borderRightColor: '#FFFFFF',
     borderBottomRightRadius: 8,
   },
   frameGuideText: {
-    color: 'rgba(43, 182, 115, 0.7)',
+    color: '#D8E6DF',
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
@@ -1243,6 +1220,254 @@ const styles = StyleSheet.create({
   resultModalButtonText: {
     fontWeight: '800',
     fontSize: 16,
+  },
+  analysisHeader: {
+    minHeight: 56,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  analysisBackButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+  },
+  analysisHeaderText: {
+    flex: 1,
+    marginLeft: 8,
+  },
+  analysisTitle: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: '700',
+  },
+  analysisSubtitle: {
+    color: '#B9D2C4',
+    fontSize: 15,
+    marginTop: 2,
+  },
+  analysisSettingsButton: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 21,
+    backgroundColor: '#0877E8',
+    borderWidth: 3,
+    borderColor: '#0755B8',
+  },
+  analysisModePicker: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    marginVertical: 8,
+    padding: 4,
+    backgroundColor: '#173A2D',
+    borderRadius: 12,
+  },
+  analysisModeButton: {
+    flex: 1,
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 9,
+  },
+  analysisModeButtonSelected: {
+    backgroundColor: '#79D9A5',
+  },
+  analysisModeText: {
+    color: '#D8E6DF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  analysisModeTextSelected: {
+    color: '#09251C',
+  },
+  analysisContent: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    gap: 8,
+  },
+  analysisLanguageSection: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: '#173A2D',
+  },
+  analysisLanguageTitle: {
+    color: '#E1EEE6',
+    fontSize: 16,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  analysisLanguageOptions: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  analysisLanguageOption: {
+    minWidth: 62,
+    minHeight: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#244B3B',
+  },
+  analysisLanguageOptionSelected: {
+    backgroundColor: '#79D9A5',
+  },
+  analysisLanguageOptionText: {
+    color: '#D8E6DF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  analysisLanguageOptionTextSelected: {
+    color: '#09251C',
+  },
+  analysisCameraFrame: {
+    flex: 1,
+    minHeight: 220,
+    overflow: 'hidden',
+    borderRadius: 16,
+    backgroundColor: '#13251D',
+  },
+  analysisPermissionPanel: {
+    flex: 1,
+    minHeight: 220,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 18,
+  },
+  analysisPermissionTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+    marginTop: 8,
+  },
+  analysisPermissionText: {
+    color: '#C4D8CC',
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  analysisPermissionButton: {
+    marginTop: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: '#79D9A5',
+  },
+  analysisPermissionButtonText: {
+    color: '#09251C',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  analysisFrameGuide: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  analysisLiveBadge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(9, 37, 28, 0.84)',
+    borderWidth: 1,
+    borderColor: '#FF6262',
+  },
+  analysisLiveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF6262',
+  },
+  analysisLiveBadgeText: {
+    color: '#FFB2B2',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  analysisResultOverlay: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    right: 12,
+    backgroundColor: 'rgba(9, 37, 28, 0.9)',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  analysisErrorOverlay: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    right: 12,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(226, 85, 77, 0.92)',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    gap: 10,
+  },
+  analysisLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(9, 37, 28, 0.48)',
+  },
+  analysisBottomControls: {
+    gap: 6,
+  },
+  analysisStatusCard: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 11,
+    backgroundColor: '#173A2D',
+  },
+  analysisStatusText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  analysisStartButton: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: '#79D9A5',
+  },
+  analysisStartButtonText: {
+    color: '#09251C',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  analysisOfflineNotice: {
+    color: '#AFC4B7',
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: 'center',
   },
 });
 

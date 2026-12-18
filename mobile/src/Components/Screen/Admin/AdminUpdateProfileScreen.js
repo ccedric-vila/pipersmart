@@ -1,3 +1,7 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React, { useState } from 'react';
 import { View, TextInput, Button, Alert, ScrollView, Text, Image, TouchableOpacity } from 'react-native';
 import axios from 'axios';
@@ -74,15 +78,15 @@ export default function AdminUpdateProfileScreen({ route, navigation }) {
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20 }}>
-      <View style={{ alignItems: 'center', marginBottom: 20 }}>
-        <TouchableOpacity onPress={pickAvatar}>
+      <AppView style={{ alignItems: 'center', marginBottom: 20 }}>
+        <AppTouchableOpacity onPress={pickAvatar}>
           {avatar ? (
             <Image
               source={{ uri: avatar }}
               style={{ width: 100, height: 100, borderRadius: 50 }}
             />
           ) : (
-            <View
+            <AppView
               style={{
                 width: 100,
                 height: 100,
@@ -92,25 +96,25 @@ export default function AdminUpdateProfileScreen({ route, navigation }) {
                 alignItems: 'center',
               }}
             >
-              <Text>Pick Avatar</Text>
-            </View>
+              <AppText>Pick Avatar</AppText>
+            </AppView>
           )}
-        </TouchableOpacity>
-      </View>
+        </AppTouchableOpacity>
+      </AppView>
 
-      <Text>Email (cannot update):</Text>
-      <TextInput
+      <AppText>Email (cannot update):</AppText>
+      <AppTextInput
         value={user?.email || ''}
         editable={false}
         style={{ marginBottom: 10, borderWidth: 1, padding: 10, backgroundColor: '#eee' }}
       />
 
-      <TextInput placeholder="Full Name" value={name} onChangeText={setName} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
-      <TextInput placeholder="Contact" value={contact} onChangeText={setContact} keyboardType="phone-pad" style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
-      <TextInput placeholder="City" value={city} onChangeText={setCity} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
-      <TextInput placeholder="Barangay" value={barangay} onChangeText={setBarangay} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
-      <TextInput placeholder="Street" value={street} onChangeText={setStreet} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
-      <TextInput placeholder="Zip Code" value={zipcode} onChangeText={setZipcode} keyboardType="numeric" style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="Full Name" value={name} onChangeText={setName} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="Contact" value={contact} onChangeText={setContact} keyboardType="phone-pad" style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="City" value={city} onChangeText={setCity} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="Barangay" value={barangay} onChangeText={setBarangay} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="Street" value={street} onChangeText={setStreet} style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
+      <AppTextInput placeholder="Zip Code" value={zipcode} onChangeText={setZipcode} keyboardType="numeric" style={{ marginBottom: 10, borderWidth: 1, padding: 10 }} />
 
       <Button title={loading ? 'Updating...' : 'Update Profile'} onPress={handleUpdate} disabled={loading} />
     </ScrollView>

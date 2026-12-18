@@ -1,10 +1,9 @@
 const LeafAnalysis = require('../models/LeafAnalysis');
 const path = require('path');
 const fs = require('fs');
-const { spawn } = require('child_process');
 const { uploadToCloudinary } = require('../utils/Cloudinary');
 const axios = require('axios');
-const getPythonExecutable = require('../utils/getPythonExecutable');
+const predictLeaf = require('../utils/leafInference');
 
 const shouldSaveResult = (req) => {
   const raw = req.query?.save ?? req.body?.save ?? req.headers['x-save'];
@@ -49,75 +48,9 @@ exports.analyzeLeaf = async (req, res) => {
     
     console.log(`💾 [${requestId}] Temp file saved: ${tempImagePath}`);
 
-    // 2. Run Python Prediction Script
-    let result = await new Promise((resolve, reject) => {
-      // Python script path
-      const pythonScriptPath = path.join(__dirname, '../utils/predict_disease_yolov8.py');
-      const modelPath = path.join(__dirname, '../ml_models/leaf/train/weights/best.pt');
-      const pythonExe = getPythonExecutable();
-      
-      console.log(`🐍 [${requestId}] Python EXE: ${pythonExe}`);
-      console.log(`📜 [${requestId}] Script: ${pythonScriptPath}`);
-      console.log(`🤖 [${requestId}] Model: ${modelPath}`);
-      console.log(`🐍 [${requestId}] Spawning Python CLI (CPU-Optimized)...`);
-      
-      // Use spawn without shell: true - Node.js handles paths with spaces correctly
-      const python = spawn(pythonExe, [pythonScriptPath, tempImagePath, modelPath], {
-        stdio: ['ignore', 'pipe', 'pipe']
-      });
-
-      let output = '';
-      let errorOutput = '';
-
-      python.stdout.on('data', (data) => {
-        output += data.toString();
-      });
-
-      python.stderr.on('data', (data) => {
-        errorOutput += data.toString();
-        console.error(`⚠️ [${requestId}] Python stderr: ${data}`);
-      });
-
-      python.on('close', (code) => {
-        if (code === 0) {
-          try {
-            const outputLines = output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-            let parsedOutput = null;
-
-            for (let i = outputLines.length - 1; i >= 0; i--) {
-              try {
-                const candidate = JSON.parse(outputLines[i]);
-                if (candidate && typeof candidate === 'object' && !Array.isArray(candidate) &&
-                    typeof candidate.success === 'boolean') {
-                  parsedOutput = candidate;
-                  break;
-                }
-              } catch {
-                // Python libraries may print non-JSON warnings to stdout.
-              }
-            }
-
-            if (!parsedOutput) {
-              throw new Error('No JSON prediction result found in Python output');
-            }
-            resolve(parsedOutput);
-          } catch (e) {
-            console.error(`[${requestId}] Error parsing Python output:`, e.message);
-            console.error(`[${requestId}] Python stdout (last 1000 chars):`, output.slice(-1000));
-            reject(new Error('Invalid prediction output'));
-          }
-        } else {
-          console.error(`[${requestId}] Python process exited with code ${code}`);
-          console.error(`[${requestId}] Error: ${errorOutput}`);
-          reject(new Error(`Prediction failed: ${errorOutput || 'Unknown error'}`));
-        }
-      });
-
-      python.on('error', (err) => {
-        console.error(`[${requestId}] Failed to start Python process:`, err);
-        reject(new Error('Failed to start prediction service'));
-      });
-    });
+    // Keep the Python process and YOLO model warm between requests.
+    const modelPath = path.join(__dirname, '../ml_models/leaf/train/weights/best.pt');
+    const result = await predictLeaf(tempImagePath, modelPath);
 
     // Clean up temp file (local)
     // We do this AFTER getting result (either way) but BEFORE uploading?

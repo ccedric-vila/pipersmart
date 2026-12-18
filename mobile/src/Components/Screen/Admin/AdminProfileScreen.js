@@ -1,3 +1,5 @@
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Button, Image, ActivityIndicator, ScrollView } from 'react-native';
 import axios from 'axios';
@@ -43,24 +45,24 @@ export default function AdminProfileScreen({ navigation, route }) {
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20 }}>
       {/* Avatar */}
-      <View style={{ alignItems: 'center', marginBottom: 20 }}>
+      <AppView style={{ alignItems: 'center', marginBottom: 20 }}>
         <Image
           source={{
             uri: user?.avatar ? (user.avatar.url || user.avatar) : 'https://via.placeholder.com/100',
           }}
           style={{ width: 100, height: 100, borderRadius: 50 }}
         />
-      </View>
+      </AppView>
 
       {/* Profile Fields */}
-      <Text style={{ marginBottom: 10 }}>Full Name: {user?.name || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Email: {user?.email || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Contact: {user?.contact || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>City: {user?.address?.city || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Barangay: {user?.address?.barangay || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Street: {user?.address?.street || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Zip Code: {user?.address?.zipcode || '-'}</Text>
-      <Text style={{ marginBottom: 10 }}>Role: {user?.role || '-'}</Text>
+      <AppText style={{ marginBottom: 10 }}>Full Name: {user?.name || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Email: {user?.email || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Contact: {user?.contact || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>City: {user?.address?.city || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Barangay: {user?.address?.barangay || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Street: {user?.address?.street || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Zip Code: {user?.address?.zipcode || '-'}</AppText>
+      <AppText style={{ marginBottom: 10 }}>Role: {user?.role || '-'}</AppText>
 
       <Button
         title="Update Profile"

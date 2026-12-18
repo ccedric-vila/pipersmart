@@ -1,3 +1,7 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -31,12 +35,12 @@ export default function LoginScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const submittingRef = useRef(false);
-  
+
   // Animation values
   const emailFocusAnim = useRef(new Animated.Value(0)).current;
   const passwordFocusAnim = useRef(new Animated.Value(0)).current;
   const shimmerAnim = useRef(new Animated.Value(0)).current;
-  
+
   const passwordInput = useRef(null);
   const emailInput = useRef(null);
 
@@ -83,8 +87,8 @@ export default function LoginScreen({ navigation }) {
             'Welcome Back! 🌿',
             'Login successful!',
             [
-              { 
-                text: 'Continue', 
+              {
+                text: 'Continue',
                 onPress: () => {
                   if (res.data.user?.role === 'admin') {
                     navigation.reset({ index: 0, routes: [{ name: 'AdminDashboard' }] });
@@ -122,7 +126,7 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
+    <AppView style={styles.container}>
       {/* Solid green gradient background (no rotating photos) */}
       <LinearGradient
         colors={['#164B3B', '#0A241C']}
@@ -132,7 +136,7 @@ export default function LoginScreen({ navigation }) {
         pointerEvents="none"
       />
 
-      <SafeAreaView style={styles.formSafeArea}>
+      <AppSafeAreaView style={styles.formSafeArea}>
         {/* Login Form */}
         <Animated.View style={styles.formWrapper}>
           <KeyboardAvoidingView
@@ -147,21 +151,21 @@ export default function LoginScreen({ navigation }) {
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
             >
-              <View style={styles.brandHeader}>
+              <AppView style={styles.brandHeader}>
                 <Image source={logoImage} style={styles.brandLogo} resizeMode="contain" />
-                <Text style={styles.brandTitle}>PiperSmart</Text>
-                <Text style={styles.brandTagline}>Precision pepper insights in your pocket</Text>
-              </View>
+                <AppText style={styles.brandTitle}>PiperSmart</AppText>
+                <AppText style={styles.brandTagline}>Precision pepper insights in your pocket</AppText>
+              </AppView>
 
-              <View style={styles.formCard}>
+              <AppView style={styles.formCard}>
                 {/* Form Header */}
-                <View style={styles.formHeader}>
-                  <Text style={styles.formTitle}>Welcome Back</Text>
-                  <Text style={styles.formSubtitle}>Sign in to your account</Text>
-                </View>
+                <AppView style={styles.formHeader}>
+                  <AppText style={styles.formTitle}>Welcome Back</AppText>
+                  <AppText style={styles.formSubtitle}>Sign in to your account</AppText>
+                </AppView>
 
                 {/* Form Inputs */}
-                <View style={styles.formContainer}>
+                <AppView style={styles.formContainer}>
                   <AnimatedInput
                     containerStyle={styles.authInputContainer}
                     label="Email Address"
@@ -190,33 +194,33 @@ export default function LoginScreen({ navigation }) {
                     returnKeyType="done"
                     onSubmitEditing={handleLogin}
                     rightElement={
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         onPress={() => setShowPassword(!showPassword)}
                         style={styles.eyeButton}
                       >
-                        <Feather 
-                          name={showPassword ? "eye-off" : "eye"} 
-                          size={20} 
-                          color="rgba(45, 45, 45, 0.7)" 
+                        <Feather
+                          name={showPassword ? "eye-off" : "eye"}
+                          size={20}
+                          color="rgba(45, 45, 45, 0.7)"
                         />
-                      </TouchableOpacity>
+                      </AppTouchableOpacity>
                     }
                     textContentType="password"
                     autoComplete="password"
                   />
 
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     onPress={() => navigation.navigate('ForgotPassword')}
                     style={styles.forgotLink}
                     disabled={loading}
                   >
-                    <Text style={styles.linkText}>Forgot Password?</Text>
-                  </TouchableOpacity>
-                </View>
+                    <AppText style={styles.linkText}>Forgot Password?</AppText>
+                  </AppTouchableOpacity>
+                </AppView>
 
                 {/* Sign In Button */}
-                <View>
-                  <TouchableOpacity
+                <AppView>
+                  <AppTouchableOpacity
                     style={[styles.loginButton, loading && styles.buttonDisabled]}
                     onPress={handleLogin}
                     disabled={loading}
@@ -237,46 +241,46 @@ export default function LoginScreen({ navigation }) {
                     </Animated.View>
 
                     {loading ? (
-                      <View style={styles.loadingRow}>
+                      <AppView style={styles.loadingRow}>
                         <ActivityIndicator size="small" color="#FFFFFF" />
-                        <Text style={styles.loadingText}>Logging in...</Text>
-                      </View>
+                        <AppText style={styles.loadingText}>Logging in...</AppText>
+                      </AppView>
                     ) : (
-                      <Text style={styles.buttonText}>Sign In</Text>
+                      <AppText style={styles.buttonText}>Sign In</AppText>
                     )}
-                  </TouchableOpacity>
-                </View>
+                  </AppTouchableOpacity>
+                </AppView>
 
                 {/* Divider */}
-                {/* <View style={styles.divider}>
-                  <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>or</Text>
-                  <View style={styles.dividerLine} />
-                </View> */}
+                {/* <AppView style={styles.divider}>
+                  <AppView style={styles.dividerLine} />
+                  <AppText style={styles.dividerText}>or</AppText>
+                  <AppView style={styles.dividerLine} />
+                </AppView> */}
 
                 {/* Social Login */}
-                {/* <TouchableOpacity
+                {/* <AppTouchableOpacity
                   style={styles.googleButton}
                   onPress={onGoogleButtonPress}
                   disabled={loading}
                 >
                   <Feather name="chrome" size={20} color="#1B4D3E" />
-                  <Text style={styles.googleButtonText}>Continue with Google</Text>
-                </TouchableOpacity> */}
+                  <AppText style={styles.googleButtonText}>Continue with Google</AppText>
+                </AppTouchableOpacity> */}
 
                 {/* Sign Up Link */}
-                <View style={styles.signupContainer}>
-                  <Text style={styles.signupText}>Don't have an account? </Text>
-                  <TouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('Register')}>
-                    <Text style={styles.signupLink}>Sign Up</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+                <AppView style={styles.signupContainer}>
+                  <AppText style={styles.signupText}>Don't have an account? </AppText>
+                  <AppTouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('Register')}>
+                    <AppText style={styles.signupLink}>Sign Up</AppText>
+                  </AppTouchableOpacity>
+                </AppView>
+              </AppView>
             </ScrollView>
           </KeyboardAvoidingView>
         </Animated.View>
-      </SafeAreaView>
-    </View>
+      </AppSafeAreaView>
+    </AppView>
   );
 }
 

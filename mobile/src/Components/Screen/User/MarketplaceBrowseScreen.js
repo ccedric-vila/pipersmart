@@ -1,3 +1,6 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,41 +10,47 @@ import {
   Image,
   Modal,
   ScrollView,
-  StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import axios from 'axios';
 import { BACKEND_URL } from 'react-native-dotenv';
 import MobileHeader from '../../shared/MobileHeader';
 import Notepad from '../../shared/Notepad';
 import { getToken, getUser, logout } from '../../utils/helpers';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppTextInput from '../../shared/AppTextInput';
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
+
+const Text = AppText;
+const View = AppView;
+const TextInput = AppTextInput;
 
 const categories = [
-  { value: 'all', label: 'All items' },
-  { value: 'black-pepper', label: 'Black pepper' },
-  { value: 'peppercorn', label: 'Peppercorn' },
-  { value: 'farming-supplies', label: 'Farm supplies' },
-  { value: 'equipment', label: 'Equipment' },
+  { value: 'all', label: 'All' },
+  { value: 'black-pepper', label: 'Pepper' },
+  { value: 'peppercorn', label: 'Peppercorns' },
+  { value: 'farming-supplies', label: 'Supplies' },
+  { value: 'equipment', label: 'Tools' },
   { value: 'services', label: 'Services' },
   { value: 'other', label: 'Other' },
 ];
 
 const screenWidth = Dimensions.get('window').width;
-const galleryWidth = screenWidth - 32;
 
-const getPhotos = (listing) => (
-  Array.isArray(listing.images) && listing.images.length
-    ? listing.images
-    : listing.image?.url
-      ? [listing.image]
-      : []
-);
+const getPhotos = (listing) => {
+  const photos = (Array.isArray(listing?.images) ? listing.images : [])
+    .map((photo) => {
+      if (typeof photo === 'string') return { url: photo.trim() };
+      return typeof photo?.url === 'string' ? { ...photo, url: photo.url.trim() } : photo;
+    })
+    .filter((photo) => typeof photo?.url === 'string' && photo.url);
+
+  if (photos.length) return photos;
+  const legacyImageUrl = typeof listing?.image?.url === 'string' ? listing.image.url.trim() : '';
+  return legacyImageUrl ? [{ ...listing.image, url: legacyImageUrl }] : [];
+};
 
 const formatPrice = (price) => Number(price || 0).toLocaleString('en-PH');
 const categoryLabel = (category) => (
@@ -51,6 +60,7 @@ const categoryLabel = (category) => (
 );
 
 export default function MarketplaceBrowseScreen({ navigation }) {
+  const { colors, theme } = useAppPreferences();
   const [user, setUser] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -63,9 +73,20 @@ export default function MarketplaceBrowseScreen({ navigation }) {
   const [contactingSeller, setContactingSeller] = useState(false);
   const [selectedListing, setSelectedListing] = useState(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const [galleryWidth, setGalleryWidth] = useState(screenWidth - 32);
+  const [failedPhotoUrls, setFailedPhotoUrls] = useState(() => new Set());
   const drawerSlideAnim = useRef(new Animated.Value(-280)).current;
   const galleryRef = useRef(null);
   const requestId = useRef(0);
+
+  const markPhotoAsFailed = (url) => {
+    setFailedPhotoUrls((current) => {
+      if (current.has(url)) return current;
+      const next = new Set(current);
+      next.add(url);
+      return next;
+    });
+  };
 
   useEffect(() => {
     getUser().then(setUser);
@@ -205,42 +226,60 @@ export default function MarketplaceBrowseScreen({ navigation }) {
 
   const renderListing = (listing) => {
     const photos = getPhotos(listing);
+    const coverPhoto = photos[0];
+    const hasCoverPhoto = coverPhoto?.url && !failedPhotoUrls.has(coverPhoto.url);
     return (
-      <TouchableOpacity
+      <AppTouchableOpacity
         key={listing._id}
         style={styles.productCard}
         onPress={() => openListing(listing)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`${listing.title}, ₱${formatPrice(listing.price)} per ${listing.priceUnit}, ${listing.location}`}
+        accessibilityHint="Open photos and item details"
       >
-        <View style={styles.productImageWrap}>
-          {photos[0]?.url ? (
-            <Image source={{ uri: photos[0].url }} style={styles.productImage} />
+        <AppView style={styles.productImageWrap}>
+          {hasCoverPhoto ? (
+            <Image
+              source={{ uri: coverPhoto.url }}
+              style={styles.productImage}
+              resizeMode="contain"
+              onError={() => markPhotoAsFailed(coverPhoto.url)}
+              accessibilityLabel={`${listing.title} photo`}
+            />
           ) : (
-            <View style={styles.productImagePlaceholder}>
+            <AppView style={styles.productImagePlaceholder}>
               <Feather name="package" size={27} color="#54816A" />
-            </View>
+              <AppText style={styles.productImagePlaceholderText}>
+                {coverPhoto ? 'Photo unavailable' : 'No photo'}
+              </AppText>
+            </AppView>
           )}
           {photos.length > 1 && (
-            <View style={styles.photoCountBadge}>
+            <AppView style={styles.photoCountBadge}>
               <Feather name="image" size={11} color="#FFFFFF" />
-              <Text style={styles.photoCountBadgeText}>{photos.length}</Text>
-            </View>
+              <AppText style={styles.photoCountBadgeText}>{photos.length} photos</AppText>
+            </AppView>
           )}
-        </View>
-        <View style={styles.productInfo}>
-          <Text style={styles.productCategory} numberOfLines={1}>
+        </AppView>
+        <AppView style={styles.productInfo}>
+          <AppText style={styles.productCategory} numberOfLines={1}>
             {categoryLabel(listing.category)}
-          </Text>
-          <Text style={styles.productTitle} numberOfLines={2}>{listing.title}</Text>
-          <Text style={styles.productPrice}>
-            ₱{formatPrice(listing.price)} <Text style={styles.priceUnit}>/ {listing.priceUnit}</Text>
-          </Text>
-          <View style={styles.productLocation}>
+          </AppText>
+          <AppText style={styles.productTitle} numberOfLines={2}>{listing.title}</AppText>
+          <AppText style={styles.productPrice}>
+            ₱{formatPrice(listing.price)} <AppText style={styles.priceUnit}>/ {listing.priceUnit}</AppText>
+          </AppText>
+          <AppView style={styles.productLocation}>
             <Feather name="map-pin" size={11} color="#76867C" />
-            <Text style={styles.productLocationText} numberOfLines={1}>{listing.location}</Text>
-          </View>
-        </View>
-      </TouchableOpacity>
+            <AppText style={styles.productLocationText} numberOfLines={1}>{listing.location}</AppText>
+          </AppView>
+          <AppView style={styles.seeDetailsRow}>
+            <AppText style={styles.seeDetailsText}>See details</AppText>
+            <Feather name="chevron-right" size={15} color="#1B4D3E" />
+          </AppView>
+        </AppView>
+      </AppTouchableOpacity>
     );
   };
 
@@ -251,8 +290,11 @@ export default function MarketplaceBrowseScreen({ navigation }) {
   const detailPhotos = selectedListing ? getPhotos(selectedListing) : [];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#0E3B2E" />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -264,33 +306,37 @@ export default function MarketplaceBrowseScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
-          <View style={styles.heroIcon}>
+        <AppView style={styles.hero}>
+          <AppView style={styles.heroIcon}>
             <Feather name="shopping-bag" size={23} color="#FFFFFF" />
-          </View>
-          <Text style={styles.eyebrow}>PIPERSMART MARKETPLACE</Text>
-          <Text style={styles.heroTitle}>Find what your farm needs</Text>
-          <Text style={styles.heroSubtitle}>
-            Browse black pepper, peppercorn, equipment, and supplies from the community.
-          </Text>
-        </View>
+          </AppView>
+          <AppText style={styles.eyebrow}>PIPERSMART MARKETPLACE</AppText>
+          <AppText style={styles.heroTitle}>Find farm items</AppText>
+          <AppText style={styles.heroSubtitle}>
+            Find pepper, supplies, tools, and services from local sellers.
+          </AppText>
+        </AppView>
 
-        <View style={styles.searchBox}>
+        <AppView style={styles.searchBox}>
           <Feather name="search" size={18} color="#718179" />
-          <TextInput
+          <AppTextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Search products or locations"
+            placeholder="Search for an item or place"
             placeholderTextColor="#95A39B"
             style={styles.searchInput}
             returnKeyType="search"
           />
           {!!search && (
-            <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="Clear search">
+            <AppTouchableOpacity
+              onPress={() => setSearch('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
               <Feather name="x-circle" size={17} color="#82948A" />
-            </TouchableOpacity>
+            </AppTouchableOpacity>
           )}
-        </View>
+        </AppView>
 
         <ScrollView
           horizontal
@@ -298,77 +344,81 @@ export default function MarketplaceBrowseScreen({ navigation }) {
           contentContainerStyle={styles.categoryList}
         >
           {categories.map((item) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={item.value}
               onPress={() => setCategory(item.value)}
               style={[styles.categoryChip, category === item.value && styles.categoryChipActive]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: category === item.value }}
             >
-              <Text style={[styles.categoryChipText, category === item.value && styles.categoryChipTextActive]}>
+              <AppText style={[styles.categoryChipText, category === item.value && styles.categoryChipTextActive]}>
                 {item.label}
-              </Text>
-            </TouchableOpacity>
+              </AppText>
+            </AppTouchableOpacity>
           ))}
         </ScrollView>
 
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Available items</Text>
-            <Text style={styles.sectionSubtitle}>Tap a listing to view all its photos and details.</Text>
-          </View>
-          <TouchableOpacity
+        <AppView style={styles.sectionHeader}>
+          <AppView style={{ flex: 1, paddingRight: 8 }}>
+            <AppText style={styles.sectionTitle}>Items for sale</AppText>
+            <AppText style={styles.sectionSubtitle}>Tap an item to see its photos and details.</AppText>
+          </AppView>
+          <AppTouchableOpacity
             onPress={() => loadListings(1, true)}
             disabled={loading}
             style={styles.refreshButton}
+            accessibilityRole="button"
             accessibilityLabel="Refresh listings"
           >
             <Feather name="refresh-cw" size={16} color="#315B49" />
-          </TouchableOpacity>
-        </View>
+            <AppText style={styles.refreshButtonText}>Refresh</AppText>
+          </AppTouchableOpacity>
+        </AppView>
 
         {loading ? (
-          <View style={styles.stateCard}>
+          <AppView style={styles.stateCard}>
             <ActivityIndicator size="large" color="#198754" />
-            <Text style={styles.stateText}>Finding available items...</Text>
-          </View>
+            <AppText style={styles.stateText}>Finding available items...</AppText>
+          </AppView>
         ) : loadError ? (
-          <View style={styles.stateCard}>
+          <AppView style={styles.stateCard}>
             <Feather name="alert-circle" size={27} color="#B7463E" />
-            <Text style={styles.stateTitle}>Marketplace unavailable</Text>
-            <Text style={styles.stateText}>{loadError}</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={() => loadListings(1, true)}>
-              <Text style={styles.retryButtonText}>Try again</Text>
-            </TouchableOpacity>
-          </View>
+            <AppText style={styles.stateTitle}>Marketplace unavailable</AppText>
+            <AppText style={styles.stateText}>{loadError}</AppText>
+            <AppTouchableOpacity style={styles.retryButton} onPress={() => loadListings(1, true)}>
+              <AppText style={styles.retryButtonText}>Try again</AppText>
+            </AppTouchableOpacity>
+          </AppView>
         ) : listings.length ? (
           <>
             {rows.map((row, index) => (
-              <View key={`row-${index}`} style={styles.productRow}>
+              <AppView key={`row-${index}`} style={styles.productRow}>
                 {row.map(renderListing)}
-                {row.length === 1 && <View style={styles.productCardSpacer} />}
-              </View>
+                {row.length === 1 && <AppView style={styles.productCardSpacer} />}
+              </AppView>
             ))}
             {pagination.page < pagination.pages && (
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={styles.loadMoreButton}
                 onPress={() => loadListings(pagination.page + 1, false)}
                 disabled={loadingMore}
               >
                 {loadingMore
                   ? <ActivityIndicator color="#1B4D3E" />
-                  : <Text style={styles.loadMoreText}>Show more items</Text>}
-              </TouchableOpacity>
+                  : <AppText style={styles.loadMoreText}>Show more items</AppText>}
+              </AppTouchableOpacity>
             )}
           </>
         ) : (
-          <View style={styles.stateCard}>
-            <View style={styles.emptyIcon}>
+          <AppView style={styles.stateCard}>
+            <AppView style={styles.emptyIcon}>
               <Feather name="search" size={25} color="#54816A" />
-            </View>
-            <Text style={styles.stateTitle}>No matching items</Text>
-            <Text style={styles.stateText}>Try another search or category. New seller listings will appear here.</Text>
-          </View>
+            </AppView>
+            <AppText style={styles.stateTitle}>No items found</AppText>
+            <AppText style={styles.stateText}>Try a different search or category. New listings will appear here.</AppText>
+          </AppView>
         )}
-        <View style={styles.bottomSpace} />
+        <AppView style={styles.bottomSpace} />
       </ScrollView>
 
       <Notepad />
@@ -379,21 +429,29 @@ export default function MarketplaceBrowseScreen({ navigation }) {
         animationType="slide"
         onRequestClose={() => setSelectedListing(null)}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.detailSheet}>
-            <View style={styles.detailHeader}>
-              <View style={styles.detailHandle} />
-              <TouchableOpacity
+        <AppView style={styles.modalBackdrop}>
+          <AppView style={styles.detailSheet}>
+            <AppView style={styles.detailHeader}>
+              <AppView style={styles.detailHandle} />
+              <AppTouchableOpacity
                 style={styles.closeButton}
                 onPress={() => setSelectedListing(null)}
                 accessibilityLabel="Close listing details"
               >
                 <Feather name="x" size={20} color="#315B49" />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
             {selectedListing && (
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.detailContent}>
-                <View style={styles.galleryFrame}>
+                <AppView
+                  style={styles.galleryFrame}
+                  onLayout={(event) => {
+                    const measuredWidth = event.nativeEvent.layout.width;
+                    if (measuredWidth > 0 && measuredWidth !== galleryWidth) {
+                      setGalleryWidth(measuredWidth);
+                    }
+                  }}
+                >
                   {detailPhotos.length ? (
                     <>
                       <ScrollView
@@ -406,25 +464,41 @@ export default function MarketplaceBrowseScreen({ navigation }) {
                         }}
                       >
                         {detailPhotos.map((photo, index) => (
-                          <Image
-                            key={`${photo.public_id || photo.url}-${index}`}
-                            source={{ uri: photo.url }}
-                            style={styles.detailImage}
-                          />
+                          failedPhotoUrls.has(photo.url) ? (
+                            <AppView
+                              key={`${photo.public_id || photo.url}-${index}`}
+                              style={[styles.detailPhotoFallback, { width: galleryWidth }]}
+                            >
+                              <Feather name="image" size={30} color="#54816A" />
+                              <AppText style={styles.detailPhotoFallbackText}>Photo unavailable</AppText>
+                            </AppView>
+                          ) : (
+                            <Image
+                              key={`${photo.public_id || photo.url}-${index}`}
+                              source={{ uri: photo.url }}
+                              style={[styles.detailImage, { width: galleryWidth }]}
+                              resizeMode="contain"
+                              onError={() => markPhotoAsFailed(photo.url)}
+                              accessibilityLabel={`${selectedListing.title} photo ${index + 1}`}
+                            />
+                          )
                         ))}
                       </ScrollView>
                       {detailPhotos.length > 1 && (
-                        <View style={styles.galleryCount}>
-                          <Text style={styles.galleryCountText}>{galleryIndex + 1} / {detailPhotos.length}</Text>
-                        </View>
+                        <AppView style={styles.galleryCount}>
+                          <AppText style={styles.galleryCountText}>
+                            Photo {galleryIndex + 1} of {detailPhotos.length}
+                          </AppText>
+                        </AppView>
                       )}
                     </>
                   ) : (
-                    <View style={styles.detailImagePlaceholder}>
+                    <AppView style={styles.detailImagePlaceholder}>
                       <Feather name="package" size={36} color="#54816A" />
-                    </View>
+                      <AppText style={styles.detailPhotoFallbackText}>No photo available</AppText>
+                    </AppView>
                   )}
-                </View>
+                </AppView>
                 {detailPhotos.length > 1 && (
                   <ScrollView
                     horizontal
@@ -432,7 +506,7 @@ export default function MarketplaceBrowseScreen({ navigation }) {
                     contentContainerStyle={styles.detailThumbnails}
                   >
                     {detailPhotos.map((photo, index) => (
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         key={`${photo.public_id || photo.url}-thumb-${index}`}
                         onPress={() => {
                           galleryRef.current?.scrollTo({ x: galleryWidth * index, animated: true });
@@ -440,76 +514,104 @@ export default function MarketplaceBrowseScreen({ navigation }) {
                         }}
                         activeOpacity={0.8}
                       >
-                        <Image
-                          source={{ uri: photo.url }}
-                          style={[styles.detailThumbnail, galleryIndex === index && styles.detailThumbnailActive]}
-                        />
-                      </TouchableOpacity>
+                        {failedPhotoUrls.has(photo.url) ? (
+                          <AppView
+                            style={[
+                              styles.detailThumbnail,
+                              styles.detailThumbnailPlaceholder,
+                              galleryIndex === index && styles.detailThumbnailActive,
+                            ]}
+                          >
+                            <Feather name="image" size={15} color="#54816A" />
+                          </AppView>
+                        ) : (
+                          <Image
+                            source={{ uri: photo.url }}
+                            style={[styles.detailThumbnail, galleryIndex === index && styles.detailThumbnailActive]}
+                            resizeMode="cover"
+                            onError={() => markPhotoAsFailed(photo.url)}
+                            accessibilityLabel={`Photo ${index + 1}`}
+                          />
+                        )}
+                      </AppTouchableOpacity>
                     ))}
                   </ScrollView>
                 )}
-                <Text style={styles.detailCategory}>
+                <AppText style={styles.detailCategory}>
                   {categoryLabel(selectedListing.category)}
-                </Text>
-                <Text style={styles.detailTitle}>{selectedListing.title}</Text>
-                <Text style={styles.detailPrice}>
-                  ₱{formatPrice(selectedListing.price)} <Text style={styles.detailPriceUnit}>/ {selectedListing.priceUnit}</Text>
-                </Text>
-                <View style={styles.detailFacts}>
-                  <View style={styles.factPill}>
+                </AppText>
+                <AppText style={styles.detailTitle}>{selectedListing.title}</AppText>
+                <AppText style={styles.detailPrice}>
+                  ₱{formatPrice(selectedListing.price)} <AppText style={styles.detailPriceUnit}>/ {selectedListing.priceUnit}</AppText>
+                </AppText>
+                <AppView style={styles.detailFacts}>
+                  <AppView style={styles.factPill}>
                     <Feather name="box" size={14} color="#397151" />
-                    <Text style={styles.factText}>{selectedListing.quantity} available</Text>
-                  </View>
-                  <View style={styles.factPill}>
+                    <AppText style={styles.factText}>{selectedListing.quantity} available</AppText>
+                  </AppView>
+                  <AppView style={styles.factPill}>
                     <Feather name="map-pin" size={14} color="#397151" />
-                    <Text style={styles.factText}>{selectedListing.location}</Text>
-                  </View>
-                </View>
-                <Text style={styles.detailSectionTitle}>About this item</Text>
-                <Text style={styles.detailDescription}>{selectedListing.description}</Text>
-                <View style={styles.sellerCard}>
-                  <View style={styles.sellerIcon}>
+                    <AppText style={styles.factText}>{selectedListing.location}</AppText>
+                  </AppView>
+                </AppView>
+                <AppText style={styles.detailSectionTitle}>About this item</AppText>
+                <AppText style={styles.detailDescription}>{selectedListing.description}</AppText>
+                <AppView style={styles.sellerCard}>
+                  <AppView style={styles.sellerIcon}>
                     <Feather name="user" size={18} color="#397151" />
-                  </View>
-                  <View style={styles.sellerInfo}>
-                    <Text style={styles.sellerLabel}>Listed by</Text>
-                    <Text style={styles.sellerName}>{selectedListing.seller?.name || 'PiperSmart seller'}</Text>
-                  </View>
-                </View>
+                  </AppView>
+                  <AppView style={styles.sellerInfo}>
+                    <AppText style={styles.sellerLabel}>Listed by</AppText>
+                    <AppText style={styles.sellerName}>{selectedListing.seller?.name || 'PiperSmart seller'}</AppText>
+                  </AppView>
+                </AppView>
                 {user?.role === 'buyer' ? (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     style={styles.contactButton}
                     onPress={contactSeller}
                     disabled={contactingSeller}
                     activeOpacity={0.85}
                   >
                     {contactingSeller ? (
-                      <ActivityIndicator color="#FFFFFF" />
+                      <>
+                        <ActivityIndicator color="#FFFFFF" />
+                        <AppText style={styles.contactButtonText}>Opening chat...</AppText>
+                      </>
                     ) : (
                       <>
                         <Feather name="message-circle" size={17} color="#FFFFFF" />
-                        <Text style={styles.contactButtonText}>Chat with farmer</Text>
+                        <AppText style={styles.contactButtonText}>Ask the seller</AppText>
                       </>
                     )}
-                  </TouchableOpacity>
+                  </AppTouchableOpacity>
                 ) : (
-                  <TouchableOpacity
-                    style={styles.contactButton}
-                    onPress={contactSeller}
-                    activeOpacity={0.85}
-                  >
-                    <Feather name="lock" size={17} color="#FFFFFF" />
-                    <Text style={styles.contactButtonText}>
-                      {user ? 'Buyer account required' : 'Log in to order'}
-                    </Text>
-                  </TouchableOpacity>
+                  <>
+                    <AppView style={styles.contactHelp}>
+                      <Feather name="info" size={16} color="#5D7066" />
+                      <AppText style={styles.contactHelpText}>
+                        {user
+                          ? 'Only buyers can message sellers.'
+                          : 'Log in or create a buyer account to message the seller.'}
+                      </AppText>
+                    </AppView>
+                    <AppTouchableOpacity
+                      style={[styles.contactButton, styles.contactButtonSecondary]}
+                      onPress={contactSeller}
+                      activeOpacity={0.85}
+                    >
+                      <Feather name={user ? 'lock' : 'log-in'} size={17} color="#1B4D3E" />
+                      <AppText style={[styles.contactButtonText, styles.contactButtonSecondaryText]}>
+                        {user ? 'Buyer account needed' : 'Log in to contact seller'}
+                      </AppText>
+                    </AppTouchableOpacity>
+                  </>
                 )}
               </ScrollView>
             )}
-          </View>
-        </View>
+          </AppView>
+        </AppView>
       </Modal>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
@@ -552,8 +654,8 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     color: '#E0ECE5',
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 19,
   },
   searchBox: {
     minHeight: 48,
@@ -570,7 +672,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     color: '#173F32',
-    fontSize: 12,
+    fontSize: 14,
     paddingVertical: 10,
   },
   categoryList: {
@@ -591,7 +693,7 @@ const styles = StyleSheet.create({
   },
   categoryChipText: {
     color: '#5D7066',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
   categoryChipTextActive: {
@@ -610,18 +712,25 @@ const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     color: '#718179',
-    fontSize: 10,
+    fontSize: 12,
     marginTop: 3,
   },
   refreshButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
+    minHeight: 38,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 10,
+    borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#DDE7E1',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  refreshButtonText: {
+    color: '#315B49',
+    fontSize: 12,
+    fontWeight: '700',
   },
   productRow: {
     flexDirection: 'row',
@@ -640,18 +749,23 @@ const styles = StyleSheet.create({
     width: '48.5%',
   },
   productImageWrap: {
-    height: 132,
+    aspectRatio: 1.2,
     backgroundColor: '#EAF4EF',
   },
   productImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
   },
   productImagePlaceholder: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+  },
+  productImagePlaceholderText: {
+    color: '#54816A',
+    fontSize: 11,
+    fontWeight: '600',
   },
   photoCountBadge: {
     position: 'absolute',
@@ -667,7 +781,7 @@ const styles = StyleSheet.create({
   },
   photoCountBadgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   productInfo: {
@@ -675,27 +789,27 @@ const styles = StyleSheet.create({
   },
   productCategory: {
     color: '#4C8064',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     marginBottom: 4,
   },
   productTitle: {
-    minHeight: 36,
+    minHeight: 40,
     color: '#173F32',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
-    lineHeight: 17,
+    lineHeight: 19,
     marginBottom: 5,
   },
   productPrice: {
     color: '#16804E',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '800',
     marginBottom: 7,
   },
   priceUnit: {
     color: '#698075',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '600',
   },
   productLocation: {
@@ -706,7 +820,21 @@ const styles = StyleSheet.create({
   productLocationText: {
     flex: 1,
     color: '#76867C',
-    fontSize: 9,
+    fontSize: 11,
+  },
+  seeDetailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 9,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E8F0EB',
+  },
+  seeDetailsText: {
+    color: '#1B4D3E',
+    fontSize: 13,
+    fontWeight: '700',
   },
   stateCard: {
     alignItems: 'center',
@@ -719,14 +847,14 @@ const styles = StyleSheet.create({
   },
   stateText: {
     color: '#718179',
-    fontSize: 11,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 19,
     textAlign: 'center',
     marginTop: 8,
   },
   stateTitle: {
     color: '#173F32',
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '800',
     marginTop: 9,
   },
@@ -739,7 +867,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     color: '#1B4D3E',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
   },
   emptyIcon: {
@@ -762,7 +890,7 @@ const styles = StyleSheet.create({
   },
   loadMoreText: {
     color: '#1B4D3E',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   bottomSpace: {
@@ -814,9 +942,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   detailImage: {
-    width: galleryWidth,
     height: 230,
-    resizeMode: 'cover',
+    backgroundColor: '#EAF4EF',
+  },
+  detailPhotoFallback: {
+    height: 230,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EAF4EF',
+  },
+  detailPhotoFallbackText: {
+    color: '#54816A',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 8,
   },
   detailImagePlaceholder: {
     flex: 1,
@@ -852,6 +991,10 @@ const styles = StyleSheet.create({
   },
   detailThumbnailActive: {
     borderColor: '#198754',
+  },
+  detailThumbnailPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   detailCategory: {
     color: '#4C8064',
@@ -942,7 +1085,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   contactButton: {
-    minHeight: 47,
+    minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -953,7 +1096,27 @@ const styles = StyleSheet.create({
   },
   contactButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
+  },
+  contactButtonSecondary: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#C9DCCF',
+  },
+  contactButtonSecondaryText: {
+    color: '#1B4D3E',
+  },
+  contactHelp: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 14,
+  },
+  contactHelpText: {
+    flex: 1,
+    color: '#5D7066',
+    fontSize: 13,
+    lineHeight: 19,
   },
 });

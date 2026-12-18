@@ -43,11 +43,35 @@ const userSchema = new mongoose.Schema({
         }
     },
     address: {
+        region: {
+            type: String,
+            default: ""
+        },
+        regionCode: {
+            type: String,
+            default: ""
+        },
+        province: {
+            type: String,
+            default: ""
+        },
+        provinceCode: {
+            type: String,
+            default: ""
+        },
         city: {
             type: String,
             default: ""
         },
+        cityCode: {
+            type: String,
+            default: ""
+        },
         barangay: {
+            type: String,
+            default: ""
+        },
+        barangayCode: {
             type: String,
             default: ""
         },

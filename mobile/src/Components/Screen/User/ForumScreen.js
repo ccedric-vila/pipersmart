@@ -1,3 +1,9 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -28,38 +34,6 @@ import MobileHeader from '../../shared/MobileHeader';
 const { width } = Dimensions.get('window');
 
 // Filter options handled via right-side drawer: 'all' or 'friends'
-
-// Black Pepper Keywords for validation
-const BLACK_PEPPER_KEYWORDS = [
-  'black pepper', 'paminta', 'pepper', 'piper', 'disease', 'farming', 'cultivat', 'plant',
-  'ripeness', 'harvest', 'pest', 'soil', 'water', 'fertili', 'pest management',
-  'bunga', 'leaf', 'ripe', 'unripe', 'yield', 'crop',
-  // Tagalog keywords
-  'magtanim', 'pagtatanim', 'halaman', 'sakit', 'peste', 'ani', 'aanihin',
-  'lupa', 'tubig', 'pataba', 'pagsasaka', 'magsanay', 'organiko', 'kalidad',
-  'kasamaan', 'tamasa', 'anihin', 'pangani',
-  // Pepper forms & preparation
-  'luto', 'pagluluto', 'durog', 'buo', 'pino',
-  'pamintang durog', 'pamintang buo', 'pamintang pino',
-  // Alternative names & variants
-  'blackpepper', 'peppercorn', 'white pepper',
-  // Pepper colors
-  'green', 'yellow', 'red', 'black',
-  // Farming & Planting (Tagalog)
-  'sakahan', 'hardin', 'punong-kahoy', 'puno', 'ugat', 'suporta',
-  'lutayan', 'pag-aani', 'kumpol', 'tumin',
-  // Weather & Seasons (Tagalog)
-  'ulan', 'tag-ulan', 'tag-init', 'mainit',
-  // Disease/Pest Management (Tagalog)
-  'ligtas', 'malusog', 'kumpula', 'tamaan', 'kontrol', 'spray',
-  // Quality & Production (Tagalog)
-  'grado', 'produkto', 'output', 'kita',
-  // General Agriculture & Cooking (Tagalog)
-  'lasa', 'amoy', 'gamot', 'sangkap', 'lutuing-bahay',
-  // Trading & Commercial (Tagalog & English)
-  'bili', 'bibili', 'buyer', 'seller', 'benta', 'magbenta',
-  'pagbebenta', 'magbebenta', 'selling', 'buying', 'trade', 'market'
-];
 
 // Bad words list (inappropriate language not allowed in forum)
 const BAD_WORDS = [
@@ -93,18 +67,7 @@ const validateContent = (content) => {
     };
   }
 
-  // Check for black pepper keywords
-  const hasKeywords = BLACK_PEPPER_KEYWORDS.some(keyword =>
-    lowerContent.toLowerCase().includes(keyword)
-  );
-  if (!hasKeywords) {
-    return {
-      isValid: false,
-      message: 'âš ï¸ Post should be related to black pepper farming. Include topics like diseases, practices, harvest, pests, or soil.'
-    };
-  }
-
-  return { isValid: true, message: 'âœ… Content looks good!' };
+  return { isValid: true, message: 'Your message is ready to post.' };
 };
 
 export default function ForumScreen({ navigation, route }) {
@@ -130,6 +93,7 @@ export default function ForumScreen({ navigation, route }) {
   const [selectedThreadForAction, setSelectedThreadForAction] = useState(null);
   const [submittingReport, setSubmittingReport] = useState(false);
   const [activeTab, setActiveTab] = useState('feed');
+  const [forumView, setForumView] = useState('basics');
   const [interestedThreads, setInterestedThreads] = useState([]);
   const [uninterestedThreads, setUninterestedThreads] = useState([]);
   const [savedThreads, setSavedThreads] = useState([]);
@@ -144,10 +108,9 @@ export default function ForumScreen({ navigation, route }) {
   const [allUsers, setAllUsers] = useState([]);
   const [sendingFriendRequest, setSendingFriendRequest] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
-  const [fabMenuOpen, setFabMenuOpen] = useState(false);
-  const fabAnimation = useRef(new Animated.Value(0)).current;
+  const [toolsModalVisible, setToolsModalVisible] = useState(false);
   const hasLoadedFeedRef = useRef(false);
-  
+
   // Restore Main Menu Drawer
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerSlideAnim = useRef(new Animated.Value(-280)).current;
@@ -220,23 +183,19 @@ export default function ForumScreen({ navigation, route }) {
     }
   };
 
-  const toggleFabMenu = () => {
-    const toValue = fabMenuOpen ? 0 : 1;
-    
-    Animated.spring(fabAnimation, {
-      toValue,
-      friction: 6,
-      tension: 60,
-      useNativeDriver: true
-    }).start();
-    
-    setFabMenuOpen(!fabMenuOpen);
+  const handleForumViewChange = (view) => {
+    setForumView(view);
+    if (view === 'basics') {
+      setActiveTab('feed');
+      setFilterType('all');
+      setSearchQuery('');
+      setOpenMenuThreadId(null);
+    }
   };
 
   const handleFabAction = (action) => {
-    // Close menu first
-    toggleFabMenu();
-    
+    setToolsModalVisible(false);
+
     // Perform action
     switch(action) {
       case 'create':
@@ -272,12 +231,12 @@ export default function ForumScreen({ navigation, route }) {
         setLoading(true);
       }
       console.log('📱 Fetching feed (filterType: ' + filterType + ')');
-      
+
       const response = await axios.get('/api/v1/forum/feed', {
         params: { filterType },
         timeout: 10000  // 10 second timeout - faster feedback
       });
-      
+
       console.log('✅ Feed loaded:', response.data?.data?.length, 'items');
       setFeed(sortByNewest(response.data?.data || []));
       hasLoadedFeedRef.current = true;
@@ -297,18 +256,18 @@ export default function ForumScreen({ navigation, route }) {
     try {
       setLoadingPosts(true);
       console.log('ðŸ“– Fetching thread details:', threadId);
-      const response = await axios.get(`/api/v1/forum/threads/${threadId}`, { 
+      const response = await axios.get(`/api/v1/forum/threads/${threadId}`, {
         timeout: 30000
       });
       console.log('âœ… Thread loaded successfully with', response.data?.data?.posts?.length, 'posts');
-      
+
       if (response.data?.data) {
         setSelectedThread(response.data.data.thread);
         setThreadPosts(sortByNewest(response.data.data.posts || []));
       }
     } catch (error) {
       console.error('âŒ Error fetching thread:', error.message);
-      
+
       // Retry logic
       if ((error.code === 'ECONNABORTED' || error.message.includes('timeout')) && retryCount < 1) {
         console.warn('âš ï¸ Timeout - Retrying... (Attempt ' + (retryCount + 2) + '/2)');
@@ -639,65 +598,65 @@ export default function ForumScreen({ navigation, route }) {
     // Use customWidth if provided, otherwise default to feed card width
     // Feed card: width - 24 (screen padding) - 32 (card padding) = width - 56
     const availableWidth = customWidth || (width - 56);
-    
+
     // Facebook styles adaptation:
     // We'll use a standard gap of 2.
     const gap = 4;
-    
+
     if (urls.length === 1) {
       // Style 1: 1 image (Ratio 1:1 or original, let's keep it simple rectangular)
       return (
-        <View style={styles.imageGridRow}>
+        <AppView style={styles.imageGridRow}>
           <Image source={{ uri: urls[0] }} style={{ width: availableWidth, height: availableWidth, borderRadius: 8 }} resizeMode="cover" />
-        </View>
+        </AppView>
       );
     }
-    
+
     if (urls.length === 2) {
       // Style 2: 2 images (Side by side, Ratio 1:1 each roughly)
       const itemWidth = (availableWidth - gap) / 2;
       return (
-        <View style={[styles.imageGridRow, { flexDirection: 'row', gap }]}>
+        <AppView style={[styles.imageGridRow, { flexDirection: 'row', gap }]}>
           <Image source={{ uri: urls[0] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
           <Image source={{ uri: urls[1] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
-        </View>
+        </AppView>
       );
     }
-    
+
     if (urls.length === 3) {
       // Style 6: 3 images (Left big vertical, Right two stacked)
       // Left width approx 2/3 or 1/2? Facebook Style 6 is usually 1 big left, 2 small right.
-      // Let's do 50% split for simplicity or 60/40. 
+      // Let's do 50% split for simplicity or 60/40.
       // Common FB style: Left is vertical rectangle, Right is two squares.
       const colWidth = (availableWidth - gap) / 2;
       return (
-        <View style={[styles.imageGridRow, { flexDirection: 'row', gap, height: availableWidth }]}>
+        <AppView style={[styles.imageGridRow, { flexDirection: 'row', gap, height: availableWidth }]}>
           <Image source={{ uri: urls[0] }} style={{ width: colWidth, height: '100%', borderRadius: 8 }} resizeMode="cover" />
-          <View style={{ width: colWidth, gap, height: '100%' }}>
+          <AppView style={{ width: colWidth, gap, height: '100%' }}>
             <Image source={{ uri: urls[1] }} style={{ width: '100%', flex: 1, borderRadius: 8 }} resizeMode="cover" />
             <Image source={{ uri: urls[2] }} style={{ width: '100%', flex: 1, borderRadius: 8 }} resizeMode="cover" />
-          </View>
-        </View>
+          </AppView>
+        </AppView>
       );
     }
-    
+
     if (urls.length === 4) {
       // Style 8: 4 images (2x2 Grid)
       const itemWidth = (availableWidth - gap) / 2;
       return (
-        <View style={[styles.imageGridRow, { gap }]}>
-          <View style={{ flexDirection: 'row', gap }}>
+        <AppView style={[styles.imageGridRow, { gap }]}>
+          <AppView style={{ flexDirection: 'row', gap }}>
             <Image source={{ uri: urls[0] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
             <Image source={{ uri: urls[1] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
-          </View>
-          <View style={{ flexDirection: 'row', gap }}>
+          </AppView>
+          <AppView style={{ flexDirection: 'row', gap }}>
             <Image source={{ uri: urls[2] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
             <Image source={{ uri: urls[3] }} style={{ width: itemWidth, height: itemWidth, borderRadius: 8 }} resizeMode="cover" />
-          </View>
-        </View>
+          </AppView>
+        </AppView>
       );
     }
-    
+
     // 5 or more images
     // Style: Top half split in 2, Bottom half split in 3? Or 2x2 with last one having overlay.
     // Facebook Style for 5+: Usually 2 top (side by side), 3 bottom (side by side).
@@ -705,37 +664,37 @@ export default function ForumScreen({ navigation, route }) {
     // Let's go with 2 top (squares), 3 bottom (squares).
     // Wait, the user prompt showed "Style 10 | 4 images" which is 1 top, 3 bottom.
     // Let's stick to a robust 2 top, 3 bottom layout for 5+ images to handle "and so on".
-    
-    // Actually, common "5+" layout: 
+
+    // Actually, common "5+" layout:
     // Row 1: 2 images (50% w each)
     // Row 2: 3 images (33% w each) - last one has overlay.
-    
+
     const count = urls.length;
     const topRowH = availableWidth * 0.6;
     const botRowH = availableWidth * 0.4; // slightly shorter row
-    
+
     const topItemW = (availableWidth - gap) / 2;
     const botItemW = (availableWidth - gap * 2) / 3;
-    
+
     return (
-      <View style={[styles.imageGridRow, { gap }]}>
-        <View style={{ flexDirection: 'row', gap, height: topRowH }}>
+      <AppView style={[styles.imageGridRow, { gap }]}>
+        <AppView style={{ flexDirection: 'row', gap, height: topRowH }}>
           <Image source={{ uri: urls[0] }} style={{ width: topItemW, height: '100%', borderRadius: 8 }} resizeMode="cover" />
           <Image source={{ uri: urls[1] }} style={{ width: topItemW, height: '100%', borderRadius: 8 }} resizeMode="cover" />
-        </View>
-        <View style={{ flexDirection: 'row', gap, height: botItemW }}> 
+        </AppView>
+        <AppView style={{ flexDirection: 'row', gap, height: botItemW }}>
           <Image source={{ uri: urls[2] }} style={{ width: botItemW, height: '100%', borderRadius: 8 }} resizeMode="cover" />
           <Image source={{ uri: urls[3] }} style={{ width: botItemW, height: '100%', borderRadius: 8 }} resizeMode="cover" />
-          <View style={{ width: botItemW, height: '100%' }}>
+          <AppView style={{ width: botItemW, height: '100%' }}>
             <Image source={{ uri: urls[4] }} style={{ width: '100%', height: '100%', borderRadius: 8 }} resizeMode="cover" />
             {count > 5 && (
-              <View style={[styles.imageOverlay, { borderRadius: 8 }]}>
-                <Text style={styles.imageOverlayText}>+{count - 5}</Text>
-              </View>
+              <AppView style={[styles.imageOverlay, { borderRadius: 8 }]}>
+                <AppText style={styles.imageOverlayText}>+{count - 5}</AppText>
+              </AppView>
             )}
-          </View>
-        </View>
-      </View>
+          </AppView>
+        </AppView>
+      </AppView>
     );
   };
 
@@ -922,7 +881,7 @@ export default function ForumScreen({ navigation, route }) {
       else if (activeTab === 'uninterested') {
         setUninterestedThreads(prev => prev.filter(t => t._id !== threadId));
       }
-      
+
       Alert.alert('Success', 'âœ… Post status reset');
     } catch (error) {
       console.error('âŒ Error clearing interaction:', error.message);
@@ -940,7 +899,7 @@ export default function ForumScreen({ navigation, route }) {
       console.log('âœ… Thread marked as interested');
 
       // If in feed, DO NOT remove it (it stays, just marked interested)
-      
+
       Alert.alert('Success', 'âœ… Post marked as interesting!');
     } catch (error) {
       console.error('âŒ Error marking interested:', error.message);
@@ -961,7 +920,7 @@ export default function ForumScreen({ navigation, route }) {
       if (activeTab === 'feed') {
         setFeed(prev => prev.filter(t => t._id !== threadId));
       }
-      
+
       Alert.alert('Success', 'âž– Post marked as not interesting');
     } catch (error) {
       console.error('âŒ Error marking uninterested:', error.message);
@@ -977,13 +936,13 @@ export default function ForumScreen({ navigation, route }) {
         { timeout: 15000 }
       );
       console.log('âœ… Thread saved');
-      
+
       // If in saved tab (Unsave), remove it
       if (activeTab === 'saved') {
         setSavedThreads(prev => prev.filter(t => t._id !== threadId));
       }
       // If in feed, keep it there
-      
+
       Alert.alert('Success', 'ðŸ”– Post saved/unsaved!');
     } catch (error) {
       console.error('âŒ Error saving post:', error.message);
@@ -1025,11 +984,11 @@ export default function ForumScreen({ navigation, route }) {
     try {
       setTabLoading(prev => ({ ...prev, interested: true }));
       console.log('ðŸ“Œ Fetching interested threads...');
-      
+
       const response = await axios.get('/api/v1/forum/threads/interested/all', {
         timeout: 10000
       });
-      
+
       console.log('âœ… Interested threads loaded:', response.data?.data?.length || 0, 'items');
       setInterestedThreads(sortByNewest(response.data?.data || []));
     } catch (error) {
@@ -1047,11 +1006,11 @@ export default function ForumScreen({ navigation, route }) {
     try {
       setTabLoading(prev => ({ ...prev, uninterested: true }));
       console.log('âŒ Fetching uninterested threads...');
-      
+
       const response = await axios.get('/api/v1/forum/threads/uninterested/all', {
         timeout: 10000
       });
-      
+
       console.log('âœ… Uninterested threads loaded:', response.data?.data?.length || 0, 'items');
       setUninterestedThreads(sortByNewest(response.data?.data || []));
     } catch (error) {
@@ -1069,11 +1028,11 @@ export default function ForumScreen({ navigation, route }) {
     try {
       setTabLoading(prev => ({ ...prev, saved: true }));
       console.log('ðŸ”– Fetching saved threads...');
-      
+
       const response = await axios.get('/api/v1/forum/saved-threads', {
         timeout: 10000
       });
-      
+
       console.log('âœ… Saved threads loaded:', response.data?.data?.length || 0, 'items');
       setSavedThreads(sortByNewest(response.data?.data || []));
     } catch (error) {
@@ -1091,12 +1050,12 @@ export default function ForumScreen({ navigation, route }) {
     try {
       setTabLoading(prev => ({ ...prev, users: true }));
       console.log('ðŸ‘¥ Fetching all users with search:', search);
-      
+
       const response = await axios.get('/api/v1/users/all-users', {
         params: { search },
         timeout: 10000
       });
-      
+
       console.log('âœ… Users loaded:', response.data?.data?.length || 0, 'users');
       setAllUsers(response.data?.data || []);
     } catch (error) {
@@ -1113,17 +1072,17 @@ export default function ForumScreen({ navigation, route }) {
   const handleSendFriendRequest = async (userId, userName) => {
     try {
       setSendingFriendRequest(prev => ({ ...prev, [userId]: true }));
-      
+
       await axios.post(
         `/api/v1/users/friend-request/${userId}`,
         {},
         { timeout: 15000 }
       );
-      
+
       Alert.alert('Success', `Friend request sent to ${userName}`);
-      
+
       // Update user status in list
-      setAllUsers(prev => prev.map(u => 
+      setAllUsers(prev => prev.map(u =>
         u._id === userId ? { ...u, friendStatus: 'pending_sent' } : u
       ));
     } catch (error) {
@@ -1138,15 +1097,15 @@ export default function ForumScreen({ navigation, route }) {
   const handleCancelFriendRequest = async (userId) => {
     try {
       setSendingFriendRequest(prev => ({ ...prev, [userId]: true }));
-      
+
       await axios.put(
         `/api/v1/users/friend-request/cancel/${userId}`,
         {},
         { timeout: 15000 }
       );
-      
+
       // Update user status in list
-      setAllUsers(prev => prev.map(u => 
+      setAllUsers(prev => prev.map(u =>
         u._id === userId ? { ...u, friendStatus: 'none' } : u
       ));
     } catch (error) {
@@ -1161,17 +1120,17 @@ export default function ForumScreen({ navigation, route }) {
   const handleAcceptFriendRequest = async (userId, userName) => {
     try {
       setSendingFriendRequest(prev => ({ ...prev, [userId]: true }));
-      
+
       await axios.put(
         `/api/v1/users/friend-request/accept/${userId}`,
         {},
         { timeout: 15000 }
       );
-      
+
       Alert.alert('Success', `You are now friends with ${userName}`);
-      
+
       // Update user status in list
-      setAllUsers(prev => prev.map(u => 
+      setAllUsers(prev => prev.map(u =>
         u._id === userId ? { ...u, friendStatus: 'friends' } : u
       ));
     } catch (error) {
@@ -1186,15 +1145,15 @@ export default function ForumScreen({ navigation, route }) {
   const handleDeclineFriendRequest = async (userId) => {
     try {
       setSendingFriendRequest(prev => ({ ...prev, [userId]: true }));
-      
+
       await axios.put(
         `/api/v1/users/friend-request/decline/${userId}`,
         {},
         { timeout: 15000 }
       );
-      
+
       // Update user status in list
-      setAllUsers(prev => prev.map(u => 
+      setAllUsers(prev => prev.map(u =>
         u._id === userId ? { ...u, friendStatus: 'none' } : u
       ));
     } catch (error) {
@@ -1218,13 +1177,13 @@ export default function ForumScreen({ navigation, route }) {
           onPress: async () => {
             try {
               setSendingFriendRequest(prev => ({ ...prev, [userId]: true }));
-              
+
               await axios.delete(
                 `/api/v1/users/friend/${userId}`,
                 { timeout: 15000 }
               );
-              
-              setAllUsers(prev => prev.map(u => 
+
+              setAllUsers(prev => prev.map(u =>
                 u._id === userId ? { ...u, friendStatus: 'none' } : u
               ));
             } catch (error) {
@@ -1241,14 +1200,14 @@ export default function ForumScreen({ navigation, route }) {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+      <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+        <AppView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.loadingText, { color: colors.text, marginTop: 16 }]}>
+          <AppText style={[styles.loadingText, { color: colors.text, marginTop: 16 }]}>
             Loading forums...
-          </Text>
-        </View>
-      </SafeAreaView>
+          </AppText>
+        </AppView>
+      </AppSafeAreaView>
     );
   }
 
@@ -1289,8 +1248,8 @@ export default function ForumScreen({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.primary} />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="dark-content" backgroundColor={colors.primary} />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -1304,95 +1263,157 @@ export default function ForumScreen({ navigation, route }) {
         }}
       />
 
-      <ScrollView contentContainerStyle={[styles.scrollContent, { backgroundColor: '#F8F9FA' }]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          styles.scrollContentWithActionFab,
+          { backgroundColor: '#F8F9FA' },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
-        <View style={[styles.headerCard, { backgroundColor: colors.primary }]}>
+        <AppView style={[styles.headerCard, { backgroundColor: colors.primary }]}>
           <MaterialCommunityIcons name="forum" size={32} color="#FFFFFF" />
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Community Forum</Text>
-            <Text style={styles.headerSubtitle}>Share farming knowledge and tips</Text>
-          </View>
-        </View>
+          <AppView style={styles.headerContent}>
+            <AppText style={styles.headerTitle}>Community Forum</AppText>
+            <AppText style={styles.headerSubtitle}>Share farming knowledge and tips</AppText>
+          </AppView>
+        </AppView>
 
-        <View style={styles.searchContainer}>
-          <View style={[styles.searchBar, { borderColor: colors.border }]}>
-            <Feather name="search" size={18} color={colors.textLight} />
-            <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
-              placeholder={activeTab === 'users' ? 'Search users by name' : 'Search'}
-              placeholderTextColor={colors.textLight}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              returnKeyType="search"
-              autoCorrect={false}
-            />
-            {hasSearch && (
-              <TouchableOpacity
-                onPress={() => setSearchQuery('')}
-                style={styles.searchClear}
+        <AppView style={[styles.forumViewSwitch, { backgroundColor: '#EAF4EF' }]}>
+          {[
+            { key: 'basics', label: 'Basics' },
+            { key: 'more', label: 'More options' },
+          ].map((option) => (
+            <AppTouchableOpacity
+              key={option.key}
+              style={[
+                styles.forumViewButton,
+                {
+                  backgroundColor: forumView === option.key ? colors.primary : 'transparent',
+                  borderColor: forumView === option.key ? colors.primary : 'transparent',
+                },
+              ]}
+              onPress={() => handleForumViewChange(option.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: forumView === option.key }}
+            >
+              <AppText
+                style={[
+                  styles.forumViewButtonText,
+                  { color: forumView === option.key ? '#FFFFFF' : colors.text },
+                ]}
               >
-                <Feather name="x" size={16} color={colors.textLight} />
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
+                {option.label}
+              </AppText>
+            </AppTouchableOpacity>
+          ))}
+        </AppView>
 
-        <View style={styles.categoriesContainer}>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 12, gap: 8 }}>
-            <TouchableOpacity
-              style={[
-                styles.categoryTab,
-                {
-                  backgroundColor: filterType === 'all' ? colors.primary : '#FFFFFF',
-                  borderColor: filterType === 'all' ? colors.primary : colors.border,
-                }
-              ]}
-              onPress={() => setFilterType('all')}
-            >
-              <Text style={[
-                styles.categoryTabText,
-                { color: filterType === 'all' ? '#FFFFFF' : colors.text }
-              ]}>
-                All
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.categoryTab,
-                {
-                  backgroundColor: filterType === 'friends' ? colors.primary : '#FFFFFF',
-                  borderColor: filterType === 'friends' ? colors.primary : colors.border,
-                }
-              ]}
-              onPress={() => setFilterType('friends')}
-            >
-              <Text style={[
-                styles.categoryTabText,
-                { color: filterType === 'friends' ? '#FFFFFF' : colors.text }
-              ]}>
-                Friends
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.categoryTab,
-                {
-                  backgroundColor: filterType === 'myPosts' ? colors.primary : '#FFFFFF',
-                  borderColor: filterType === 'myPosts' ? colors.primary : colors.border,
-                  marginRight: 0,
-                }
-              ]}
-              onPress={() => setFilterType('myPosts')}
-            >
-              <Text style={[
-                styles.categoryTabText,
-                { color: filterType === 'myPosts' ? '#FFFFFF' : colors.text }
-              ]}>
-                My Posts
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        {forumView === 'basics' ? (
+          <AppView style={[styles.basicIntroCard, { borderColor: colors.border }]}>
+            <AppView style={styles.basicIntroCopy}>
+              <AppText style={[styles.basicIntroTitle, { color: colors.text }]}>
+                Ask a question or share a tip
+              </AppText>
+              <AppText style={[styles.basicIntroText, { color: colors.textLight }]}>
+                Tell other pepper farmers what you need help with. You can add a photo.
+              </AppText>
+            </AppView>
+            <MaterialCommunityIcons name="account-group-outline" size={28} color={colors.primary} />
+          </AppView>
+        ) : (
+          <>
+            <AppView style={styles.searchContainer}>
+              <AppView style={[styles.searchBar, { borderColor: colors.border }]}>
+                <Feather name="search" size={18} color={colors.textLight} />
+                <AppTextInput
+                  style={[styles.searchInput, { color: colors.text }]}
+                  placeholder={activeTab === 'users' ? 'Search users by name' : 'Search'}
+                  placeholderTextColor={colors.textLight}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  returnKeyType="search"
+                  autoCorrect={false}
+                />
+                {hasSearch && (
+                  <AppTouchableOpacity
+                    onPress={() => setSearchQuery('')}
+                    style={styles.searchClear}
+                  >
+                    <Feather name="x" size={16} color={colors.textLight} />
+                  </AppTouchableOpacity>
+                )}
+              </AppView>
+            </AppView>
+
+            <AppView style={styles.categoriesContainer}>
+              <AppView style={{ flexDirection: 'row', paddingHorizontal: 12, gap: 8 }}>
+                <AppTouchableOpacity
+                  style={[
+                    styles.categoryTab,
+                    {
+                      backgroundColor: filterType === 'all' ? colors.primary : '#FFFFFF',
+                      borderColor: filterType === 'all' ? colors.primary : colors.border,
+                    }
+                  ]}
+                  onPress={() => {
+                    setActiveTab('feed');
+                    setFilterType('all');
+                  }}
+                >
+                  <AppText style={[
+                    styles.categoryTabText,
+                    { color: filterType === 'all' ? '#FFFFFF' : colors.text }
+                  ]}>
+                    All
+                  </AppText>
+                </AppTouchableOpacity>
+                <AppTouchableOpacity
+                  style={[
+                    styles.categoryTab,
+                    {
+                      backgroundColor: filterType === 'friends' ? colors.primary : '#FFFFFF',
+                      borderColor: filterType === 'friends' ? colors.primary : colors.border,
+                    }
+                  ]}
+                  onPress={() => {
+                    setActiveTab('feed');
+                    setFilterType('friends');
+                  }}
+                >
+                  <AppText style={[
+                    styles.categoryTabText,
+                    { color: filterType === 'friends' ? '#FFFFFF' : colors.text }
+                  ]}>
+                    Friends
+                  </AppText>
+                </AppTouchableOpacity>
+                <AppTouchableOpacity
+                  style={[
+                    styles.categoryTab,
+                    {
+                      backgroundColor: filterType === 'myPosts' ? colors.primary : '#FFFFFF',
+                      borderColor: filterType === 'myPosts' ? colors.primary : colors.border,
+                      marginRight: 0,
+                    }
+                  ]}
+                  onPress={() => {
+                    setActiveTab('feed');
+                    setFilterType('myPosts');
+                  }}
+                >
+                  <AppText style={[
+                    styles.categoryTabText,
+                    { color: filterType === 'myPosts' ? '#FFFFFF' : colors.text }
+                  ]}>
+                    My Posts
+                  </AppText>
+                </AppTouchableOpacity>
+              </AppView>
+            </AppView>
+          </>
+        )}
 
         {/* Filter handled via right drawer (All, Friends) */}
 
@@ -1400,7 +1421,7 @@ export default function ForumScreen({ navigation, route }) {
         {(() => {
           const isLoading = activeTab === 'feed' ? loading : tabLoading[activeTab];
           let displayData = [];
-          
+
           if (activeTab === 'feed') {
             displayData = feed;
           } else if (activeTab === 'interested') {
@@ -1422,60 +1443,64 @@ export default function ForumScreen({ navigation, route }) {
           return (
             <>
               {isLoading ? (
-                <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+                <AppView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
                   <ActivityIndicator size="large" color={colors.primary} />
-                  <Text style={[styles.loadingText, { color: colors.text, marginTop: 16 }]}>
+                  <AppText style={[styles.loadingText, { color: colors.text, marginTop: 16 }]}>
                     Loading...
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
               ) : displayData.length === 0 ? (
-                <View style={styles.emptyState}>
+                <AppView style={styles.emptyState}>
                   <MaterialCommunityIcons
                     name={'forum-outline'}
                     size={60}
                     color={colors.border}
                   />
-                  <Text style={[styles.emptyText, { color: colors.text }]}>
-                    {hasSearch ? 'No matching results' : 'No posts yet'}
-                  </Text>
-                  <Text style={[styles.emptySubtext, { color: colors.textLight }]}>
-                    {hasSearch ? 'Try a different name or title.' : 'Be the first to start a discussion!'}
-                  </Text>
-                </View>
+                  <AppText style={[styles.emptyText, { color: colors.text }]}>
+                    {hasSearch ? 'No matching results' : (forumView === 'basics' ? 'No questions yet' : 'No posts yet')}
+                  </AppText>
+                  <AppText style={[styles.emptySubtext, { color: colors.textLight }]}>
+                    {hasSearch
+                      ? 'Try a different name or title.'
+                      : (forumView === 'basics'
+                        ? 'Ask the first question or share a tip with other pepper farmers.'
+                        : 'Be the first to start a discussion!')}
+                  </AppText>
+                </AppView>
               ) : (
                 <FlatList
                   data={displayData}
                   renderItem={({ item, index }) => {
                     if (activeTab === 'users') {
                       return (
-                        <View
+                        <AppView
                           style={[styles.userCard, { borderColor: colors.border, backgroundColor: '#FFFFFF' }]}
                         >
                           <Image
                             source={{ uri: item.avatar?.url || 'https://via.placeholder.com/60' }}
                             style={styles.userAvatar}
                           />
-                          <View style={styles.userInfo}>
-                            <Text style={[styles.userName, { color: colors.text }]}>
+                          <AppView style={styles.userInfo}>
+                            <AppText style={[styles.userName, { color: colors.text }]}>
                               {item.name}
-                            </Text>
-                            <Text style={[styles.userEmail, { color: colors.textLight }]}>
+                            </AppText>
+                            <AppText style={[styles.userEmail, { color: colors.textLight }]}>
                               {item.email}
-                            </Text>
+                            </AppText>
                             {/* Status Indicator */}
                             {item.friendStatus === 'friends' && (
-                              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                              <AppView style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                                 <MaterialCommunityIcons name="check-circle" size={12} color={colors.success} />
-                                <Text style={{ marginLeft: 4, fontSize: 11, color: colors.success, fontWeight: '600' }}>
+                                <AppText style={{ marginLeft: 4, fontSize: 11, color: colors.success, fontWeight: '600' }}>
                                   Connected
-                                </Text>
-                              </View>
+                                </AppText>
+                              </AppView>
                             )}
-                          </View>
-                          
+                          </AppView>
+
                           {/* Action Buttons */}
                           {item.friendStatus === 'friends' ? (
-                            <TouchableOpacity
+                            <AppTouchableOpacity
                               style={[
                                 styles.friendButton,
                                 {
@@ -1491,11 +1516,11 @@ export default function ForumScreen({ navigation, route }) {
                               {sendingFriendRequest[item._id] ? (
                                 <ActivityIndicator size="small" color={colors.success} />
                               ) : (
-                                <Text style={{ color: colors.success, fontWeight: '600', fontSize: 12 }}>Friends</Text>
+                                <AppText style={{ color: colors.success, fontWeight: '600', fontSize: 12 }}>Friends</AppText>
                               )}
-                            </TouchableOpacity>
+                            </AppTouchableOpacity>
                           ) : item.friendStatus === 'pending_sent' ? (
-                            <TouchableOpacity
+                            <AppTouchableOpacity
                               style={[
                                 styles.friendButton,
                                 {
@@ -1511,12 +1536,12 @@ export default function ForumScreen({ navigation, route }) {
                               {sendingFriendRequest[item._id] ? (
                                 <ActivityIndicator size="small" color="#6B7280" />
                               ) : (
-                                <Text style={{ color: '#6B7280', fontWeight: '600', fontSize: 12 }}>Cancel</Text>
+                                <AppText style={{ color: '#6B7280', fontWeight: '600', fontSize: 12 }}>Cancel</AppText>
                               )}
-                            </TouchableOpacity>
+                            </AppTouchableOpacity>
                           ) : item.friendStatus === 'pending_received' ? (
-                            <View style={{ flexDirection: 'row', gap: 8 }}>
-                              <TouchableOpacity
+                            <AppView style={{ flexDirection: 'row', gap: 8 }}>
+                              <AppTouchableOpacity
                                 style={{
                                   width: 32,
                                   height: 32,
@@ -1534,9 +1559,9 @@ export default function ForumScreen({ navigation, route }) {
                                 ) : (
                                   <MaterialCommunityIcons name="check" size={16} color="#FFFFFF" />
                                 )}
-                              </TouchableOpacity>
-                              
-                              <TouchableOpacity
+                              </AppTouchableOpacity>
+
+                              <AppTouchableOpacity
                                 style={{
                                   width: 32,
                                   height: 32,
@@ -1550,10 +1575,10 @@ export default function ForumScreen({ navigation, route }) {
                                 disabled={sendingFriendRequest[item._id]}
                               >
                                 <MaterialCommunityIcons name="close" size={16} color="#FFFFFF" />
-                              </TouchableOpacity>
-                            </View>
+                              </AppTouchableOpacity>
+                            </AppView>
                           ) : (
-                            <TouchableOpacity
+                            <AppTouchableOpacity
                               style={[
                                 styles.friendButton,
                                 {
@@ -1569,18 +1594,18 @@ export default function ForumScreen({ navigation, route }) {
                               ) : (
                                 <>
                                   <MaterialCommunityIcons name="plus-circle" size={16} color="#FFFFFF" />
-                                  <Text style={styles.friendButtonText}>Add</Text>
+                                  <AppText style={styles.friendButtonText}>Add</AppText>
                                 </>
                               )}
-                            </TouchableOpacity>
+                            </AppTouchableOpacity>
                           )}
-                        </View>
+                        </AppView>
                       );
                     }
                     // Render ThreadCard for other tabs
                     return (
-                    <View key={item._id}>
-                    <TouchableOpacity
+                    <AppView key={item._id}>
+                    <AppTouchableOpacity
                       style={[
                         styles.threadCard,
                         { borderColor: colors.border },
@@ -1592,52 +1617,54 @@ export default function ForumScreen({ navigation, route }) {
                         setThreadDetailVisible(true);
                       }}
                     >
-                      <View style={styles.threadHeader}>
-                        <View style={{ flexDirection: 'row', flex: 1, alignItems: 'center', gap: 10 }}>
+                      <AppView style={styles.threadHeader}>
+                        <AppView style={{ flexDirection: 'row', flex: 1, alignItems: 'center', gap: 10 }}>
                           <Image
                             source={{ uri: item.createdBy?.avatar?.url || 'https://via.placeholder.com/40' }}
                             style={styles.threadAvatar}
                           />
-                          <View>
-                            <Text style={[styles.threadAuthor, { color: colors.text }]}>
+                          <AppView>
+                            <AppText style={[styles.threadAuthor, { color: colors.text }]}>
                               {item.createdBy?.name || 'User'}
-                            </Text>
-                            <Text style={[styles.threadTime, { color: colors.textLight }]}>
+                            </AppText>
+                            <AppText style={[styles.threadTime, { color: colors.textLight }]}>
                               {getRelativeTime(item.createdAt)}
-                            </Text>
-                          </View>
-                        </View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          <TouchableOpacity
-                            onPress={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuThreadId(openMenuThreadId === item._id ? null : item._id);
-                            }}
-                            style={[
-                              styles.menuButton,
-                              !hasThreadImages(item) && styles.menuButtonCompact
-                            ]}
-                          >
-                            <MaterialCommunityIcons
-                              name="dots-horizontal"
-                              size={hasThreadImages(item) ? 20 : 16}
-                              color={colors.primary}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
+                            </AppText>
+                          </AppView>
+                        </AppView>
+                        {forumView === 'more' && (
+                          <AppView style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <AppTouchableOpacity
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                setOpenMenuThreadId(openMenuThreadId === item._id ? null : item._id);
+                              }}
+                              style={[
+                                styles.menuButton,
+                                !hasThreadImages(item) && styles.menuButtonCompact
+                              ]}
+                            >
+                              <MaterialCommunityIcons
+                                name="dots-horizontal"
+                                size={hasThreadImages(item) ? 20 : 16}
+                                color={colors.primary}
+                              />
+                            </AppTouchableOpacity>
+                          </AppView>
+                        )}
+                      </AppView>
 
                       {/* Dropdown Menu Overlay - Rendered conditionally when open */}
-                      {openMenuThreadId === item._id && (
-                        <View style={styles.menuDropdownWrap}>
-                          <View style={[
+                      {forumView === 'more' && openMenuThreadId === item._id && (
+                        <AppView style={styles.menuDropdownWrap}>
+                          <AppView style={[
                             styles.menuDropdown,
                             { backgroundColor: '#FFFFFF', borderColor: colors.border },
                             !hasThreadImages(item) && styles.menuDropdownNoImage
                           ]}>
-                            <View style={styles.menuHeader}>
-                              <Text style={[styles.menuHeaderTitle, { color: colors.text }]}>Manage this post</Text>
-                            </View>
+                            <AppView style={styles.menuHeader}>
+                              <AppText style={[styles.menuHeaderTitle, { color: colors.text }]}>Manage this post</AppText>
+                            </AppView>
                             <ScrollView
                               style={!hasThreadImages(item) ? styles.menuOptionsScrollable : undefined}
                               contentContainerStyle={styles.menuOptionsContent}
@@ -1646,7 +1673,7 @@ export default function ForumScreen({ navigation, route }) {
                             >
                             {activeTab !== 'interested' && activeTab !== 'uninterested' && activeTab !== 'saved' && (
                               <>
-                                <TouchableOpacity
+                                <AppTouchableOpacity
                                   style={styles.menuOption}
                                   onPress={(e) => {
                                     e.stopPropagation();
@@ -1655,9 +1682,9 @@ export default function ForumScreen({ navigation, route }) {
                                   }}
                                 >
                                   <MaterialCommunityIcons name="heart" size={18} color={colors.success} />
-                                  <Text style={[styles.menuOptionText, { color: colors.text }]}>Interested</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
+                                  <AppText style={[styles.menuOptionText, { color: colors.text }]}>Interested</AppText>
+                                </AppTouchableOpacity>
+                                <AppTouchableOpacity
                                   style={styles.menuOption}
                                   onPress={(e) => {
                                     e.stopPropagation();
@@ -1666,9 +1693,9 @@ export default function ForumScreen({ navigation, route }) {
                                   }}
                                 >
                                   <MaterialCommunityIcons name="minus-circle" size={18} color={colors.warning} />
-                                  <Text style={[styles.menuOptionText, { color: colors.text }]}>Not Interested</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
+                                  <AppText style={[styles.menuOptionText, { color: colors.text }]}>Not Interested</AppText>
+                                </AppTouchableOpacity>
+                                <AppTouchableOpacity
                                   style={styles.menuOption}
                                   onPress={(e) => {
                                     e.stopPropagation();
@@ -1677,14 +1704,14 @@ export default function ForumScreen({ navigation, route }) {
                                   }}
                                 >
                                   <MaterialCommunityIcons name="bookmark" size={18} color={colors.primary} />
-                                  <Text style={[styles.menuOptionText, { color: colors.text }]}>Save Post</Text>
-                                </TouchableOpacity>
+                                  <AppText style={[styles.menuOptionText, { color: colors.text }]}>Save Post</AppText>
+                                </AppTouchableOpacity>
                               </>
                             )}
-                            
+
                             {/* Undo Actions based on active tab */}
                             {activeTab === 'interested' && (
-                              <TouchableOpacity
+                              <AppTouchableOpacity
                                 style={styles.menuOption}
                                 onPress={(e) => {
                                   e.stopPropagation();
@@ -1693,12 +1720,12 @@ export default function ForumScreen({ navigation, route }) {
                                 }}
                               >
                                 <MaterialCommunityIcons name="minus-circle" size={18} color={colors.warning} />
-                                <Text style={[styles.menuOptionText, { color: colors.text }]}>Remove Interest</Text>
-                              </TouchableOpacity>
+                                <AppText style={[styles.menuOptionText, { color: colors.text }]}>Remove Interest</AppText>
+                              </AppTouchableOpacity>
                             )}
 
                             {activeTab === 'uninterested' && (
-                              <TouchableOpacity
+                              <AppTouchableOpacity
                                 style={styles.menuOption}
                                 onPress={(e) => {
                                   e.stopPropagation();
@@ -1707,12 +1734,12 @@ export default function ForumScreen({ navigation, route }) {
                                 }}
                               >
                                 <MaterialCommunityIcons name="heart" size={18} color={colors.success} />
-                                <Text style={[styles.menuOptionText, { color: colors.text }]}>Restore Interest</Text>
-                              </TouchableOpacity>
+                                <AppText style={[styles.menuOptionText, { color: colors.text }]}>Restore Interest</AppText>
+                              </AppTouchableOpacity>
                             )}
 
                             {activeTab === 'saved' && (
-                              <TouchableOpacity
+                              <AppTouchableOpacity
                                 style={styles.menuOption}
                                 onPress={(e) => {
                                   e.stopPropagation();
@@ -1721,11 +1748,11 @@ export default function ForumScreen({ navigation, route }) {
                                 }}
                               >
                                 <MaterialCommunityIcons name="bookmark-off" size={18} color={colors.textLight} />
-                                <Text style={[styles.menuOptionText, { color: colors.text }]}>Unsave Post</Text>
-                              </TouchableOpacity>
+                                <AppText style={[styles.menuOptionText, { color: colors.text }]}>Unsave Post</AppText>
+                              </AppTouchableOpacity>
                             )}
 
-                            <TouchableOpacity
+                            <AppTouchableOpacity
                               style={[styles.menuOption, styles.menuOptionDanger]}
                               onPress={(e) => {
                                 e.stopPropagation();
@@ -1735,20 +1762,20 @@ export default function ForumScreen({ navigation, route }) {
                               }}
                             >
                               <MaterialCommunityIcons name="flag" size={18} color={colors.danger} />
-                              <Text style={[styles.menuOptionText, { color: colors.danger }]}>Report</Text>
-                            </TouchableOpacity>
+                              <AppText style={[styles.menuOptionText, { color: colors.danger }]}>Report</AppText>
+                            </AppTouchableOpacity>
                             </ScrollView>
-                          </View>
-                        </View>
+                          </AppView>
+                        </AppView>
                       )}
 
-                      <Text style={[styles.threadTitle, { color: colors.text, marginBottom: 4 }]}>
+                      <AppText style={[styles.threadTitle, { color: colors.text, marginBottom: 4 }]}>
                         {item.title}
-                      </Text>
-                      <Text style={[styles.threadDesc, { color: colors.text }]} numberOfLines={4}>
+                      </AppText>
+                      <AppText style={[styles.threadDesc, { color: colors.text }]} numberOfLines={4}>
                         {item.description}
-                      </Text>
-                      
+                      </AppText>
+
                       {renderImageGrid(
                         Array.isArray(item?.images) && item.images.length > 0
                           ? item.images
@@ -1757,12 +1784,12 @@ export default function ForumScreen({ navigation, route }) {
                               : [])
                       )}
 
-                      <View style={styles.threadFooter}>
-                        <TouchableOpacity 
+                      <AppView style={styles.threadFooter}>
+                        <AppTouchableOpacity
                           style={styles.footerAction}
                           onPress={() => handleLikeThread(item)}
                         >
-                          <View style={[
+                          <AppView style={[
                             styles.likeIconBadge,
                             hasUserLiked(item) ? styles.likeIconBadgeActive : styles.likeIconBadgeIdle,
                           ]}>
@@ -1771,13 +1798,13 @@ export default function ForumScreen({ navigation, route }) {
                               size={14}
                               color={hasUserLiked(item) ? '#2563EB' : '#FFFFFF'}
                             />
-                          </View>
-                          <Text style={[styles.footerActionText, hasUserLiked(item) && styles.footerActionTextActive]}>
+                          </AppView>
+                          <AppText style={[styles.footerActionText, hasUserLiked(item) && styles.footerActionTextActive]}>
                             {hasUserLiked(item) ? 'Liked' : 'Like'} ({item.likesCount || 0})
-                          </Text>
-                        </TouchableOpacity>
-                        
-                        <TouchableOpacity 
+                          </AppText>
+                        </AppTouchableOpacity>
+
+                        <AppTouchableOpacity
                           style={styles.footerAction}
                           onPress={() => {
                             setSelectedThread(item);
@@ -1786,12 +1813,12 @@ export default function ForumScreen({ navigation, route }) {
                           }}
                         >
                           <MaterialCommunityIcons name="comment-outline" size={18} color={colors.primary} />
-                          <Text style={styles.footerActionText}>Comment ({item.repliesCount || 0})</Text>
-                        </TouchableOpacity>
+                          <AppText style={styles.footerActionText}>Comment ({item.repliesCount || 0})</AppText>
+                        </AppTouchableOpacity>
 
-                      </View>
-                    </TouchableOpacity>
-                    </View>
+                      </AppView>
+                    </AppTouchableOpacity>
+                    </AppView>
                     );
                   }}
                   keyExtractor={(item) => item._id}
@@ -1804,127 +1831,116 @@ export default function ForumScreen({ navigation, route }) {
           );
         })()}
 
-        <View style={{ height: 30 }} />
+        <AppView style={{ height: 30 }} />
       </ScrollView>
-      {/* Floating Action Button with Menu */}
-      <View style={styles.fabContainer} pointerEvents="box-none">
-        
-        {/* Menu Items */}
-        <View style={{ alignItems: 'flex-end', marginBottom: 24 }} pointerEvents={fabMenuOpen ? 'box-none' : 'none'}>
-            {/* Create Post (Top) - Appears last */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0.5, 1], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0.5, 1], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0.5, 1], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>Create a post</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: colors.primary }]} onPress={() => handleFabAction('create')}>
-                <Feather name="edit-3" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
+      {/* Forum action button */}
+      <AppView style={styles.fabContainer} pointerEvents="box-none">
+        {forumView === 'basics' ? (
+          <AppTouchableOpacity
+            style={[styles.forumActionFab, { backgroundColor: colors.primary }]}
+            onPress={() => handleFabAction('create')}
+            accessibilityRole="button"
+            accessibilityLabel="Ask a question"
+          >
+            <Feather name="edit-3" size={19} color="#FFFFFF" />
+            <AppText style={styles.forumActionFabText}>Ask a question</AppText>
+          </AppTouchableOpacity>
+        ) : (
+          <AppTouchableOpacity
+            style={[styles.forumActionFab, { backgroundColor: colors.primary }]}
+            onPress={() => setToolsModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open forum tools"
+          >
+            <Feather name="grid" size={19} color="#FFFFFF" />
+            <AppText style={styles.forumActionFabText}>Forum tools</AppText>
+          </AppTouchableOpacity>
+        )}
+      </AppView>
 
-            {/* Saved Post */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0.4, 0.9], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0.4, 0.9], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0.4, 0.9], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>Saved Post</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: '#1B4D3E' }]} onPress={() => handleFabAction('saved')}>
-                <MaterialCommunityIcons name="bookmark" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
+      <Modal
+        visible={toolsModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setToolsModalVisible(false)}
+      >
+        <AppView style={styles.toolsOverlay}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => setToolsModalVisible(false)}
+            accessibilityLabel="Close forum tools"
+          />
+          <AppView style={[styles.toolsSheet, { backgroundColor: '#FFFFFF' }]}>
+            <AppView style={styles.toolsSheetHandle} />
+            <AppView style={styles.toolsSheetHeader}>
+              <AppView style={{ flex: 1 }}>
+                <AppText style={[styles.toolsSheetTitle, { color: colors.text }]}>Forum tools</AppText>
+                <AppText style={[styles.toolsSheetSubtitle, { color: colors.textLight }]}>
+                  Choose what you want to explore
+                </AppText>
+              </AppView>
+              <AppTouchableOpacity
+                style={styles.toolsCloseButton}
+                onPress={() => setToolsModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Close forum tools"
+              >
+                <Feather name="x" size={20} color={colors.text} />
+              </AppTouchableOpacity>
+            </AppView>
 
-            {/* Interested */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0.3, 0.8], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0.3, 0.8], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0.3, 0.8], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>Interested</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: '#27AE60' }]} onPress={() => handleFabAction('interested')}>
-                <MaterialCommunityIcons name="heart" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
+            <AppTouchableOpacity
+              style={[styles.toolsCreateButton, { backgroundColor: colors.primary }]}
+              onPress={() => handleFabAction('create')}
+              accessibilityRole="button"
+            >
+              <Feather name="edit-3" size={19} color="#FFFFFF" />
+              <AppText style={styles.toolsCreateButtonText}>Create a post</AppText>
+            </AppTouchableOpacity>
 
-            {/* Uninterested */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0.2, 0.7], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0.2, 0.7], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0.2, 0.7], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>Uninterested</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: '#F39C12' }]} onPress={() => handleFabAction('uninterested')}>
-                <MaterialCommunityIcons name="minus-circle" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
+            <AppText style={[styles.toolsSectionTitle, { color: colors.textLight }]}>YOUR ACTIVITY</AppText>
+            <AppTouchableOpacity
+              style={[styles.toolsActionRow, { borderColor: colors.border }]}
+              onPress={() => handleFabAction('saved')}
+              accessibilityRole="button"
+            >
+              <MaterialCommunityIcons name="bookmark-outline" size={21} color={colors.primary} />
+              <AppText style={[styles.toolsActionText, { color: colors.text }]}>Saved posts</AppText>
+              <Feather name="chevron-right" size={18} color={colors.textLight} />
+            </AppTouchableOpacity>
+            <AppTouchableOpacity
+              style={[styles.toolsActionRow, { borderColor: colors.border }]}
+              onPress={() => handleFabAction('interested')}
+              accessibilityRole="button"
+            >
+              <MaterialCommunityIcons name="heart-outline" size={21} color={colors.primary} />
+              <AppText style={[styles.toolsActionText, { color: colors.text }]}>Interested posts</AppText>
+              <Feather name="chevron-right" size={18} color={colors.textLight} />
+            </AppTouchableOpacity>
+            <AppTouchableOpacity
+              style={[styles.toolsActionRow, { borderColor: colors.border }]}
+              onPress={() => handleFabAction('uninterested')}
+              accessibilityRole="button"
+            >
+              <MaterialCommunityIcons name="minus-circle-outline" size={21} color={colors.primary} />
+              <AppText style={[styles.toolsActionText, { color: colors.text }]}>Not interested</AppText>
+              <Feather name="chevron-right" size={18} color={colors.textLight} />
+            </AppTouchableOpacity>
 
-            {/* Friends/Users */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0.1, 0.6], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0.1, 0.6], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0.1, 0.6], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>Friends</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: '#1B4D3E' }]} onPress={() => handleFabAction('users')}>
-                <MaterialCommunityIcons name="account-group" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
-
-            {/* All Posts (Feed) - Bottom - Appears first */}
-            <Animated.View style={{ 
-              opacity: fabAnimation.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1] }), 
-              transform: [
-                { translateY: fabAnimation.interpolate({ inputRange: [0, 0.5], outputRange: [20, 0] }) },
-                { scale: fabAnimation.interpolate({ inputRange: [0, 0.5], outputRange: [0.8, 1] }) }
-              ],
-              flexDirection: 'row', alignItems: 'center', marginBottom: 24 
-            }}>
-              <View style={[styles.fabLabel, { backgroundColor: '#FFFFFF' }]}>
-                <Text style={styles.fabLabelText}>All Posts</Text>
-              </View>
-              <TouchableOpacity style={[styles.miniFab, { backgroundColor: colors.primary }]} onPress={() => handleFabAction('feed')}>
-                <MaterialCommunityIcons name="home" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </Animated.View>
-          </View>
-
-        {/* Main Toggle Button */}
-        <TouchableOpacity
-          style={[styles.fab, { backgroundColor: fabMenuOpen ? '#FFFFFF' : colors.primary, borderWidth: fabMenuOpen ? 1 : 0, borderColor: colors.border }]}
-          activeOpacity={0.9}
-          onPress={toggleFabMenu}
-        >
-          <Animated.View style={{ transform: [{ rotate: fabAnimation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] }) }] }}>
-            <Feather name="plus" size={24} color={fabMenuOpen ? colors.text : "#FFFFFF"} />
-          </Animated.View>
-        </TouchableOpacity>
-      </View>
+            <AppText style={[styles.toolsSectionTitle, { color: colors.textLight }]}>COMMUNITY</AppText>
+            <AppTouchableOpacity
+              style={[styles.toolsActionRow, { borderColor: colors.border }]}
+              onPress={() => handleFabAction('users')}
+              accessibilityRole="button"
+            >
+              <MaterialCommunityIcons name="account-group-outline" size={21} color={colors.primary} />
+              <AppText style={[styles.toolsActionText, { color: colors.text }]}>Find farmers</AppText>
+              <Feather name="chevron-right" size={18} color={colors.textLight} />
+            </AppTouchableOpacity>
+          </AppView>
+        </AppView>
+      </Modal>
 
       {/* Create Thread Modal */}
       <Modal
@@ -1933,51 +1949,51 @@ export default function ForumScreen({ navigation, route }) {
         transparent={false}
         onRequestClose={() => setCreateModalVisible(false)}
       >
-        <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-          <View style={[styles.header, { backgroundColor: colors.primary }]}>
-            <TouchableOpacity
+        <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+          <AppView style={[styles.header, { backgroundColor: colors.primary }]}>
+            <AppTouchableOpacity
               style={styles.backButton}
               onPress={() => setCreateModalVisible(false)}
             >
               <Feather name="x" size={28} color="#FFFFFF" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Create Discussion</Text>
-            <View style={{ width: 40 }} />
-          </View>
+            </AppTouchableOpacity>
+            <AppText style={styles.headerTitle}>Create Discussion</AppText>
+            <AppView style={{ width: 40 }} />
+          </AppView>
 
           <ScrollView style={styles.modalContent} contentContainerStyle={styles.createModalContent}>
-            <View style={styles.createHeroCard}>
-              <View style={styles.createHeroIconWrap}>
+            <AppView style={styles.createHeroCard}>
+              <AppView style={styles.createHeroIconWrap}>
                 <MaterialCommunityIcons name="forum-outline" size={20} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.createHeroTitle, { color: colors.text }]}>Start A Helpful Discussion</Text>
-                <Text style={[styles.createHeroSub, { color: colors.textLight }]}>
+              </AppView>
+              <AppView style={{ flex: 1 }}>
+                <AppText style={[styles.createHeroTitle, { color: colors.text }]}>Start A Helpful Discussion</AppText>
+                <AppText style={[styles.createHeroSub, { color: colors.textLight }]}>
                   Keep posts clear, respectful, and related to black pepper farming.
-                </Text>
-              </View>
-            </View>
+                </AppText>
+              </AppView>
+            </AppView>
 
-            <View style={[styles.createSectionCard, { borderColor: colors.border }]}>
-              <Text style={[styles.label, { color: colors.text }]}>Title</Text>
-              <TextInput
+            <AppView style={[styles.createSectionCard, { borderColor: colors.border }]}>
+              <AppText style={[styles.label, { color: colors.text }]}>Question or tip</AppText>
+              <AppTextInput
                 style={[styles.input, styles.createInput, { borderColor: colors.border, color: colors.text }]}
-                placeholder="Enter a concise post title"
+                placeholder="For example: Why are my pepper leaves turning yellow?"
                 placeholderTextColor={colors.textLight}
                 value={newThreadTitle}
                 onChangeText={setNewThreadTitle}
                 maxLength={200}
               />
-              <Text style={[styles.charCount, styles.createCounter, { color: colors.textLight }]}>
+              <AppText style={[styles.charCount, styles.createCounter, { color: colors.textLight }]}>
                 {newThreadTitle.length}/200
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
 
-            <View style={[styles.createSectionCard, { borderColor: colors.border }]}>
-              <Text style={[styles.label, { color: colors.text }]}>Description</Text>
-              <TextInput
+            <AppView style={[styles.createSectionCard, { borderColor: colors.border }]}>
+              <AppText style={[styles.label, { color: colors.text }]}>Add details (required)</AppText>
+              <AppTextInput
                 style={[styles.input, styles.textArea, styles.createInput, { borderColor: colors.border, color: colors.text }]}
-                placeholder="Share details about your question, issue, or farming experience..."
+                placeholder="Tell us what happened, such as when it started or what you tried."
                 placeholderTextColor={colors.textLight}
                 value={newThreadDesc}
                 onChangeText={setNewThreadDesc}
@@ -1985,59 +2001,47 @@ export default function ForumScreen({ navigation, route }) {
                 numberOfLines={6}
                 maxLength={300}
               />
-              <Text style={[styles.charCount, styles.createCounter, { color: colors.textLight }]}>
+              <AppText style={[styles.charCount, styles.createCounter, { color: colors.textLight }]}>
                 {newThreadDesc.length}/300
-              </Text>
+              </AppText>
 
-              {newThreadDesc.length > 0 && (
-                <View style={[styles.validationBox, {
-                  backgroundColor: validateContent(newThreadDesc).isValid ? colors.success + '15' : colors.warning + '15',
-                  borderColor: validateContent(newThreadDesc).isValid ? colors.success : colors.warning
-                }]}>
-                  <Text style={[styles.validationText, {
-                    color: validateContent(newThreadDesc).isValid ? colors.success : colors.warning
-                  }]}>
-                    {validateContent(newThreadDesc).message}
-                  </Text>
-                </View>
-              )}
-            </View>
+            </AppView>
 
-            <View style={[styles.createSectionCard, { borderColor: colors.border }]}>
-              <Text style={[styles.label, { color: colors.text, marginBottom: 10 }]}>Add Photos (optional)</Text>
-              <View style={styles.createMediaRow}>
-                <TouchableOpacity style={[styles.createMediaButton, { backgroundColor: colors.primary }]} onPress={pickThreadImagesFromGallery}>
+            <AppView style={[styles.createSectionCard, { borderColor: colors.border }]}>
+              <AppText style={[styles.label, { color: colors.text, marginBottom: 10 }]}>Add Photos (optional)</AppText>
+              <AppView style={styles.createMediaRow}>
+                <AppTouchableOpacity style={[styles.createMediaButton, { backgroundColor: colors.primary }]} onPress={pickThreadImagesFromGallery}>
                   <Feather name="image" size={17} color="#FFFFFF" />
-                  <Text style={styles.replyAddButtonText}>Gallery</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.createMediaButton, { backgroundColor: colors.primary }]} onPress={pickThreadImageFromCamera}>
+                  <AppText style={styles.replyAddButtonText}>Gallery</AppText>
+                </AppTouchableOpacity>
+                <AppTouchableOpacity style={[styles.createMediaButton, { backgroundColor: colors.primary }]} onPress={pickThreadImageFromCamera}>
                   <Feather name="camera" size={17} color="#FFFFFF" />
-                  <Text style={styles.replyAddButtonText}>Camera</Text>
-                </TouchableOpacity>
-              </View>
+                  <AppText style={styles.replyAddButtonText}>Camera</AppText>
+                </AppTouchableOpacity>
+              </AppView>
 
               {newThreadImages.length > 0 && (
-                <View style={[styles.replyPreviewGrid, styles.createPreviewWrap]}>
+                <AppView style={[styles.replyPreviewGrid, styles.createPreviewWrap]}>
                   {renderImageGrid(
                     newThreadImages.map(img => ({ uri: img.uri })),
                     width - 56
                   )}
-                  <View style={{ position: 'absolute', top: 8, right: 6, zIndex: 10, flexDirection: 'column', gap: 8 }}>
+                  <AppView style={{ position: 'absolute', top: 8, right: 6, zIndex: 10, flexDirection: 'column', gap: 8 }}>
                     {newThreadImages.map((img, idx) => (
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         key={`badge-${idx}`}
                         style={styles.removeBadge}
                         onPress={() => removeThreadImageAt(idx)}
                       >
                         <Feather name="x" size={14} color="#FFFFFF" />
-                      </TouchableOpacity>
+                      </AppTouchableOpacity>
                     ))}
-                  </View>
-                </View>
+                  </AppView>
+                </AppView>
               )}
-            </View>
+            </AppView>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[styles.submitButton, styles.createSubmitButton, { backgroundColor: colors.primary }]}
               onPress={handleCreateThread}
               disabled={postingThread}
@@ -2047,12 +2051,12 @@ export default function ForumScreen({ navigation, route }) {
               ) : (
                 <>
                   <Feather name="send" size={19} color="#FFFFFF" />
-                  <Text style={styles.submitButtonText}>Post Discussion</Text>
+                  <AppText style={styles.submitButtonText}>Post Discussion</AppText>
                 </>
               )}
-            </TouchableOpacity>
+            </AppTouchableOpacity>
           </ScrollView>
-        </SafeAreaView>
+        </AppSafeAreaView>
       </Modal>
 
       {/* Thread Detail Modal */}
@@ -2062,19 +2066,19 @@ export default function ForumScreen({ navigation, route }) {
         transparent={false}
         onRequestClose={() => setThreadDetailVisible(false)}
       >
-        <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-          <View style={[styles.header, { backgroundColor: colors.primary }]}>
-            <TouchableOpacity
+        <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+          <AppView style={[styles.header, { backgroundColor: colors.primary }]}>
+            <AppTouchableOpacity
               style={styles.backButton}
               onPress={() => setThreadDetailVisible(false)}
             >
               <Feather name="chevron-left" size={28} color="#FFFFFF" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle} numberOfLines={1}>
+            </AppTouchableOpacity>
+            <AppText style={styles.headerTitle} numberOfLines={1}>
               Post Details
-            </Text>
-            <View style={{ width: 40 }} />
-          </View>
+            </AppText>
+            <AppView style={{ width: 40 }} />
+          </AppView>
 
           <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
             {loadingPosts ? (
@@ -2083,28 +2087,28 @@ export default function ForumScreen({ navigation, route }) {
               <>
                 {/* Thread Info */}
                 {selectedThread && (
-                  <View style={[styles.threadInfoCard, { borderColor: colors.border }]}>
-                    <View style={styles.threadHeader}>
+                  <AppView style={[styles.threadInfoCard, { borderColor: colors.border }]}>
+                    <AppView style={styles.threadHeader}>
                       <Image
                         source={{ uri: selectedThread.createdBy?.avatar?.url || 'https://via.placeholder.com/40' }}
                         style={styles.threadAvatar}
                       />
-                      <View style={styles.threadIdentityBlock}>
-                        <Text style={[styles.threadAuthor, { color: colors.text }]}>
+                      <AppView style={styles.threadIdentityBlock}>
+                        <AppText style={[styles.threadAuthor, { color: colors.text }]}>
                           {selectedThread.createdBy?.name || 'User'}
-                        </Text>
-                        <Text style={[styles.threadTime, { color: colors.textLight }]}>
+                        </AppText>
+                        <AppText style={[styles.threadTime, { color: colors.textLight }]}>
                           {getRelativeTime(selectedThread.createdAt)}
-                        </Text>
-                        <Text style={[styles.threadTitleInline, { color: colors.text }]}>
+                        </AppText>
+                        <AppText style={[styles.threadTitleInline, { color: colors.text }]}>
                           {selectedThread.title}
-                        </Text>
-                      </View>
-                    </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
 
-                    <Text style={[styles.threadDesc, { color: colors.textLight, marginTop: 4, marginBottom: 12 }]}>
+                    <AppText style={[styles.threadDesc, { color: colors.textLight, marginTop: 4, marginBottom: 12 }]}>
                       {selectedThread.description}
-                    </Text>
+                    </AppText>
                     {renderImageGrid(
                       Array.isArray(selectedThread?.images) && selectedThread.images.length > 0
                         ? selectedThread.images
@@ -2113,12 +2117,12 @@ export default function ForumScreen({ navigation, route }) {
                             : []),
                       width - 64
                     )}
-                    <View style={styles.threadActions}>
-                      <TouchableOpacity
+                    <AppView style={styles.threadActions}>
+                      <AppTouchableOpacity
                         style={styles.actionButton}
                         onPress={() => handleLikeThread(selectedThread)}
                       >
-                        <View style={[
+                        <AppView style={[
                           styles.likeIconBadge,
                           hasUserLiked(selectedThread) ? styles.likeIconBadgeActive : styles.likeIconBadgeIdle,
                         ]}>
@@ -2127,49 +2131,49 @@ export default function ForumScreen({ navigation, route }) {
                             size={14}
                             color={hasUserLiked(selectedThread) ? '#2563EB' : '#FFFFFF'}
                           />
-                        </View>
-                        <Text style={[styles.actionText, hasUserLiked(selectedThread) && styles.footerActionTextActive]}>
+                        </AppView>
+                        <AppText style={[styles.actionText, hasUserLiked(selectedThread) && styles.footerActionTextActive]}>
                           {hasUserLiked(selectedThread) ? 'Liked' : 'Like'} ({selectedThread.likesCount || 0})
-                        </Text>
-                      </TouchableOpacity>
-                      <View style={styles.actionButton}>
+                        </AppText>
+                      </AppTouchableOpacity>
+                      <AppView style={styles.actionButton}>
                         <MaterialCommunityIcons name="comment-outline" size={20} color={colors.textLight} />
-                        <Text style={styles.actionText}>
+                        <AppText style={styles.actionText}>
                           Comment ({threadPosts?.length || 0})
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
+                  </AppView>
                 )}
 
                 {/* Replies */}
-                <Text style={[styles.repliesTitle, { color: colors.text }]}>
+                <AppText style={[styles.repliesTitle, { color: colors.text }]}>
                   Replies ({threadPosts.length})
-                </Text>
+                </AppText>
                 {threadPosts.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <Text style={[styles.emptyText, { color: colors.textLight }]}>
+                  <AppView style={styles.emptyState}>
+                    <AppText style={[styles.emptyText, { color: colors.textLight }]}>
                       No replies yet. Be the first!
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 ) : (
-                  <View>
+                  <AppView>
                     {threadPosts.map((post) => (
-                      <View key={post._id} style={[styles.replyCard, { borderColor: colors.border }]}>
-                        <View style={styles.replyHeader}>
-                          <Text style={[styles.replyAuthor, { color: colors.primary }]}>
+                      <AppView key={post._id} style={[styles.replyCard, { borderColor: colors.border }]}>
+                        <AppView style={styles.replyHeader}>
+                          <AppText style={[styles.replyAuthor, { color: colors.primary }]}>
                             {post.createdBy?.name || 'User'}
-                          </Text>
-                          <Text style={[styles.replyDate, { color: colors.textLight }]}>
+                          </AppText>
+                          <AppText style={[styles.replyDate, { color: colors.textLight }]}>
                             {new Date(post.createdAt).toLocaleDateString()}
-                          </Text>
-                        </View>
-                        <Text style={[styles.replyContent, { color: colors.text }]}>
+                          </AppText>
+                        </AppView>
+                        <AppText style={[styles.replyContent, { color: colors.text }]}>
                           {post.content}
-                        </Text>
+                        </AppText>
                         {renderImageGrid(Array.isArray(post?.images) ? post.images : [])}
-                        <View style={styles.replyFooter}>
-                          <TouchableOpacity
+                        <AppView style={styles.replyFooter}>
+                          <AppTouchableOpacity
                             style={styles.replyLikeButton}
                             onPress={() => handleLikePost(post)}
                           >
@@ -2178,36 +2182,36 @@ export default function ForumScreen({ navigation, route }) {
                               size={16}
                               color={hasUserLikedPost(post) ? '#2563EB' : colors.textLight}
                             />
-                            <Text style={[styles.replyLikeText, { color: colors.textLight }]}>
+                            <AppText style={[styles.replyLikeText, { color: colors.textLight }]}>
                               {hasUserLikedPost(post) ? 'Liked' : 'Like'} ({post.likesCount || 0})
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
+                            </AppText>
+                          </AppTouchableOpacity>
+                          <AppTouchableOpacity
                             style={styles.replyLikeButton}
                             onPress={() => {
                               // Mention user in reply input
                               setNewPostContent(`@${post.createdBy?.name || 'User'} `);
                             }}
                           >
-                            <Text style={[styles.replyLikeText, { color: colors.textLight }]}>Reply</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
+                            <AppText style={[styles.replyLikeText, { color: colors.textLight }]}>Reply</AppText>
+                          </AppTouchableOpacity>
+                        </AppView>
+                      </AppView>
                     ))}
-                  </View>
+                  </AppView>
                 )}
 
-                <View style={{ height: 100 }} />
+                <AppView style={{ height: 100 }} />
               </>
             )}
           </ScrollView>
 
           {/* Reply Composer */}
-          <View 
+          <AppView
             style={[
-              styles.replyComposer, 
-              { 
-                borderTopColor: colors.border, 
+              styles.replyComposer,
+              {
+                borderTopColor: colors.border,
                 backgroundColor: '#FFFFFF',
                 paddingBottom: Platform.OS === 'ios' ? 20 : 0,
                 flexDirection: 'column', // Changed to column to stack buttons and input
@@ -2217,39 +2221,39 @@ export default function ForumScreen({ navigation, route }) {
           >
             {/* Image Previews */}
             {replyImages.length > 0 && (
-              <View style={styles.replyPreviewGrid}>
+              <AppView style={styles.replyPreviewGrid}>
                 {replyImages.length === 1 ? (
-                  <View style={{ position: 'relative', width: 100, height: 100, marginBottom: 8 }}>
+                  <AppView style={{ position: 'relative', width: 100, height: 100, marginBottom: 8 }}>
                     <Image source={{ uri: replyImages[0].uri }} style={{ width: '100%', height: '100%', borderRadius: 8 }} />
-                    <TouchableOpacity style={[styles.removeBadge, { position: 'absolute', top: 4, right: 4 }]} onPress={() => removeReplyImageAt(0)}>
+                    <AppTouchableOpacity style={[styles.removeBadge, { position: 'absolute', top: 4, right: 4 }]} onPress={() => removeReplyImageAt(0)}>
                       <Feather name="x" size={14} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  </View>
+                    </AppTouchableOpacity>
+                  </AppView>
                 ) : (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }}>
                     {replyImages.map((img, idx) => (
-                      <View key={idx} style={{ marginRight: 8, position: 'relative' }}>
+                      <AppView key={idx} style={{ marginRight: 8, position: 'relative' }}>
                         <Image source={{ uri: img.uri }} style={{ width: 100, height: 100, borderRadius: 8 }} />
-                        <TouchableOpacity style={[styles.removeBadge, { position: 'absolute', top: 4, right: 4 }]} onPress={() => removeReplyImageAt(idx)}>
+                        <AppTouchableOpacity style={[styles.removeBadge, { position: 'absolute', top: 4, right: 4 }]} onPress={() => removeReplyImageAt(idx)}>
                           <Feather name="x" size={14} color="#FFFFFF" />
-                        </TouchableOpacity>
-                      </View>
+                        </AppTouchableOpacity>
+                      </AppView>
                     ))}
                   </ScrollView>
                 )}
-              </View>
+              </AppView>
             )}
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               {/* Camera/Photo Buttons as Icons */}
-              <TouchableOpacity onPress={pickReplyImagesFromGallery} style={{ padding: 8 }}>
+              <AppTouchableOpacity onPress={pickReplyImagesFromGallery} style={{ padding: 8 }}>
                 <Feather name="image" size={24} color={colors.primary} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={pickReplyImageFromCamera} style={{ padding: 8 }}>
+              </AppTouchableOpacity>
+              <AppTouchableOpacity onPress={pickReplyImageFromCamera} style={{ padding: 8 }}>
                 <Feather name="camera" size={24} color={colors.primary} />
-              </TouchableOpacity>
+              </AppTouchableOpacity>
 
-              <TextInput
+              <AppTextInput
                 style={[styles.replyInput, { borderColor: colors.border, color: colors.text, maxHeight: 100 }]}
                 placeholder="Write a reply..."
                 placeholderTextColor={colors.textLight}
@@ -2257,8 +2261,8 @@ export default function ForumScreen({ navigation, route }) {
                 onChangeText={setNewPostContent}
                 multiline
               />
-              
-              <TouchableOpacity
+
+              <AppTouchableOpacity
                 style={[styles.replySubmitButton, { backgroundColor: colors.primary }]}
                 onPress={handleCreateReply}
                 disabled={postingReply}
@@ -2268,10 +2272,10 @@ export default function ForumScreen({ navigation, route }) {
                 ) : (
                   <Feather name="send" size={20} color="#FFFFFF" />
                 )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </SafeAreaView>
+              </AppTouchableOpacity>
+            </AppView>
+          </AppView>
+        </AppSafeAreaView>
       </Modal>
 
       {/* Report Modal */}
@@ -2281,18 +2285,18 @@ export default function ForumScreen({ navigation, route }) {
         transparent={true}
         onRequestClose={() => setReportModalVisible(false)}
       >
-        <View style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
-          <View style={[styles.reportModalContent, { backgroundColor: '#FFFFFF' }]}>
-            <View style={[styles.reportHeader, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.reportTitle, { color: colors.text }]}>Report Post</Text>
-              <TouchableOpacity onPress={() => setReportModalVisible(false)}>
+        <AppView style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
+          <AppView style={[styles.reportModalContent, { backgroundColor: '#FFFFFF' }]}>
+            <AppView style={[styles.reportHeader, { borderBottomColor: colors.border }]}>
+              <AppText style={[styles.reportTitle, { color: colors.text }]}>Report Post</AppText>
+              <AppTouchableOpacity onPress={() => setReportModalVisible(false)}>
                 <Feather name="x" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
 
             <ScrollView style={styles.reportBody}>
-              <Text style={[styles.reportLabel, { color: colors.text }]}>Reason for report</Text>
-              <TextInput
+              <AppText style={[styles.reportLabel, { color: colors.text }]}>Reason for report</AppText>
+              <AppTextInput
                 style={[styles.reportInput, { borderColor: colors.border, color: colors.text }]}
                 placeholder="Explain why you're reporting this post..."
                 placeholderTextColor={colors.textLight}
@@ -2302,19 +2306,19 @@ export default function ForumScreen({ navigation, route }) {
                 numberOfLines={5}
                 maxLength={500}
               />
-              <Text style={[styles.charCount, { color: colors.textLight }]}>
+              <AppText style={[styles.charCount, { color: colors.textLight }]}>
                 {reportReason.length}/500
-              </Text>
+              </AppText>
             </ScrollView>
 
-            <View style={styles.reportActions}>
-              <TouchableOpacity
+            <AppView style={styles.reportActions}>
+              <AppTouchableOpacity
                 style={[styles.reportButton, { backgroundColor: colors.border }]}
                 onPress={() => setReportModalVisible(false)}
               >
-                <Text style={[styles.reportButtonText, { color: colors.text }]}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+                <AppText style={[styles.reportButtonText, { color: colors.text }]}>Cancel</AppText>
+              </AppTouchableOpacity>
+              <AppTouchableOpacity
                 style={[styles.reportButton, { backgroundColor: colors.danger }]}
                 onPress={handleSubmitReport}
                 disabled={submittingReport}
@@ -2322,14 +2326,14 @@ export default function ForumScreen({ navigation, route }) {
                 {submittingReport ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={[styles.reportButtonText, { color: '#FFFFFF' }]}>Submit Report</Text>
+                  <AppText style={[styles.reportButtonText, { color: '#FFFFFF' }]}>Submit Report</AppText>
                 )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+              </AppTouchableOpacity>
+            </AppView>
+          </AppView>
+        </AppView>
       </Modal>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
@@ -2347,6 +2351,72 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 20,
   },
+  scrollContentWithActionFab: {
+    paddingBottom: 100,
+  },
+  forumViewSwitch: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    marginBottom: 12,
+    padding: 4,
+    borderRadius: 13,
+    gap: 4,
+  },
+  forumViewButton: {
+    flex: 1,
+    minHeight: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  forumViewButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  basicIntroCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 12,
+    marginBottom: 16,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  basicIntroCopy: {
+    flex: 1,
+  },
+  basicIntroTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 22,
+  },
+  basicIntroText: {
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  forumActionFab: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 17,
+    marginRight: 16,
+    borderRadius: 25,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  forumActionFabText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
   fabContainer: {
     position: 'absolute',
     bottom: 24,
@@ -2355,20 +2425,6 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingRight: 0,
     zIndex: 9999, // Ensure it's on top
-  },
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#1B4332',
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    marginRight: 16
   },
   headerCard: {
     flexDirection: 'row',
@@ -3055,33 +3111,84 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-  miniFab: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  toolsOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.42)',
+  },
+  toolsSheet: {
+    maxHeight: '85%',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 30,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    elevation: 20,
+  },
+  toolsSheetHandle: {
+    width: 42,
+    height: 4,
+    alignSelf: 'center',
+    marginBottom: 16,
+    borderRadius: 2,
+    backgroundColor: '#D4E5DD',
+  },
+  toolsSheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  toolsSheetTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  toolsSheetSubtitle: {
+    fontSize: 13,
+    marginTop: 3,
+  },
+  toolsCloseButton: {
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 8,
-    marginRight: 24, // Added margin to align with main FAB center (56/2 - 40/2 + 16 = 8 + 16 = 24)
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 }
+    borderRadius: 19,
+    backgroundColor: '#F1F6F3',
   },
-  fabLabel: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+  toolsCreateButton: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    borderRadius: 14,
   },
-  fabLabelText: {
-    fontSize: 12,
+  toolsCreateButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  toolsSectionTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  toolsActionRow: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderRadius: 13,
+    backgroundColor: '#FFFFFF',
+  },
+  toolsActionText: {
+    flex: 1,
+    fontSize: 15,
     fontWeight: '600',
-    color: '#333'
   },
   modalOverlay: {
     flex: 1,

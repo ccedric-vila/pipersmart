@@ -1,3 +1,9 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -429,18 +435,18 @@ export default function MacromappingScreen({ navigation }) {
   const [showResults, setShowResults] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [user, setUser] = useState(null);
-  
+
   // Selected Item State (Farm/Retailer)
   const [selectedItem, setSelectedItem] = useState(null);
-  
+
   // Weather State (Integrated from WeatherScreen)
   const [weatherData, setWeatherData] = useState(null);
   const [loadingWeather, setLoadingWeather] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [suitabilityData, setSuitabilityData] = useState(null);
-  
+
   const [activeCategory, setActiveCategory] = useState('Farms'); // 'Farms' or 'Retailers'
-  
+
   // Side Panel State
   const [sidePanelOpen, setSidePanelOpen] = useState(false);
   const sidePanelAnim = useRef(new Animated.Value(-SIDE_PANEL_WIDTH)).current;
@@ -457,7 +463,7 @@ export default function MacromappingScreen({ navigation }) {
   const [loadingSaved, setLoadingSaved] = useState(false);
   const savedPanelAnim = useRef(new Animated.Value(300)).current;
   const [isNavigating, setIsNavigating] = useState(false);
-  
+
   // Double-click prevention
   const lastClickTimes = useRef({});
   const searchDebounceTimer = useRef(null);
@@ -465,11 +471,11 @@ export default function MacromappingScreen({ navigation }) {
 
   const webViewRef = useRef(null);
   const drawerSlideAnim = useRef(new Animated.Value(-280)).current;
-  
+
   // Bottom Sheet Animation
   const sheetY = useRef(new Animated.Value(height - BOTTOM_SHEET_MIN_HEIGHT)).current;
   const lastSheetY = useRef(height - BOTTOM_SHEET_MIN_HEIGHT);
-  
+
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -487,7 +493,7 @@ export default function MacromappingScreen({ navigation }) {
       onPanResponderRelease: (_, gestureState) => {
         sheetY.flattenOffset();
         let target = 0;
-        
+
         if (gestureState.vy < -0.5 || (gestureState.dy < -100 && lastSheetY.current > height - BOTTOM_SHEET_SNAP_POINT)) {
           target = height - BOTTOM_SHEET_MAX_HEIGHT;
         } else if (gestureState.vy > 0.5 || (gestureState.dy > 100 && lastSheetY.current < height - BOTTOM_SHEET_SNAP_POINT)) {
@@ -497,7 +503,7 @@ export default function MacromappingScreen({ navigation }) {
           const distToTop = Math.abs(currentY - (height - BOTTOM_SHEET_MAX_HEIGHT));
           const distToMid = Math.abs(currentY - (height - BOTTOM_SHEET_SNAP_POINT));
           const distToBottom = Math.abs(currentY - (height - BOTTOM_SHEET_MIN_HEIGHT));
-          
+
           if (distToTop < distToMid && distToTop < distToBottom) {
             target = height - BOTTOM_SHEET_MAX_HEIGHT;
           } else if (distToMid < distToBottom) {
@@ -506,7 +512,7 @@ export default function MacromappingScreen({ navigation }) {
             target = height - BOTTOM_SHEET_MIN_HEIGHT;
           }
         }
-        
+
         Animated.spring(sheetY, {
           toValue: target,
           useNativeDriver: false,
@@ -531,7 +537,7 @@ export default function MacromappingScreen({ navigation }) {
         ...FARMS_DATA.map(i => ({ ...i, type: 'Farms' })),
         ...RETAILERS_DATA.map(i => ({ ...i, type: 'Retailers' }))
       ];
-      
+
       webViewRef.current.postMessage(JSON.stringify({
         type: 'addMarkers',
         data: combinedData
@@ -645,8 +651,8 @@ export default function MacromappingScreen({ navigation }) {
 
   const calculateDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return '--';
-    
-    const R = 6371; 
+
+    const R = 6371;
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
     const a =
@@ -685,7 +691,7 @@ export default function MacromappingScreen({ navigation }) {
           latitude: coord[1],
           longitude: coord[0],
         }));
-        
+
         if (webViewRef.current) {
           webViewRef.current.postMessage(JSON.stringify({
             type: 'drawRoute',
@@ -706,11 +712,11 @@ export default function MacromappingScreen({ navigation }) {
       const now = Date.now();
       if (lastClickTimes.current.mapClick && now - lastClickTimes.current.mapClick < 500) return;
       lastClickTimes.current.mapClick = now;
-      
+
       // Get actual address via reverse geocoding
       let addressName = "Clicked Location";
       let fullAddress = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-      
+
       try {
         const reverseGeocode = await Location.reverseGeocodeAsync({ latitude, longitude });
         if (reverseGeocode.length > 0) {
@@ -752,11 +758,11 @@ export default function MacromappingScreen({ navigation }) {
               if (userLocation) {
                 fetchRoute(userLocation.latitude, userLocation.longitude, latitude, longitude);
               }
-              
+
               setSelectedItem(clickedLocation);
               fetchLocationWeather(latitude, longitude, addressName, clickedLocation);
               expandBottomSheet();
-              
+
               // Ask to save after delay
               setTimeout(() => {
                 Alert.alert(
@@ -812,9 +818,9 @@ export default function MacromappingScreen({ navigation }) {
     const now = Date.now();
     if (lastClickTimes.current.itemPress && now - lastClickTimes.current.itemPress < 500) return;
     lastClickTimes.current.itemPress = now;
-    
+
     const isSaved = isLocationSaved(item.id);
-    
+
     // First confirmation dialog
     Alert.alert(
       'Proceed to location?',
@@ -826,7 +832,7 @@ export default function MacromappingScreen({ navigation }) {
           onPress: () => {
             // Show location with weather and route
             showLocationDetails(item, type);
-            
+
             // Ask to save/unsave after 500ms
             setTimeout(() => {
               if (isSaved) {
@@ -858,7 +864,7 @@ export default function MacromappingScreen({ navigation }) {
 
   const showLocationDetails = (item, type = null) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    
+
     if (type && type !== activeCategory) {
       setActiveCategory(type);
     }
@@ -868,7 +874,7 @@ export default function MacromappingScreen({ navigation }) {
       ...item,
       kind: (type || activeCategory) === 'Farms' ? 'farm' : 'retailer',
     });
-    
+
     if (sidePanelOpen) {
         toggleSidePanel();
     }
@@ -1004,16 +1010,16 @@ export default function MacromappingScreen({ navigation }) {
 
             // Set selected item
             setSelectedItem(farm);
-            
+
             // Fetch weather for the location
             fetchLocationWeather(farm.latitude, farm.longitude, farm.name, {
               ...farm,
               kind: 'farm',
             });
-            
+
             // Fetch and draw route
             fetchRoute(userLocation.latitude, userLocation.longitude, farm.latitude, farm.longitude);
-            
+
             // Focus map on location
             if (webViewRef.current) {
               webViewRef.current.postMessage(JSON.stringify({
@@ -1022,13 +1028,13 @@ export default function MacromappingScreen({ navigation }) {
                 longitude: farm.longitude
               }));
             }
-            
+
             // Expand bottom sheet
             expandBottomSheet();
-            
+
             // Close saved panel
             setShowSavedPanel(false);
-            
+
             // Hide floating button
             const toValue = 300; // collapsed state
             Animated.timing(savedPanelAnim, {
@@ -1046,7 +1052,7 @@ export default function MacromappingScreen({ navigation }) {
     const now = Date.now();
     if (lastClickTimes.current.cancel && now - lastClickTimes.current.cancel < 500) return;
     lastClickTimes.current.cancel = now;
-    
+
     clearSelectedPlace();
   };
 
@@ -1054,7 +1060,7 @@ export default function MacromappingScreen({ navigation }) {
     const now = Date.now();
     if (lastClickTimes.current.proceed && now - lastClickTimes.current.proceed < 500) return;
     lastClickTimes.current.proceed = now;
-    
+
     setIsNavigating(true);
     Alert.alert('Navigation Started', `Navigate to ${selectedItem.name}. Follow the route on the map.`);
   };
@@ -1068,21 +1074,21 @@ export default function MacromappingScreen({ navigation }) {
   const initializeMap = async () => {
     try {
       setLoading(true);
-      
+
       const { status } = await Location.requestForegroundPermissionsAsync();
-      
+
       if (status !== 'granted') {
         Alert.alert('Permission Denied', 'Location permission is required.');
         setUserLocation(DEFAULT_LOCATION);
         setLoading(false);
         return;
       }
-      
+
       const location = await Location.getCurrentPositionAsync({
           accuracy: Location.Accuracy.Balanced,
       });
       const { latitude, longitude } = location.coords;
-      
+
       setUserLocation({ latitude, longitude });
 
       // Reverse Geocoding to get address name
@@ -1096,10 +1102,10 @@ export default function MacromappingScreen({ navigation }) {
       } catch (geoError) {
           console.log("Reverse geocode error:", geoError);
       }
-      
+
       // Initial Weather Fetch for User Location
       fetchLocationWeather(latitude, longitude, addressName);
-      
+
       if (webViewRef.current) {
         webViewRef.current.postMessage(JSON.stringify({
           type: 'updateUserLocation',
@@ -1107,14 +1113,14 @@ export default function MacromappingScreen({ navigation }) {
           longitude
         }));
       }
-      
+
       setLoading(false);
     } catch (error) {
       console.error('Error getting location:', error);
       // Fallback to default location silently if real location fails
       setUserLocation(DEFAULT_LOCATION);
       fetchLocationWeather(DEFAULT_LOCATION.latitude, DEFAULT_LOCATION.longitude, "Lipa City");
-      
+
       if (webViewRef.current) {
           webViewRef.current.postMessage(JSON.stringify({
               type: 'updateUserLocation',
@@ -1136,11 +1142,11 @@ export default function MacromappingScreen({ navigation }) {
   const handleSearch = async (text) => {
     suppressMapTap(900);
     setSearchQuery(text);
-    
+
     if (searchDebounceTimer.current) {
       clearTimeout(searchDebounceTimer.current);
     }
-    
+
     if (text.length < 2) {
         setSearchResults([]);
         return;
@@ -1148,7 +1154,7 @@ export default function MacromappingScreen({ navigation }) {
 
     searchDebounceTimer.current = setTimeout(async () => {
       setIsSearching(true);
-      
+
       // 1. Local Search (Farms & Retailers)
       const localResults = [
         ...FARMS_DATA.map(f => ({ ...f, type: 'Farms', source: 'local', unique_id: `local_farms_${f.id}` })),
@@ -1159,7 +1165,7 @@ export default function MacromappingScreen({ navigation }) {
         // 2. Online Search (Photon API by Komoot - Free & No Key)
         // More lenient than Nominatim regarding headers/usage
         const response = await axios.get(`https://photon.komoot.io/api/?q=${text}&limit=5`);
-        
+
         // Photon returns GeoJSON
         const onlineResults = response.data.features.map((feature, index) => ({
             id: feature.properties.osm_id || Math.random(),
@@ -1194,12 +1200,12 @@ export default function MacromappingScreen({ navigation }) {
       const now = Date.now();
       if (lastClickTimes.current.searchSelect && now - lastClickTimes.current.searchSelect < 500) return;
       lastClickTimes.current.searchSelect = now;
-      
+
       Keyboard.dismiss();
       setSearchQuery(item.name);
       setSearchResults([]);
       setSearchActive(false);
-      
+
       // Clear route when closing search
       if (webViewRef.current) {
           webViewRef.current.postMessage(JSON.stringify({
@@ -1215,7 +1221,7 @@ export default function MacromappingScreen({ navigation }) {
               latitude: item.latitude,
               longitude: item.longitude
           }));
-          
+
           // Place Red Marker (Destination) at the searched location
           webViewRef.current.postMessage(JSON.stringify({
               type: 'setClickMarker',
@@ -1358,10 +1364,10 @@ export default function MacromappingScreen({ navigation }) {
   }, [weatherData?.hourly, currentPhilippineHourLabel, hourlyViewportWidth]);
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      
-      <SafeAreaView pointerEvents="box-none" style={styles.headerOverlay} onTouchStart={() => suppressMapTap(900)}>
+    <AppView style={styles.container}>
+      <AppStatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+
+      <AppSafeAreaView pointerEvents="box-none" style={styles.headerOverlay} onTouchStart={() => suppressMapTap(900)}>
         <MobileHeader
           navigation={navigation}
           drawerOpen={drawerOpen}
@@ -1371,24 +1377,24 @@ export default function MacromappingScreen({ navigation }) {
           user={user}
           onLogout={() => logout(navigation)}
         />
-        
+
         {/* Search Toggle Button */}
         {!searchActive && (
-          <TouchableOpacity 
+          <AppTouchableOpacity
               style={[styles.searchToggleButton, { top: CONTROL_TOP_OFFSET }]}
               onPressIn={() => suppressMapTap(900)}
               onPress={() => setSearchActive(true)}
           >
               <Feather name="search" size={24} color={colors.primary} />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
         )}
 
         {/* Search Bar - Shown When Active */}
         {searchActive && (
-          <View style={[styles.searchContainer, { top: CONTROL_TOP_OFFSET }]} onTouchStart={() => suppressMapTap(900)}>
-              <View style={styles.searchBar}>
+          <AppView style={[styles.searchContainer, { top: CONTROL_TOP_OFFSET }]} onTouchStart={() => suppressMapTap(900)}>
+              <AppView style={styles.searchBar}>
                   <Feather name="search" size={20} color={colors.textLight} />
-                  <TextInput
+                  <AppTextInput
                       style={styles.searchInput}
                       placeholder="Search farms, retailers, or places..."
                       value={searchQuery}
@@ -1397,7 +1403,7 @@ export default function MacromappingScreen({ navigation }) {
                       autoFocus={true}
                       onFocus={() => suppressMapTap(900)}
                   />
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     onPressIn={() => suppressMapTap(900)}
                     onPress={() => {
                       setSearchQuery('');
@@ -1414,93 +1420,93 @@ export default function MacromappingScreen({ navigation }) {
                     }}
                   >
                       <Feather name="x" size={20} color={colors.textLight} />
-                  </TouchableOpacity>
-              </View>
-              
+                  </AppTouchableOpacity>
+              </AppView>
+
               {/* Search Results Dropdown */}
               {searchResults.length > 0 && (
-                  <View style={styles.searchResultsList}>
+                  <AppView style={styles.searchResultsList}>
                       <FlatList
                           data={searchResults}
                           keyExtractor={(item) => item.unique_id}
                           keyboardShouldPersistTaps="handled"
                           renderItem={({ item }) => (
-                              <TouchableOpacity 
+                              <AppTouchableOpacity
                                   style={styles.searchResultItem}
                                   onPressIn={() => suppressMapTap(900)}
                                   onPress={() => handleSelectSearchResult(item)}
                               >
-                                  <View style={[styles.resultIcon, { backgroundColor: item.type === 'Farms' ? colors.primary : (item.type === 'Retailers' ? colors.warning : (item.type === 'Location' ? '#666' : '#999')) }]}>
+                                  <AppView style={[styles.resultIcon, { backgroundColor: item.type === 'Farms' ? colors.primary : (item.type === 'Retailers' ? colors.warning : (item.type === 'Location' ? '#666' : '#999')) }]}>
                                       <Feather name={item.source === 'local' ? 'map-pin' : 'globe'} size={14} color="#FFF" />
-                                  </View>
-                                  <View style={{ flex: 1 }}>
-                                      <Text style={styles.resultTitle}>{item.name}</Text>
-                                      <Text style={styles.resultSubtitle} numberOfLines={2}>{item.address || 'Location'}</Text>
+                                  </AppView>
+                                  <AppView style={{ flex: 1 }}>
+                                      <AppText style={styles.resultTitle}>{item.name}</AppText>
+                                      <AppText style={styles.resultSubtitle} numberOfLines={2}>{item.address || 'Location'}</AppText>
                                       {item.type && item.type !== 'Location' && (
-                                          <Text style={styles.resultType}>{item.type}</Text>
+                                          <AppText style={styles.resultType}>{item.type}</AppText>
                                       )}
-                                  </View>
-                              </TouchableOpacity>
+                                  </AppView>
+                              </AppTouchableOpacity>
                           )}
                           style={{ maxHeight: 200 }}
                       />
-                  </View>
+                  </AppView>
               )}
-          </View>
+          </AppView>
         )}
 
         {/* Toggle List Button (Right Side, Same Level as Search) - Hidden when search active */}
         {!searchActive && (
-          <TouchableOpacity 
+          <AppTouchableOpacity
               pointerEvents="auto"
               style={[styles.toggleListButton, { top: CONTROL_TOP_OFFSET }]}
               onPressIn={() => suppressMapTap(900)}
               onPress={toggleSidePanel}
           >
               <Feather name={sidePanelOpen ? "chevrons-left" : "list"} size={20} color={colors.white} />
-              <Text style={styles.toggleListText}>{sidePanelOpen ? "Hide List" : "Show List"}</Text>
-          </TouchableOpacity>
+              <AppText style={styles.toggleListText}>{sidePanelOpen ? "Hide List" : "Show List"}</AppText>
+          </AppTouchableOpacity>
         )}
 
         {/* Selected Location Card */}
         {selectedItem && (
-            <View style={[styles.selectedLocationCard, { top: SELECTED_CARD_TOP_OFFSET }]}>
-                <View style={[styles.selectedLocationIcon, { backgroundColor: selectedItem.type === 'Farms' ? colors.primary : colors.warning }]}>
+            <AppView style={[styles.selectedLocationCard, { top: SELECTED_CARD_TOP_OFFSET }]}>
+                <AppView style={[styles.selectedLocationIcon, { backgroundColor: selectedItem.type === 'Farms' ? colors.primary : colors.warning }]}>
                     <Feather name="map-pin" size={18} color="#FFF" />
-                </View>
-                <View style={{ flex: 1 }}>
-                    <Text style={styles.selectedLocationName}>{selectedItem.name}</Text>
-                    <Text style={styles.selectedLocationAddress} numberOfLines={1}>{selectedItem.address || selectedItem.location || 'Location'}</Text>
-                </View>
-                <TouchableOpacity style={styles.selectedLocationClose} onPress={clearSelectedPlace}>
+                </AppView>
+                <AppView style={{ flex: 1 }}>
+                    <AppText style={styles.selectedLocationName}>{selectedItem.name}</AppText>
+                    <AppText style={styles.selectedLocationAddress} numberOfLines={1}>{selectedItem.address || selectedItem.location || 'Location'}</AppText>
+                </AppView>
+                <AppTouchableOpacity style={styles.selectedLocationClose} onPress={clearSelectedPlace}>
                     <Feather name="x" size={18} color={colors.text} />
-                </TouchableOpacity>
-            </View>
+                </AppTouchableOpacity>
+            </AppView>
         )}
 
         {/* Legend Overlay */}
-        <View style={[styles.legendContainer, selectedItem && { bottom: 250 }]}>
-            <Text style={styles.legendTitle}>Map Legend</Text>
-            <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: 'green' }]} />
-                <Text style={styles.legendText}>Farms</Text>
-            </View>
-            <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: 'orange' }]} />
-                <Text style={styles.legendText}>Retailers</Text>
-            </View>
-             <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: 'blue' }]} />
-                <Text style={styles.legendText}>You</Text>
-            </View>
-             <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: 'red' }]} />
-                <Text style={styles.legendText}>Destination</Text>
-            </View>
-        </View>
-      </SafeAreaView>
+        <AppView style={[styles.legendContainer, selectedItem && { bottom: 250 }]}>
+            <AppText style={styles.legendTitle}>Map Legend</AppText>
+            <AppView style={styles.legendItem}>
+                <AppView style={[styles.legendDot, { backgroundColor: 'green' }]} />
+                <AppText style={styles.legendText}>Farms</AppText>
+            </AppView>
+            <AppView style={styles.legendItem}>
+                <AppView style={[styles.legendDot, { backgroundColor: 'orange' }]} />
+                <AppText style={styles.legendText}>Retailers</AppText>
+            </AppView>
+             <AppView style={styles.legendItem}>
+                <AppView style={[styles.legendDot, { backgroundColor: 'blue' }]} />
+                <AppText style={styles.legendText}>You</AppText>
+            </AppView>
+             <AppView style={styles.legendItem}>
+                <AppView style={[styles.legendDot, { backgroundColor: 'red' }]} />
+                <AppText style={styles.legendText}>Destination</AppText>
+            </AppView>
+        </AppView>
+      </AppSafeAreaView>
 
-      <View style={styles.mapContainer}>
+      <AppView style={styles.mapContainer}>
         <WebView
           ref={webViewRef}
           source={{ html: MAP_HTML }}
@@ -1521,39 +1527,39 @@ export default function MacromappingScreen({ navigation }) {
           }}
         />
         {mapError && (
-          <View pointerEvents="none" style={styles.mapErrorBanner}>
-            <Text style={styles.mapErrorText}>{mapError}</Text>
-          </View>
+          <AppView pointerEvents="none" style={styles.mapErrorBanner}>
+            <AppText style={styles.mapErrorText}>{mapError}</AppText>
+          </AppView>
         )}
-      </View>
+      </AppView>
 
       {/* Side Panel for List */}
       <Animated.View style={[styles.sidePanel, { transform: [{ translateX: sidePanelAnim }] }]} onTouchStart={() => suppressMapTap(1000)}>
-          <View style={styles.sidePanelHeader}>
-              <View style={styles.sidePanelHeaderMain}>
-                <Text style={styles.sidePanelTitle}>Directory</Text>
-                <Text style={styles.sidePanelSubtitle}>Farms and retailers around you</Text>
-              </View>
-              <View style={styles.sidePanelHeaderActions}>
-                <View style={[
+          <AppView style={styles.sidePanelHeader}>
+              <AppView style={styles.sidePanelHeaderMain}>
+                <AppText style={styles.sidePanelTitle}>Directory</AppText>
+                <AppText style={styles.sidePanelSubtitle}>Farms and retailers around you</AppText>
+              </AppView>
+              <AppView style={styles.sidePanelHeaderActions}>
+                <AppView style={[
                   styles.sidePanelCountBadge,
                   { backgroundColor: isFarmCategory ? '#E8F5E9' : '#FFF5E8' },
                 ]}>
-                  <Text style={[
+                  <AppText style={[
                     styles.sidePanelCountText,
                     { color: isFarmCategory ? colors.primary : '#C97A00' },
                   ]}>
                     {directoryItems.length}
-                  </Text>
-                </View>
-                <TouchableOpacity onPressIn={() => suppressMapTap(900)} onPress={toggleSidePanel}>
+                  </AppText>
+                </AppView>
+                <AppTouchableOpacity onPressIn={() => suppressMapTap(900)} onPress={toggleSidePanel}>
                     <Feather name="x" size={24} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-          </View>
-          
-          <View style={styles.sidePanelToggle}>
-            <TouchableOpacity
+                </AppTouchableOpacity>
+              </AppView>
+          </AppView>
+
+          <AppView style={styles.sidePanelToggle}>
+            <AppTouchableOpacity
               style={[
                 styles.panelToggleButton,
                 { backgroundColor: activeCategory === 'Farms' ? colors.primary : '#EAF0EC' }
@@ -1561,14 +1567,14 @@ export default function MacromappingScreen({ navigation }) {
               onPressIn={() => suppressMapTap(900)}
               onPress={() => handleCategoryChange('Farms')}
             >
-              <Text style={[
+              <AppText style={[
                 styles.panelToggleText,
                 { color: activeCategory === 'Farms' ? '#FFFFFF' : colors.textLight }
               ]}>
                 Farms
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+              </AppText>
+            </AppTouchableOpacity>
+            <AppTouchableOpacity
               style={[
                 styles.panelToggleButton,
                 { backgroundColor: activeCategory === 'Retailers' ? colors.warning : '#EAF0EC' }
@@ -1576,14 +1582,14 @@ export default function MacromappingScreen({ navigation }) {
               onPressIn={() => suppressMapTap(900)}
               onPress={() => handleCategoryChange('Retailers')}
             >
-              <Text style={[
+              <AppText style={[
                 styles.panelToggleText,
                 { color: activeCategory === 'Retailers' ? '#FFFFFF' : colors.textLight }
               ]}>
                 Retailers
-              </Text>
-            </TouchableOpacity>
-          </View>
+              </AppText>
+            </AppTouchableOpacity>
+          </AppView>
 
           <ScrollView
             style={styles.sidePanelList}
@@ -1591,7 +1597,7 @@ export default function MacromappingScreen({ navigation }) {
             showsVerticalScrollIndicator={false}
           >
             {directoryItems.map((item) => (
-              <TouchableOpacity
+              <AppTouchableOpacity
                 key={item.id}
                 style={[
                   styles.sidePanelItem,
@@ -1603,8 +1609,8 @@ export default function MacromappingScreen({ navigation }) {
                 onPress={() => handleItemPress({ ...item, type: activeCategory }, activeCategory)}
                 activeOpacity={0.9}
               >
-                <View style={styles.sidePanelItemTop}>
-                  <View style={[
+                <AppView style={styles.sidePanelItemTop}>
+                  <AppView style={[
                     styles.sidePanelItemIconWrap,
                     { backgroundColor: isFarmCategory ? '#E8F5E9' : '#FFF4E5' },
                   ]}>
@@ -1613,127 +1619,127 @@ export default function MacromappingScreen({ navigation }) {
                       size={18}
                       color={isFarmCategory ? colors.primary : '#C97A00'}
                     />
-                  </View>
+                  </AppView>
 
-                  <View style={styles.sidePanelItemMain}>
-                    <Text style={styles.sidePanelItemName} numberOfLines={1}>{item.name}</Text>
+                  <AppView style={styles.sidePanelItemMain}>
+                    <AppText style={styles.sidePanelItemName} numberOfLines={1}>{item.name}</AppText>
 
-                    <View style={styles.sidePanelItemRow}>
+                    <AppView style={styles.sidePanelItemRow}>
                       <MaterialCommunityIcons
                         name="navigation-variant-outline"
                         size={14}
                         color={isFarmCategory ? colors.primary : '#C97A00'}
                       />
-                      <Text style={styles.sidePanelItemArrowText} numberOfLines={1}>
+                      <AppText style={styles.sidePanelItemArrowText} numberOfLines={1}>
                         {isFarmCategory ? 'Farm' : 'Retailer'}: {item.name}
-                      </Text>
-                    </View>
+                      </AppText>
+                    </AppView>
 
-                    <View style={styles.sidePanelItemRow}>
+                    <AppView style={styles.sidePanelItemRow}>
                       <Feather name="map-pin" size={13} color={colors.textLight} />
-                      <Text style={styles.sidePanelItemLocation} numberOfLines={1}>{item.location}</Text>
-                    </View>
-                  </View>
+                      <AppText style={styles.sidePanelItemLocation} numberOfLines={1}>{item.location}</AppText>
+                    </AppView>
+                  </AppView>
 
                   <Feather name="chevron-right" size={18} color={colors.textLight} />
-                </View>
+                </AppView>
 
-                <Text style={styles.sidePanelItemAddress} numberOfLines={1}>
+                <AppText style={styles.sidePanelItemAddress} numberOfLines={1}>
                   {item.address || 'No address available'}
-                </Text>
-              </TouchableOpacity>
+                </AppText>
+              </AppTouchableOpacity>
             ))}
           </ScrollView>
       </Animated.View>
 
       {/* Weather & Details Bottom Sheet */}
-      <Animated.View 
+      <Animated.View
         style={[
-          styles.bottomSheet, 
-          { 
+          styles.bottomSheet,
+          {
             top: sheetY,
             height: height
           }
         ]}
       >
-        <View {...panResponder.panHandlers} style={styles.dragHandleArea}>
-          <View style={styles.dragHandle} />
-        </View>
+        <AppView {...panResponder.panHandlers} style={styles.dragHandleArea}>
+          <AppView style={styles.dragHandle} />
+        </AppView>
 
         <ScrollView style={styles.sheetContent}>
             {/* Header: Selected Place or Weather Location */}
-            <View style={styles.weatherHeader}>
-                <View style={styles.headerTop}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.weatherLocationName}>
+            <AppView style={styles.weatherHeader}>
+                <AppView style={styles.headerTop}>
+                  <AppView style={{ flex: 1 }}>
+                    <AppText style={styles.weatherLocationName}>
                         {selectedItem ? selectedItem.name : (weatherData?.locationName || "Weather Details")}
-                    </Text>
+                    </AppText>
                     {selectedItem && (
-                        <Text style={styles.weatherLocationSub}>
+                        <AppText style={styles.weatherLocationSub}>
                             {selectedItem.address}
-                        </Text>
+                        </AppText>
                     )}
                     {userLocation && (selectedItem || weatherData) && (
-                        <Text style={[styles.distanceText, {color: colors.success, marginTop: 4}]}>
+                        <AppText style={[styles.distanceText, {color: colors.success, marginTop: 4}]}>
                             📏 {calculateDistance(
-                                userLocation.latitude, 
-                                userLocation.longitude, 
-                                selectedItem?.latitude || weatherData?.latitude, 
+                                userLocation.latitude,
+                                userLocation.longitude,
+                                selectedItem?.latitude || weatherData?.latitude,
                                 selectedItem?.longitude || weatherData?.longitude
                             )} km away
-                        </Text>
+                        </AppText>
                     )}
-                  </View>
+                  </AppView>
                   {selectedItem && (
-                    <TouchableOpacity 
+                    <AppTouchableOpacity
                       onPress={clearSelectedPlace}
                       style={styles.cancelButton}
                     >
                       <MaterialCommunityIcons name="close" size={20} color="#FFF" />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   )}
-                </View>
+                </AppView>
                 {selectedItem && (
-                  <View style={styles.actionButtons}>
+                  <AppView style={styles.actionButtons}>
                     {!isNavigating ? (
                       <>
                         {isLocationSaved(selectedItem.id) ? (
-                          <TouchableOpacity 
+                          <AppTouchableOpacity
                             style={[styles.actionBtn, styles.saveBtnStyle]}
                             onPress={() => unsaveLocation(getSavedLocationId(selectedItem.id))}
                           >
                             <MaterialCommunityIcons name="delete" size={18} color="#FFF" />
-                            <Text style={styles.actionBtnText}>Remove</Text>
-                          </TouchableOpacity>
+                            <AppText style={styles.actionBtnText}>Remove</AppText>
+                          </AppTouchableOpacity>
                         ) : (
-                          <TouchableOpacity 
+                          <AppTouchableOpacity
                             style={[styles.actionBtn, styles.saveBtnStyle]}
                             onPress={() => saveLocation(selectedItem)}
                           >
                             <MaterialCommunityIcons name="heart" size={18} color="#FFF" />
-                            <Text style={styles.actionBtnText}>Save</Text>
-                          </TouchableOpacity>
+                            <AppText style={styles.actionBtnText}>Save</AppText>
+                          </AppTouchableOpacity>
                         )}
-                        <TouchableOpacity 
+                        <AppTouchableOpacity
                           style={[styles.actionBtn, styles.directionBtnStyle]}
                           onPress={() => startNavigation()}
                         >
                           <MaterialCommunityIcons name="navigation" size={18} color="#FFF" />
-                          <Text style={styles.actionBtnText}>Navigate</Text>
-                        </TouchableOpacity>
+                          <AppText style={styles.actionBtnText}>Navigate</AppText>
+                        </AppTouchableOpacity>
                       </>
                     ) : (
-                      <TouchableOpacity 
+                      <AppTouchableOpacity
                         style={[styles.actionBtn, { backgroundColor: '#E74C3C', flex: 1 }]}
                         onPress={() => cancelNavigation()}
                       >
                         <MaterialCommunityIcons name="close" size={18} color="#FFF" />
-                        <Text style={styles.actionBtnText}>Cancel Navigation</Text>
-                      </TouchableOpacity>
+                        <AppText style={styles.actionBtnText}>Cancel Navigation</AppText>
+                      </AppTouchableOpacity>
                     )}
-                  </View>
+                  </AppView>
                 )}
-            </View>
+            </AppView>
 
             {loadingWeather ? (
                 <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
@@ -1746,201 +1752,201 @@ export default function MacromappingScreen({ navigation }) {
                       end={{ x: 1, y: 1 }}
                       style={styles.currentWeatherCard}
                     >
-                      <View style={styles.weatherAtmosphereOrbOne} />
-                      <View style={styles.weatherAtmosphereOrbTwo} />
-                      <View style={styles.weatherTop}>
-                        <View style={styles.weatherIconWrap}>
+                      <AppView style={styles.weatherAtmosphereOrbOne} />
+                      <AppView style={styles.weatherAtmosphereOrbTwo} />
+                      <AppView style={styles.weatherTop}>
+                        <AppView style={styles.weatherIconWrap}>
                           <MaterialCommunityIcons
                             name={getWeatherIcon(weatherData.weatherCode)}
                             size={50}
                             color="#FFFFFF"
                             style={styles.weatherIcon}
                           />
-                        </View>
-                        <View style={styles.tempSection}>
-                          <Text style={styles.weatherNowLabel}>Current Weather</Text>
-                          <Text style={styles.currentTemp}>{weatherData.temp}°C</Text>
-                          <Text style={styles.weatherCondition}>{weatherData.condition}</Text>
-                        </View>
-                        <View style={styles.tempRange}>
-                            <Text style={styles.tempRangeText}>H: {weatherData.maxTemp}°</Text>
-                            <Text style={styles.tempRangeText}>L: {weatherData.minTemp}°</Text>
-                        </View>
-                      </View>
-                      <View style={styles.weatherFooterRow}>
-                        <View style={styles.weatherFooterChip}>
+                        </AppView>
+                        <AppView style={styles.tempSection}>
+                          <AppText style={styles.weatherNowLabel}>Current Weather</AppText>
+                          <AppText style={styles.currentTemp}>{weatherData.temp}°C</AppText>
+                          <AppText style={styles.weatherCondition}>{weatherData.condition}</AppText>
+                        </AppView>
+                        <AppView style={styles.tempRange}>
+                            <AppText style={styles.tempRangeText}>H: {weatherData.maxTemp}°</AppText>
+                            <AppText style={styles.tempRangeText}>L: {weatherData.minTemp}°</AppText>
+                        </AppView>
+                      </AppView>
+                      <AppView style={styles.weatherFooterRow}>
+                        <AppView style={styles.weatherFooterChip}>
                           <MaterialCommunityIcons name="map-marker-radius" size={13} color="#D6F5E0" />
-                          <Text style={styles.weatherFooterChipText}>{selectedItem ? 'Selected Site' : 'Current Area'}</Text>
-                        </View>
-                        <View style={styles.weatherFooterChip}>
+                          <AppText style={styles.weatherFooterChipText}>{selectedItem ? 'Selected Site' : 'Current Area'}</AppText>
+                        </AppView>
+                        <AppView style={styles.weatherFooterChip}>
                           <MaterialCommunityIcons name="leaf" size={13} color="#D6F5E0" />
-                          <Text style={styles.weatherFooterChipText}>Pepper analysis active</Text>
-                        </View>
-                      </View>
+                          <AppText style={styles.weatherFooterChipText}>Pepper analysis active</AppText>
+                        </AppView>
+                      </AppView>
                     </LinearGradient>
 
                     {/* Weather Grid */}
-                    <View style={styles.detailsGrid}>
-                        <View style={[styles.detailCard, styles.detailHumidity]}>
+                    <AppView style={styles.detailsGrid}>
+                        <AppView style={[styles.detailCard, styles.detailHumidity]}>
                             <MaterialCommunityIcons name="water-percent" size={20} color={colors.primary} />
-                            <Text style={styles.detailValue}>{weatherData.humidity}%</Text>
-                            <Text style={styles.detailLabel}>Humidity</Text>
-                        </View>
-                        <View style={[styles.detailCard, styles.detailWind]}>
+                            <AppText style={styles.detailValue}>{weatherData.humidity}%</AppText>
+                            <AppText style={styles.detailLabel}>Humidity</AppText>
+                        </AppView>
+                        <AppView style={[styles.detailCard, styles.detailWind]}>
                             <MaterialCommunityIcons name="weather-windy" size={20} color={colors.primary} />
-                            <Text style={styles.detailValue}>{weatherData.windSpeed} km/h</Text>
-                            <Text style={styles.detailLabel}>Wind</Text>
-                        </View>
-                        <View style={[styles.detailCard, styles.detailRain]}>
+                            <AppText style={styles.detailValue}>{weatherData.windSpeed} km/h</AppText>
+                            <AppText style={styles.detailLabel}>Wind</AppText>
+                        </AppView>
+                        <AppView style={[styles.detailCard, styles.detailRain]}>
                             <MaterialCommunityIcons name="cloud-percent" size={20} color={colors.primary} />
-                            <Text style={styles.detailValue}>{weatherData.rainProbability}%</Text>
-                            <Text style={styles.detailLabel}>Rain Chance</Text>
-                        </View>
-                        <View style={[styles.detailCard, styles.detailSoil]}>
+                            <AppText style={styles.detailValue}>{weatherData.rainProbability}%</AppText>
+                            <AppText style={styles.detailLabel}>Rain Chance</AppText>
+                        </AppView>
+                        <AppView style={[styles.detailCard, styles.detailSoil]}>
                             <MaterialCommunityIcons name="water-opacity" size={20} color={colors.primary} />
-                            <Text style={styles.detailValue}>{weatherData.soilMoisture.toFixed(1)}%</Text>
-                            <Text style={styles.detailLabel}>Soil</Text>
-                        </View>
-                    </View>
+                            <AppText style={styles.detailValue}>{weatherData.soilMoisture.toFixed(1)}%</AppText>
+                            <AppText style={styles.detailLabel}>Soil</AppText>
+                        </AppView>
+                    </AppView>
 
                     {/* Black Pepper Suitability Section */}
                     {selectedItem && suitabilityData && (
-                      <View style={styles.tipsSection}>
-                        <View style={styles.sectionHeadingRow}>
-                          <View>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>🌿 Black Pepper Suitability</Text>
-                            <Text style={styles.sectionSubtitle}>Field-readiness snapshot for this selected site</Text>
-                          </View>
-                        </View>
-                        <View style={[styles.suitabilityHeroCard, { borderLeftColor: suitabilityData.color }]}>
-                          <View style={styles.suitabilityHeroTop}>
-                            <View>
-                              <Text style={styles.suitabilityHeroLabel}>Suitability Score</Text>
-                              <Text style={styles.suitabilityHeroScore}>{suitabilityData.score}/100</Text>
-                            </View>
-                            <View style={[styles.suitabilityBadge, { backgroundColor: suitabilityData.color }]}>
-                              <Text style={styles.suitabilityBadgeText}>{suitabilityData.rating}</Text>
-                            </View>
-                          </View>
-                          <Text style={styles.suitabilityHeroText}>{suitabilityData.description}</Text>
-                          <Text style={styles.suitabilityMeta}>Elevation: {Math.round(suitabilityData.elevation)} m above sea level</Text>
-                          <Text style={styles.suitabilityMeta}>
+                      <AppView style={styles.tipsSection}>
+                        <AppView style={styles.sectionHeadingRow}>
+                          <AppView>
+                            <AppText style={[styles.sectionTitle, { color: colors.text }]}>🌿 Black Pepper Suitability</AppText>
+                            <AppText style={styles.sectionSubtitle}>Field-readiness snapshot for this selected site</AppText>
+                          </AppView>
+                        </AppView>
+                        <AppView style={[styles.suitabilityHeroCard, { borderLeftColor: suitabilityData.color }]}>
+                          <AppView style={styles.suitabilityHeroTop}>
+                            <AppView>
+                              <AppText style={styles.suitabilityHeroLabel}>Suitability Score</AppText>
+                              <AppText style={styles.suitabilityHeroScore}>{suitabilityData.score}/100</AppText>
+                            </AppView>
+                            <AppView style={[styles.suitabilityBadge, { backgroundColor: suitabilityData.color }]}>
+                              <AppText style={styles.suitabilityBadgeText}>{suitabilityData.rating}</AppText>
+                            </AppView>
+                          </AppView>
+                          <AppText style={styles.suitabilityHeroText}>{suitabilityData.description}</AppText>
+                          <AppText style={styles.suitabilityMeta}>Elevation: {Math.round(suitabilityData.elevation)} m above sea level</AppText>
+                          <AppText style={styles.suitabilityMeta}>
                             Base score: {suitabilityData.baseScore}/100
                             {suitabilityData.bonusScore > 0 ? `  |  Site bonus: +${suitabilityData.bonusScore}` : ''}
-                          </Text>
+                          </AppText>
                           {suitabilityData.bonusReasons?.length > 0 && (
-                            <Text style={styles.suitabilityMeta}>
+                            <AppText style={styles.suitabilityMeta}>
                               Bonus basis: {suitabilityData.bonusReasons.join(', ')}
-                            </Text>
+                            </AppText>
                           )}
-                          <View style={styles.suitabilityStatsRow}>
-                            <View style={styles.suitabilityStatChip}>
+                          <AppView style={styles.suitabilityStatsRow}>
+                            <AppView style={styles.suitabilityStatChip}>
                               <MaterialCommunityIcons name="thermometer" size={14} color={colors.primary} />
-                              <Text style={styles.suitabilityStatText}>{weatherData.temp}°C</Text>
-                            </View>
-                            <View style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>{weatherData.temp}°C</AppText>
+                            </AppView>
+                            <AppView style={styles.suitabilityStatChip}>
                               <MaterialCommunityIcons name="water-percent" size={14} color={colors.primary} />
-                              <Text style={styles.suitabilityStatText}>{weatherData.humidity}% RH</Text>
-                            </View>
-                            <View style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>{weatherData.humidity}% RH</AppText>
+                            </AppView>
+                            <AppView style={styles.suitabilityStatChip}>
                               <MaterialCommunityIcons name="cloud-percent" size={14} color={colors.primary} />
-                              <Text style={styles.suitabilityStatText}>{weatherData.rainProbability}% rain</Text>
-                            </View>
-                          </View>
-                          <View style={styles.suitabilityStatsRow}>
-                            <View style={styles.suitabilityStatChip}>
-                              <Text style={styles.suitabilityStatText}>Temp score {suitabilityData.breakdown.temperature}</Text>
-                            </View>
-                            <View style={styles.suitabilityStatChip}>
-                              <Text style={styles.suitabilityStatText}>Humidity score {suitabilityData.breakdown.humidity}</Text>
-                            </View>
-                            <View style={styles.suitabilityStatChip}>
-                              <Text style={styles.suitabilityStatText}>Elevation score {suitabilityData.breakdown.elevation}</Text>
-                            </View>
-                            <View style={styles.suitabilityStatChip}>
-                              <Text style={styles.suitabilityStatText}>Rain score {suitabilityData.breakdown.rainfall}</Text>
-                            </View>
-                          </View>
-                        </View>
-                        <View style={styles.tipsContainer}>
-                          <View style={styles.tipItem}>
+                              <AppText style={styles.suitabilityStatText}>{weatherData.rainProbability}% rain</AppText>
+                            </AppView>
+                          </AppView>
+                          <AppView style={styles.suitabilityStatsRow}>
+                            <AppView style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>Temp score {suitabilityData.breakdown.temperature}</AppText>
+                            </AppView>
+                            <AppView style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>Humidity score {suitabilityData.breakdown.humidity}</AppText>
+                            </AppView>
+                            <AppView style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>Elevation score {suitabilityData.breakdown.elevation}</AppText>
+                            </AppView>
+                            <AppView style={styles.suitabilityStatChip}>
+                              <AppText style={styles.suitabilityStatText}>Rain score {suitabilityData.breakdown.rainfall}</AppText>
+                            </AppView>
+                          </AppView>
+                        </AppView>
+                        <AppView style={styles.tipsContainer}>
+                          <AppView style={styles.tipItem}>
                             <MaterialCommunityIcons name="thermometer" size={18} color={colors.accent} />
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.tipLabel}>Temperature Fit</Text>
-                              <Text style={styles.tipText}>
+                            <AppView style={{ flex: 1 }}>
+                              <AppText style={styles.tipLabel}>Temperature Fit</AppText>
+                              <AppText style={styles.tipText}>
                                 {weatherData.temp >= 23 && weatherData.temp <= 32
                                   ? `Current ${weatherData.temp}°C is within the viable range for black pepper, with best growth near 27-28°C.`
                                   : `Current ${weatherData.temp}°C is outside the ideal range. Use shade, windbreaks, or irrigation support if planting here.`}
-                              </Text>
-                            </View>
-                          </View>
-                          <View style={styles.tipItem}>
+                              </AppText>
+                            </AppView>
+                          </AppView>
+                          <AppView style={styles.tipItem}>
                             <MaterialCommunityIcons name="water-percent" size={18} color={colors.accent} />
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.tipLabel}>Moisture and Humidity</Text>
-                              <Text style={styles.tipText}>
+                            <AppView style={{ flex: 1 }}>
+                              <AppText style={styles.tipLabel}>Moisture and Humidity</AppText>
+                              <AppText style={styles.tipText}>
                                 {weatherData.humidity >= 60 && weatherData.humidity <= 80
                                   ? `Humidity at ${weatherData.humidity}% is favorable. Maintain drainage so high moisture helps vines without promoting root rot.`
                                   : `Humidity at ${weatherData.humidity}% needs attention. Black pepper performs best with consistently humid but well-drained conditions.`}
-                              </Text>
-                            </View>
-                          </View>
-                          <View style={styles.tipItem}>
+                              </AppText>
+                            </AppView>
+                          </AppView>
+                          <AppView style={styles.tipItem}>
                             <MaterialCommunityIcons name="sprout-outline" size={18} color={colors.accent} />
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.tipLabel}>Planting Decision</Text>
-                              <Text style={styles.tipText}>
+                            <AppView style={{ flex: 1 }}>
+                              <AppText style={styles.tipLabel}>Planting Decision</AppText>
+                              <AppText style={styles.tipText}>
                                 {suitabilityData.score >= 80
                                   ? 'This site is strong for black pepper. Prioritize support posts, disease monitoring, and regular mulching to capitalize on the conditions.'
                                   : suitabilityData.score >= 60
                                   ? 'This site can support black pepper with management. Improve drainage, moisture retention, and shade balance before scaling up.'
                                   : 'This site is marginal for black pepper. Test on a small area first and correct water, shade, and elevation-related limits before expansion.'}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-                      </View>
+                              </AppText>
+                            </AppView>
+                          </AppView>
+                        </AppView>
+                      </AppView>
                     )}
 
                     {/* Recommendations */}
                     {recommendations.length > 0 && (
-                      <View style={styles.recommendationsSection}>
-                        <View style={styles.sectionHeadingRow}>
-                          <View>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                      <AppView style={styles.recommendationsSection}>
+                        <AppView style={styles.sectionHeadingRow}>
+                          <AppView>
+                            <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                           🌿 Farming Recommendations
-                            </Text>
-                            <Text style={styles.sectionSubtitle}>Actionable checks before planting or visiting</Text>
-                          </View>
-                        </View>
+                            </AppText>
+                            <AppText style={styles.sectionSubtitle}>Actionable checks before planting or visiting</AppText>
+                          </AppView>
+                        </AppView>
                         {recommendations.map((rec, index) => (
-                            <View key={index} style={[styles.recommendationCard, { borderLeftColor: getRecommendationAccent(rec.type) }]}>
-                                <View style={styles.recommendationTop}>
-                                  <View style={[styles.recommendationIconWrap, { backgroundColor: `${getRecommendationAccent(rec.type)}18` }]}>
+                            <AppView key={index} style={[styles.recommendationCard, { borderLeftColor: getRecommendationAccent(rec.type) }]}>
+                                <AppView style={styles.recommendationTop}>
+                                  <AppView style={[styles.recommendationIconWrap, { backgroundColor: `${getRecommendationAccent(rec.type)}18` }]}>
                                     <Feather name={getRecommendationIcon(rec.type)} size={15} color={getRecommendationAccent(rec.type)} />
-                                  </View>
-                                  <View style={styles.recommendationCopy}>
-                                    <Text style={styles.recTitle}>{rec.title}</Text>
-                                    <Text style={styles.recPill}>{rec.type === 'danger' ? 'Immediate attention' : rec.type === 'warning' ? 'Manage closely' : rec.type === 'info' ? 'Field note' : 'Favorable'}</Text>
-                                  </View>
-                                </View>
-                                <Text style={styles.recMessage}>{rec.message}</Text>
-                            </View>
+                                  </AppView>
+                                  <AppView style={styles.recommendationCopy}>
+                                    <AppText style={styles.recTitle}>{rec.title}</AppText>
+                                    <AppText style={styles.recPill}>{rec.type === 'danger' ? 'Immediate attention' : rec.type === 'warning' ? 'Manage closely' : rec.type === 'info' ? 'Field note' : 'Favorable'}</AppText>
+                                  </AppView>
+                                </AppView>
+                                <AppText style={styles.recMessage}>{rec.message}</AppText>
+                            </AppView>
                         ))}
-                      </View>
+                      </AppView>
                     )}
 
                     {/* Hourly Forecast */}
                     {weatherData.hourly && (
-                      <View style={styles.forecastSection}>
-                        <View style={styles.sectionHeadingRow}>
-                          <View>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                      <AppView style={styles.forecastSection}>
+                        <AppView style={styles.sectionHeadingRow}>
+                          <AppView>
+                            <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                               ⏰ Next 24 Hours
-                            </Text>
-                            <Text style={styles.sectionSubtitle}>Short-range temperature and rain rhythm</Text>
-                          </View>
-                        </View>
+                            </AppText>
+                            <AppText style={styles.sectionSubtitle}>Short-range temperature and rain rhythm</AppText>
+                          </AppView>
+                        </AppView>
                         <ScrollView
                           ref={hourlyScrollRef}
                           horizontal
@@ -1961,140 +1967,140 @@ export default function MacromappingScreen({ navigation }) {
                               end={{ x: 1, y: 1 }}
                               style={styles.hourlyCard}
                             >
-                              <Text style={[styles.hourlyTime, isCurrentHour && styles.hourlyTimeActive]}>{hour.time}</Text>
-                              <View style={[styles.hourlyIconWrap, isCurrentHour && styles.hourlyIconWrapActive]}>
+                              <AppText style={[styles.hourlyTime, isCurrentHour && styles.hourlyTimeActive]}>{hour.time}</AppText>
+                              <AppView style={[styles.hourlyIconWrap, isCurrentHour && styles.hourlyIconWrapActive]}>
                                 <MaterialCommunityIcons
                                   name={getWeatherIcon(hour.weatherCode)}
                                   size={22}
                                   color={isCurrentHour ? '#FFFFFF' : colors.primary}
                                 />
-                              </View>
-                              <Text style={[styles.hourlyTemp, isCurrentHour && styles.hourlyTempActive]}>{hour.temp}°</Text>
-                              <View style={[styles.hourlyRainChip, isCurrentHour && styles.hourlyRainChipActive]}>
+                              </AppView>
+                              <AppText style={[styles.hourlyTemp, isCurrentHour && styles.hourlyTempActive]}>{hour.temp}°</AppText>
+                              <AppView style={[styles.hourlyRainChip, isCurrentHour && styles.hourlyRainChipActive]}>
                                 <MaterialCommunityIcons
                                   name="weather-rainy"
                                   size={11}
                                   color={isCurrentHour ? '#DDF7E8' : colors.primary}
                                 />
-                                <Text style={[styles.hourlyRainText, isCurrentHour && styles.hourlyRainTextActive]}>
+                                <AppText style={[styles.hourlyRainText, isCurrentHour && styles.hourlyRainTextActive]}>
                                   {hour.rainProbability}%
-                                </Text>
-                              </View>
+                                </AppText>
+                              </AppView>
                             </LinearGradient>
                           )})}
                         </ScrollView>
-                      </View>
+                      </AppView>
                     )}
 
                     {/* Daily Forecast */}
                     {weatherData.daily && weatherData.daily.length > 0 && (
-                      <View style={styles.dailySection}>
-                        <View style={styles.sectionHeadingRow}>
-                          <View>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                      <AppView style={styles.dailySection}>
+                        <AppView style={styles.sectionHeadingRow}>
+                          <AppView>
+                            <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                               📅 7-Day Forecast
-                            </Text>
-                            <Text style={styles.sectionSubtitle}>Daily outlook for field visits and crop planning</Text>
-                          </View>
-                        </View>
+                            </AppText>
+                            <AppText style={styles.sectionSubtitle}>Daily outlook for field visits and crop planning</AppText>
+                          </AppView>
+                        </AppView>
                         {weatherData.daily.map((day, index) => (
-                          <View
+                          <AppView
                             key={index}
                             style={[styles.dailyCard, index === 0 && styles.dailyCardActive]}
                           >
-                            <View style={styles.dailyLeft}>
-                              <View style={styles.dailyDateBadge}>
-                                <Text style={[styles.dailyDate, { color: colors.text }]}>
+                            <AppView style={styles.dailyLeft}>
+                              <AppView style={styles.dailyDateBadge}>
+                                <AppText style={[styles.dailyDate, { color: colors.text }]}>
                                   {day.date}
-                                </Text>
-                              </View>
-                              <View style={styles.dailyTempRange}>
-                                <Text style={[styles.dailyTempHigh, { color: colors.text }]}>
+                                </AppText>
+                              </AppView>
+                              <AppView style={styles.dailyTempRange}>
+                                <AppText style={[styles.dailyTempHigh, { color: colors.text }]}>
                                   {day.maxTemp}°
-                                </Text>
-                                <Text style={[styles.dailyTempLow, { color: colors.textLight }]}>
+                                </AppText>
+                                <AppText style={[styles.dailyTempLow, { color: colors.textLight }]}>
                                   {day.minTemp}°
-                                </Text>
-                              </View>
-                            </View>
-                            <View style={styles.dailyCenter}>
-                              <View style={[styles.dailyIconWrap, index === 0 && styles.dailyIconWrapActive]}>
+                                </AppText>
+                              </AppView>
+                            </AppView>
+                            <AppView style={styles.dailyCenter}>
+                              <AppView style={[styles.dailyIconWrap, index === 0 && styles.dailyIconWrapActive]}>
                                 <MaterialCommunityIcons
                                   name={getWeatherIcon(day.weatherCode)}
                                   size={28}
                                   color={colors.primary}
                                 />
-                              </View>
-                              <Text style={styles.dailyConditionHint}>
+                              </AppView>
+                              <AppText style={styles.dailyConditionHint}>
                                 {day.rainProbability >= 70 ? 'Wet day' : day.rainProbability >= 40 ? 'Mixed skies' : 'Dry window'}
-                              </Text>
-                            </View>
-                            <View style={styles.dailyRight}>
-                              <View style={styles.dailyRain}>
+                              </AppText>
+                            </AppView>
+                            <AppView style={styles.dailyRight}>
+                              <AppView style={styles.dailyRain}>
                                 <MaterialCommunityIcons name="cloud-percent" size={14} color={colors.warning} />
-                                <Text style={[styles.dailyRainText, { color: colors.text }]}>
+                                <AppText style={[styles.dailyRainText, { color: colors.text }]}>
                                   {day.rainProbability}%
-                                </Text>
-                              </View>
-                              <View style={styles.dailyRainAmount}>
+                                </AppText>
+                              </AppView>
+                              <AppView style={styles.dailyRainAmount}>
                                 <MaterialCommunityIcons name="water" size={14} color={colors.primary} />
-                                <Text style={[styles.dailyRainAmountText, { color: colors.text }]}>
+                                <AppText style={[styles.dailyRainAmountText, { color: colors.text }]}>
                                   {day.rainAmount}mm
-                                </Text>
-                              </View>
-                            </View>
-                          </View>
+                                </AppText>
+                              </AppView>
+                            </AppView>
+                          </AppView>
                         ))}
-                      </View>
+                      </AppView>
                     )}
 
                     {/* Optimal Conditions */}
-                    <View style={styles.optimalSection}>
-                        <View style={styles.sectionHeadingRow}>
-                          <View>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    <AppView style={styles.optimalSection}>
+                        <AppView style={styles.sectionHeadingRow}>
+                          <AppView>
+                            <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                           📋 Optimal Conditions for Black Pepper
-                            </Text>
-                            <Text style={styles.sectionSubtitle}>Quick benchmark against current field conditions</Text>
-                          </View>
-                        </View>
+                            </AppText>
+                            <AppText style={styles.sectionSubtitle}>Quick benchmark against current field conditions</AppText>
+                          </AppView>
+                        </AppView>
 
-                      <View style={styles.optimalOverviewCard}>
-                        <View style={styles.optimalOverviewTop}>
-                          <View>
-                            <Text style={styles.optimalOverviewEyebrow}>Field Benchmark</Text>
-                            <Text style={styles.optimalOverviewTitle}>Growing Window Match</Text>
-                          </View>
-                          <View style={[
+                      <AppView style={styles.optimalOverviewCard}>
+                        <AppView style={styles.optimalOverviewTop}>
+                          <AppView>
+                            <AppText style={styles.optimalOverviewEyebrow}>Field Benchmark</AppText>
+                            <AppText style={styles.optimalOverviewTitle}>Growing Window Match</AppText>
+                          </AppView>
+                          <AppView style={[
                             styles.optimalOverviewBadge,
                             { backgroundColor: suitabilityData?.color || colors.primary }
                           ]}>
-                            <Text style={styles.optimalOverviewBadgeText}>{suitabilityData?.rating || 'Review'}</Text>
-                          </View>
-                        </View>
-                        <Text style={styles.optimalOverviewText}>
+                            <AppText style={styles.optimalOverviewBadgeText}>{suitabilityData?.rating || 'Review'}</AppText>
+                          </AppView>
+                        </AppView>
+                        <AppText style={styles.optimalOverviewText}>
                           {suitabilityData?.score >= 80
                             ? 'Most core signals are aligned. The site is showing a strong black pepper growing window right now.'
                             : suitabilityData?.score >= 60
                             ? 'Several conditions are workable, but at least one factor needs management to keep black pepper performance stable.'
                             : 'Current conditions are below the ideal benchmark. Treat this as a monitored site and correct stress factors before scaling.'}
-                        </Text>
-                      </View>
-                      
+                        </AppText>
+                      </AppView>
+
                       {/* Black Pepper Specific Advice */}
-                      <View style={[styles.recommendationCard, styles.insightCard, { borderLeftColor: suitabilityData?.color || colors.primary, marginBottom: 16 }]}>
-                         <Text style={styles.recTitle}>Black Pepper Insight</Text>
-                         <Text style={styles.recMessage}>
+                      <AppView style={[styles.recommendationCard, styles.insightCard, { borderLeftColor: suitabilityData?.color || colors.primary, marginBottom: 16 }]}>
+                         <AppText style={styles.recTitle}>Black Pepper Insight</AppText>
+                         <AppText style={styles.recMessage}>
                             {suitabilityData?.score >= 80
                               ? 'This location is highly favorable for black pepper. Focus on trellising, disease scouting, and moisture consistency to maximize productivity.'
                               : suitabilityData?.score >= 60
                               ? 'This location is workable for black pepper. You can improve performance with proper shade, organic matter, and careful water management.'
                               : 'This location is not yet ideal for black pepper. Treat it as a trial area unless you can improve humidity, drainage, and field protection.'}
-                         </Text>
-                      </View>
+                         </AppText>
+                      </AppView>
 
-                      <View style={styles.optimalGrid}>
-                        <View
+                      <AppView style={styles.optimalGrid}>
+                        <AppView
                           style={[
                             styles.optimalCard,
                             {
@@ -2106,13 +2112,13 @@ export default function MacromappingScreen({ navigation }) {
                             },
                           ]}
                         >
-                          <View style={[styles.optimalIconWrap, weatherData.temp >= 20 && weatherData.temp <= 30 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
+                          <AppView style={[styles.optimalIconWrap, weatherData.temp >= 20 && weatherData.temp <= 30 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
                             <MaterialCommunityIcons name="thermometer" size={18} color={weatherData.temp >= 20 && weatherData.temp <= 30 ? colors.success : colors.danger} />
-                          </View>
-                          <Text style={[styles.optimalLabel, { color: colors.text }]}>Temperature</Text>
-                          <Text style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.temp}°C</Text>
-                          <Text style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 20-30°C</Text>
-                          <Text
+                          </AppView>
+                          <AppText style={[styles.optimalLabel, { color: colors.text }]}>Temperature</AppText>
+                          <AppText style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.temp}°C</AppText>
+                          <AppText style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 20-30°C</AppText>
+                          <AppText
                             style={[
                               styles.optimalStatus,
                               {
@@ -2126,10 +2132,10 @@ export default function MacromappingScreen({ navigation }) {
                             {weatherData.temp >= 20 && weatherData.temp <= 30
                               ? '✓ Optimal'
                               : '✗ Outside Range'}
-                          </Text>
-                        </View>
+                          </AppText>
+                        </AppView>
 
-                        <View
+                        <AppView
                           style={[
                             styles.optimalCard,
                             {
@@ -2141,13 +2147,13 @@ export default function MacromappingScreen({ navigation }) {
                             },
                           ]}
                         >
-                          <View style={[styles.optimalIconWrap, weatherData.humidity >= 60 && weatherData.humidity <= 90 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
+                          <AppView style={[styles.optimalIconWrap, weatherData.humidity >= 60 && weatherData.humidity <= 90 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
                             <MaterialCommunityIcons name="water-percent" size={18} color={weatherData.humidity >= 60 && weatherData.humidity <= 90 ? colors.success : colors.danger} />
-                          </View>
-                          <Text style={[styles.optimalLabel, { color: colors.text }]}>Humidity</Text>
-                          <Text style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.humidity}%</Text>
-                          <Text style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 60-90%</Text>
-                          <Text
+                          </AppView>
+                          <AppText style={[styles.optimalLabel, { color: colors.text }]}>Humidity</AppText>
+                          <AppText style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.humidity}%</AppText>
+                          <AppText style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 60-90%</AppText>
+                          <AppText
                             style={[
                               styles.optimalStatus,
                               {
@@ -2161,10 +2167,10 @@ export default function MacromappingScreen({ navigation }) {
                             {weatherData.humidity >= 60 && weatherData.humidity <= 90
                               ? '✓ Optimal'
                               : '✗ Outside Range'}
-                          </Text>
-                        </View>
+                          </AppText>
+                        </AppView>
 
-                        <View
+                        <AppView
                           style={[
                             styles.optimalCard,
                             {
@@ -2176,13 +2182,13 @@ export default function MacromappingScreen({ navigation }) {
                             },
                           ]}
                         >
-                          <View style={[styles.optimalIconWrap, weatherData.soilMoisture >= 40 && weatherData.soilMoisture <= 60 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
+                          <AppView style={[styles.optimalIconWrap, weatherData.soilMoisture >= 40 && weatherData.soilMoisture <= 60 ? styles.optimalIconWrapGood : styles.optimalIconWrapBad]}>
                             <MaterialCommunityIcons name="water-opacity" size={18} color={weatherData.soilMoisture >= 40 && weatherData.soilMoisture <= 60 ? colors.success : colors.danger} />
-                          </View>
-                          <Text style={[styles.optimalLabel, { color: colors.text }]}>Soil Moisture</Text>
-                          <Text style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.soilMoisture.toFixed(1)}%</Text>
-                          <Text style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 40-60%</Text>
-                          <Text
+                          </AppView>
+                          <AppText style={[styles.optimalLabel, { color: colors.text }]}>Soil Moisture</AppText>
+                          <AppText style={[styles.optimalCurrent, { color: colors.text }]}>{weatherData.soilMoisture.toFixed(1)}%</AppText>
+                          <AppText style={[styles.optimalRange, { color: colors.textLight }]}>Ideal: 40-60%</AppText>
+                          <AppText
                             style={[
                               styles.optimalStatus,
                               {
@@ -2197,38 +2203,38 @@ export default function MacromappingScreen({ navigation }) {
                             {weatherData.soilMoisture >= 40 && weatherData.soilMoisture <= 60
                               ? '✓ Optimal'
                               : '✗ Outside Range'}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                    
-                    <View style={{height: 100}} />
+                          </AppText>
+                        </AppView>
+                      </AppView>
+                    </AppView>
+
+                    <AppView style={{height: 100}} />
                 </>
             ) : (
-                <Text style={{textAlign: 'center', marginTop: 20}}>Select a location to see weather details.</Text>
+                <AppText style={{textAlign: 'center', marginTop: 20}}>Select a location to see weather details.</AppText>
             )}
         </ScrollView>
       </Animated.View>
 
       {/* FLOATING PANEL - SAVED LOCATIONS */}
       <Animated.View style={[styles.floatingPanel, { transform: [{ translateY: savedPanelAnim }] }]} onTouchStart={() => suppressMapTap(1000)}>
-        <TouchableOpacity style={styles.floatingHeader} onPressIn={() => suppressMapTap(900)} onPress={toggleSavedPanel}>
-          <View style={styles.floatingHeaderLeft}>
-            <View style={styles.floatingHeartWrap}>
+        <AppTouchableOpacity style={styles.floatingHeader} onPressIn={() => suppressMapTap(900)} onPress={toggleSavedPanel}>
+          <AppView style={styles.floatingHeaderLeft}>
+            <AppView style={styles.floatingHeartWrap}>
               <MaterialCommunityIcons name="heart" size={18} color="#E74C3C" />
-            </View>
-            <View>
-              <Text style={styles.floatingTitle}>Saved Locations</Text>
-              <Text style={styles.floatingSubtitle}>{savedLocations.length} favorite places</Text>
-            </View>
-          </View>
-          <View style={styles.floatingHeaderRight}>
-            <View style={styles.savedCountPill}>
-              <Text style={styles.savedCountPillText}>{savedLocations.length}</Text>
-            </View>
+            </AppView>
+            <AppView>
+              <AppText style={styles.floatingTitle}>Saved Locations</AppText>
+              <AppText style={styles.floatingSubtitle}>{savedLocations.length} favorite places</AppText>
+            </AppView>
+          </AppView>
+          <AppView style={styles.floatingHeaderRight}>
+            <AppView style={styles.savedCountPill}>
+              <AppText style={styles.savedCountPillText}>{savedLocations.length}</AppText>
+            </AppView>
             <MaterialCommunityIcons name={showSavedPanel ? 'chevron-down' : 'chevron-up'} size={20} color={colors.accent} />
-          </View>
-        </TouchableOpacity>
+          </AppView>
+        </AppTouchableOpacity>
 
         {showSavedPanel && (
           <FlatList
@@ -2238,43 +2244,43 @@ export default function MacromappingScreen({ navigation }) {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.savedListContent}
             renderItem={({ item }) => (
-              <View style={styles.savedItem}>
-                <TouchableOpacity 
+              <AppView style={styles.savedItem}>
+                <AppTouchableOpacity
                   style={styles.savedItemContent}
                   onPressIn={() => suppressMapTap(900)}
                   onPress={() => handleLocationClick(item)}
                   activeOpacity={0.9}
                 >
-                  <View style={styles.savedItemTop}>
-                    <View style={styles.savedItemIconWrap}>
+                  <AppView style={styles.savedItemTop}>
+                    <AppView style={styles.savedItemIconWrap}>
                       <MaterialCommunityIcons name="map-marker-path" size={18} color={colors.primary} />
-                    </View>
-                    <View style={styles.savedItemInfo}>
-                      <Text style={styles.savedItemName} numberOfLines={1}>{item.farm.name}</Text>
-                      <View style={styles.savedMetaRow}>
+                    </AppView>
+                    <AppView style={styles.savedItemInfo}>
+                      <AppText style={styles.savedItemName} numberOfLines={1}>{item.farm.name}</AppText>
+                      <AppView style={styles.savedMetaRow}>
                         <Feather name="map-pin" size={13} color={colors.textLight} />
-                        <Text style={styles.savedItemLocation} numberOfLines={1}>{item.farm.location}</Text>
-                      </View>
-                      <Text style={styles.savedItemAddress} numberOfLines={1}>
+                        <AppText style={styles.savedItemLocation} numberOfLines={1}>{item.farm.location}</AppText>
+                      </AppView>
+                      <AppText style={styles.savedItemAddress} numberOfLines={1}>
                         {item.farm.address || 'No address available'}
-                      </Text>
+                      </AppText>
                       {userLocation && (
-                        <View style={styles.savedMetaRow}>
+                        <AppView style={styles.savedMetaRow}>
                           <MaterialCommunityIcons name="navigation-variant-outline" size={14} color={colors.success} />
-                          <Text style={styles.savedItemDistance}>
+                          <AppText style={styles.savedItemDistance}>
                             {calculateDistance(
                               userLocation.latitude,
                               userLocation.longitude,
                               item.farm.latitude,
                               item.farm.longitude
                             )} km away
-                          </Text>
-                        </View>
+                          </AppText>
+                        </AppView>
                       )}
-                    </View>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
+                    </AppView>
+                  </AppView>
+                </AppTouchableOpacity>
+                <AppTouchableOpacity
                   style={styles.savedDeleteButton}
                   onPressIn={() => suppressMapTap(900)}
                   onPress={() => Alert.alert('Remove', `Remove ${item.farm.name}?`, [
@@ -2283,14 +2289,14 @@ export default function MacromappingScreen({ navigation }) {
                   ])}
                 >
                   <MaterialCommunityIcons name="close" size={18} color="#E74C3C" />
-                </TouchableOpacity>
-              </View>
+                </AppTouchableOpacity>
+              </AppView>
             )}
             ListEmptyComponent={
-              <View style={styles.savedEmptyWrap}>
+              <AppView style={styles.savedEmptyWrap}>
                 <MaterialCommunityIcons name="map-search-outline" size={22} color="#7A8E88" />
-                <Text style={styles.emptyText}>No saved locations yet</Text>
-              </View>
+                <AppText style={styles.emptyText}>No saved locations yet</AppText>
+              </AppView>
             }
           />
         )}
@@ -2298,16 +2304,16 @@ export default function MacromappingScreen({ navigation }) {
 
       {/* FLOATING BUTTON - OPEN FLOATING PANEL */}
       {!showSavedPanel && (
-        <TouchableOpacity style={styles.floatingButton} onPressIn={() => suppressMapTap(900)} onPress={toggleSavedPanel}>
+        <AppTouchableOpacity style={styles.floatingButton} onPressIn={() => suppressMapTap(900)} onPress={toggleSavedPanel}>
           <MaterialCommunityIcons name="heart" size={24} color="#FFF" />
           {savedLocations.length > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{savedLocations.length}</Text>
-            </View>
+            <AppView style={styles.badge}>
+              <AppText style={styles.badgeText}>{savedLocations.length}</AppText>
+            </AppView>
           )}
-        </TouchableOpacity>
+        </AppTouchableOpacity>
       )}
-    </View>
+    </AppView>
   );
 }
 
@@ -2553,7 +2559,7 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
     backgroundColor: '#F8FAF7',
-    opacity: 0.99, 
+    opacity: 0.99,
   },
   // Side Panel Styles
   sidePanel: {

@@ -1,3 +1,5 @@
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Button } from 'react-native';
 import { getUser, logout } from '../../utils/helpers';
@@ -23,12 +25,12 @@ export default function DashboardScreen({ navigation }) {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-      <Text style={{ fontSize: 20, marginBottom: 10 }}>Admin Dashboard</Text>
-      <Text style={{ marginBottom: 20 }}>Welcome, {user?.name}</Text>
+    <AppView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+      <AppText style={{ fontSize: 20, marginBottom: 10 }}>Admin Dashboard</AppText>
+      <AppText style={{ marginBottom: 20 }}>Welcome, {user?.name}</AppText>
       <Button title="Profile" onPress={() => navigation.navigate('AdminProfile')} />
-      <View style={{ height: 10 }} />
+      <AppView style={{ height: 10 }} />
       <Button title="Logout" onPress={handleLogout} color="red" />
-    </View>
+    </AppView>
   );
 }

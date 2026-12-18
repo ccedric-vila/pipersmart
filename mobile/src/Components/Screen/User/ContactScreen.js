@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -105,8 +110,8 @@ export default function ContactScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="light-content" backgroundColor={colors.primary} />
       <MobileHeader
         navigation={navigation}
         user={user}
@@ -120,144 +125,144 @@ export default function ContactScreen({ navigation }) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.heroWrap}>
-          <View style={styles.heroGlow} />
-          <View style={styles.heroRing} />
-          <View style={[styles.heroCard, { backgroundColor: colors.primary }]}>
-            <Text style={styles.heroEyebrow}>PiperSmart Support</Text>
-            <Text style={styles.heroTitle}>Contact Us</Text>
-            <Text style={styles.heroText}>
+        <AppView style={styles.heroWrap}>
+          <AppView style={styles.heroGlow} />
+          <AppView style={styles.heroRing} />
+          <AppView style={[styles.heroCard, { backgroundColor: colors.primary }]}>
+            <AppText style={styles.heroEyebrow}>PiperSmart Support</AppText>
+            <AppText style={styles.heroTitle}>Contact Us</AppText>
+            <AppText style={styles.heroText}>
               Get in touch with the PiperSmart development team. We are here to
               support your black pepper farming journey.
-            </Text>
-            <View style={styles.heroActions}>
-              <TouchableOpacity
+            </AppText>
+            <AppView style={styles.heroActions}>
+              <AppTouchableOpacity
                 style={[styles.actionCard, { backgroundColor: colors.surface }]}
                 onPress={handleEmail}
                 activeOpacity={0.85}
               >
-                <View style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}
+                <AppView style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}
                 >
                   <Feather name="mail" size={18} color={colors.primary} />
-                </View>
-                <Text style={styles.actionLabel}>Email Us</Text>
-                <Text style={styles.actionValue}>pipersmart2026@gmail.com</Text>
-              </TouchableOpacity>
+                </AppView>
+                <AppText style={styles.actionLabel}>Email Us</AppText>
+                <AppText style={styles.actionValue}>pipersmart2026@gmail.com</AppText>
+              </AppTouchableOpacity>
 
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[styles.actionCard, { backgroundColor: colors.surface }]}
                 onPress={handlePhone}
                 activeOpacity={0.85}
               >
-                <View style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}
+                <AppView style={[styles.actionIcon, { backgroundColor: colors.accentSoft }]}
                 >
                   <Feather name="phone" size={18} color={colors.primary} />
-                </View>
-                <Text style={styles.actionLabel}>Call Us</Text>
-                <Text style={styles.actionValue}>0993 799 4369</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+                </AppView>
+                <AppText style={styles.actionLabel}>Call Us</AppText>
+                <AppText style={styles.actionValue}>0993 799 4369</AppText>
+              </AppTouchableOpacity>
+            </AppView>
+          </AppView>
+        </AppView>
 
-        <View style={styles.section}>
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>Meet Our Team</Text>
-            <Text style={styles.sectionDesc}>
+        <AppView style={styles.section}>
+          <AppView style={styles.sectionHeading}>
+            <AppText style={styles.sectionTitle}>Meet Our Team</AppText>
+            <AppText style={styles.sectionDesc}>
               PiperSmart is built by a dedicated team of professionals passionate about
               agricultural technology.
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
 
           {teamMembers.map((member, idx) => (
-            <View key={idx} style={styles.memberCard}>
+            <AppView key={idx} style={styles.memberCard}>
               <Image source={devTeamImages[idx]} style={styles.memberProfileImage} />
-              <View style={styles.memberInfo}>
-                <View style={styles.memberTopRow}>
-                  <Text style={styles.memberName}>{member.name}</Text>
-                  <View style={styles.rolePill}>
-                    <Text style={styles.rolePillText}>{member.role}</Text>
-                  </View>
-                </View>
-                <Text style={styles.memberTagline}>PiperSmart Development Team</Text>
-                <TouchableOpacity
+              <AppView style={styles.memberInfo}>
+                <AppView style={styles.memberTopRow}>
+                  <AppText style={styles.memberName}>{member.name}</AppText>
+                  <AppView style={styles.rolePill}>
+                    <AppText style={styles.rolePillText}>{member.role}</AppText>
+                  </AppView>
+                </AppView>
+                <AppText style={styles.memberTagline}>PiperSmart Development Team</AppText>
+                <AppTouchableOpacity
                   style={[styles.facebookBtn, { backgroundColor: colors.facebook }]}
                   onPress={() => handleFacebook(member.facebookLink)}
                   activeOpacity={0.85}
                 >
                   <FontAwesome name="facebook" size={14} color="white" />
-                  <Text style={styles.facebookBtnText}>View Profile</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+                  <AppText style={styles.facebookBtnText}>View Profile</AppText>
+                </AppTouchableOpacity>
+              </AppView>
+            </AppView>
           ))}
-        </View>
+        </AppView>
 
-        <View style={styles.section}>
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>Contact Information</Text>
-            <Text style={styles.sectionDesc}>
+        <AppView style={styles.section}>
+          <AppView style={styles.sectionHeading}>
+            <AppText style={styles.sectionTitle}>Contact Information</AppText>
+            <AppText style={styles.sectionDesc}>
               Choose the best way to reach us. We usually respond within 24 hours on
               weekdays.
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
 
-          <TouchableOpacity style={styles.contactItem} onPress={handleEmail} activeOpacity={0.85}>
-            <View style={[styles.contactIconBox, { backgroundColor: colors.accent }]}
+          <AppTouchableOpacity style={styles.contactItem} onPress={handleEmail} activeOpacity={0.85}>
+            <AppView style={[styles.contactIconBox, { backgroundColor: colors.accent }]}
             >
               <Feather name="mail" size={22} color="white" />
-            </View>
-            <View style={styles.contactContent}>
-              <Text style={styles.contactLabel}>Email</Text>
-              <Text style={styles.contactValue}>pipersmart2026@gmail.com</Text>
-              <Text style={styles.contactHint}>Tap to send an email</Text>
-            </View>
+            </AppView>
+            <AppView style={styles.contactContent}>
+              <AppText style={styles.contactLabel}>Email</AppText>
+              <AppText style={styles.contactValue}>pipersmart2026@gmail.com</AppText>
+              <AppText style={styles.contactHint}>Tap to send an email</AppText>
+            </AppView>
             <Feather name="chevron-right" size={20} color={colors.muted} />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity style={styles.contactItem} onPress={handlePhone} activeOpacity={0.85}>
-            <View style={[styles.contactIconBox, { backgroundColor: colors.primary }]}
+          <AppTouchableOpacity style={styles.contactItem} onPress={handlePhone} activeOpacity={0.85}>
+            <AppView style={[styles.contactIconBox, { backgroundColor: colors.primary }]}
             >
               <Feather name="phone" size={22} color="white" />
-            </View>
-            <View style={styles.contactContent}>
-              <Text style={styles.contactLabel}>Phone</Text>
-              <Text style={styles.contactValue}>0993 799 4369</Text>
-              <Text style={styles.contactHint}>Tap to call now</Text>
-            </View>
+            </AppView>
+            <AppView style={styles.contactContent}>
+              <AppText style={styles.contactLabel}>Phone</AppText>
+              <AppText style={styles.contactValue}>0993 799 4369</AppText>
+              <AppText style={styles.contactHint}>Tap to call now</AppText>
+            </AppView>
             <Feather name="chevron-right" size={20} color={colors.muted} />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <View style={styles.contactItem}>
-            <View style={[styles.contactIconBox, { backgroundColor: colors.facebook }]}
+          <AppView style={styles.contactItem}>
+            <AppView style={[styles.contactIconBox, { backgroundColor: colors.facebook }]}
             >
               <FontAwesome name="facebook" size={22} color="white" />
-            </View>
-            <View style={styles.contactContent}>
-              <Text style={styles.contactLabel}>Facebook</Text>
-              <Text style={styles.contactValue}>Message us for inquiries</Text>
-              <Text style={styles.contactHint}>We reply during office hours</Text>
-            </View>
-          </View>
-        </View>
+            </AppView>
+            <AppView style={styles.contactContent}>
+              <AppText style={styles.contactLabel}>Facebook</AppText>
+              <AppText style={styles.contactValue}>Message us for inquiries</AppText>
+              <AppText style={styles.contactHint}>We reply during office hours</AppText>
+            </AppView>
+          </AppView>
+        </AppView>
 
-        <View style={styles.section}>
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>Get In Touch</Text>
-          </View>
-          <Text style={styles.sectionText}>
+        <AppView style={styles.section}>
+          <AppView style={styles.sectionHeading}>
+            <AppText style={styles.sectionTitle}>Get In Touch</AppText>
+          </AppView>
+          <AppText style={styles.sectionText}>
             Have questions about PiperSmart or need support with your black pepper
             farming operations? Our team is ready to assist you with technical guidance,
             troubleshooting, and feature requests.
-          </Text>
-          <View style={styles.noticeCard}>
-            <Text style={styles.noticeTitle}>Office Hours</Text>
-            <Text style={styles.noticeText}>Monday to Friday, 9:00 AM - 5:00 PM (PHT)</Text>
-            <Text style={styles.noticeHint}>For urgent matters, please call us directly.</Text>
-          </View>
-        </View>
+          </AppText>
+          <AppView style={styles.noticeCard}>
+            <AppText style={styles.noticeTitle}>Office Hours</AppText>
+            <AppText style={styles.noticeText}>Monday to Friday, 9:00 AM - 5:00 PM (PHT)</AppText>
+            <AppText style={styles.noticeHint}>For urgent matters, please call us directly.</AppText>
+          </AppView>
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

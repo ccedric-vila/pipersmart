@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -327,10 +332,10 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
         if (newDetections.length > 0) {
           setBungaDetections(newDetections);
         }
-        
+
         // Update image size for overlay scaling
         setImageSize(responseData.image_size || null);
-        
+
         // Prepare result for modal
         const resultData = {
           class: responseData.class,
@@ -344,10 +349,10 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
           market_grade: responseData.market_grade,
           processingTime: responseData.processingTime || 0,
         };
-        
+
         setResult(resultData);
         setModalResult(resultData);
-        
+
         // Stop continuous analysis and show modal
         setIsActive(false);
         if (analyzeIntervalRef.current) {
@@ -355,9 +360,9 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
           analyzeIntervalRef.current = null;
         }
         setShowResultModal(true);
-        
+
         setError(null);
-        
+
       }
     } catch (err) {
       if (err?.code === 'GUEST_ANALYSIS_LIMIT') {
@@ -428,12 +433,12 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
     try {
       const result = await requestPermission();
       setPermissionRequested(true);
-      
+
       if (!result.granted) {
-        const platformMsg = Platform.OS === 'android' 
+        const platformMsg = Platform.OS === 'android'
           ? 'Open Settings > Apps > PiperSmart > Permissions > Camera and enable it'
           : 'Open Settings > PiperSmart > Camera and enable it';
-        
+
         Alert.alert(
           'Camera Permission Denied',
           `Camera access is required for real-time analysis.\n\n${platformMsg}`,
@@ -521,109 +526,109 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
   if (!permissionRequested) {
     // Permission request screen
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-        
-        <View style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+      <AppSafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <AppStatusBar barStyle="light-content" backgroundColor={colors.primary} />
+
+        <AppView style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
+          <AppTouchableOpacity onPress={() => navigation.goBack()}>
             <Feather name="chevron-left" size={28} color="#FFFFFF" />
-          </TouchableOpacity>
-          <Text style={styles.permissionHeaderTitle}>Real-time Bunga Analyzer</Text>
-          <View style={{ width: 28 }} />
-        </View>
+          </AppTouchableOpacity>
+          <AppText style={styles.permissionHeaderTitle}>Real-time Bunga Analyzer</AppText>
+          <AppView style={{ width: 28 }} />
+        </AppView>
 
-        <View style={styles.permissionContent}>
+        <AppView style={styles.permissionContent}>
           <MaterialCommunityIcons name="camera" size={80} color={colors.primary} />
-          
-          <Text style={[styles.permissionTitle, { color: colors.primary }]}>
+
+          <AppText style={[styles.permissionTitle, { color: colors.primary }]}>
             Camera Permission Required
-          </Text>
-          
-          <Text style={[styles.permissionDescription, { color: colors.textLight }]}>
+          </AppText>
+
+          <AppText style={[styles.permissionDescription, { color: colors.textLight }]}>
             We need access to your camera to analyze black pepper bunches in real-time. This helps detect ripeness instantly and accurately.
-          </Text>
+          </AppText>
 
-          <View style={styles.featuresList}>
-            <View style={styles.featureItem}>
+          <AppView style={styles.featuresList}>
+            <AppView style={styles.featureItem}>
               <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Live camera preview</Text>
-            </View>
-            <View style={styles.featureItem}>
+              <AppText style={[styles.featureText, { color: colors.text }]}>Live camera preview</AppText>
+            </AppView>
+            <AppView style={styles.featureItem}>
               <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Continuous analysis</Text>
-            </View>
-            <View style={styles.featureItem}>
+              <AppText style={[styles.featureText, { color: colors.text }]}>Continuous analysis</AppText>
+            </AppView>
+            <AppView style={styles.featureItem}>
               <Feather name="check-circle" size={18} color={colors.success} />
-              <Text style={[styles.featureText, { color: colors.text }]}>Instant ripeness detection</Text>
-            </View>
-          </View>
+              <AppText style={[styles.featureText, { color: colors.text }]}>Instant ripeness detection</AppText>
+            </AppView>
+          </AppView>
 
-          <Text style={[styles.platformNote, { color: colors.textLight }]}>
-            {Platform.OS === 'android' 
+          <AppText style={[styles.platformNote, { color: colors.textLight }]}>
+            {Platform.OS === 'android'
               ? 'Android: Camera permission required from Settings'
               : 'iOS: Camera access required to use this feature'}
-          </Text>
-        </View>
+          </AppText>
+        </AppView>
 
-        <View style={styles.permissionButtons}>
-          <TouchableOpacity
+        <AppView style={styles.permissionButtons}>
+          <AppTouchableOpacity
             style={[styles.permissionButton, { backgroundColor: `${colors.danger}20`, borderColor: colors.danger, borderWidth: 2 }]}
             onPress={handleDenyPermission}
           >
-            <Text style={[styles.permissionButtonText, { color: colors.danger }]}>Deny</Text>
-          </TouchableOpacity>
+            <AppText style={[styles.permissionButtonText, { color: colors.danger }]}>Deny</AppText>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[styles.permissionButton, { backgroundColor: colors.primary }]}
             onPress={handlePermissionRequest}
           >
-            <Text style={[styles.permissionButtonText, { color: '#FFFFFF' }]}>Allow Camera</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+            <AppText style={[styles.permissionButtonText, { color: '#FFFFFF' }]}>Allow Camera</AppText>
+          </AppTouchableOpacity>
+        </AppView>
+      </AppSafeAreaView>
     );
   }
 
   if (!permission?.granted) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+      <AppSafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <AppView style={[styles.permissionHeader, { backgroundColor: colors.primary }]}>
+          <AppTouchableOpacity onPress={() => navigation.goBack()}>
             <Feather name="chevron-left" size={28} color="#FFFFFF" />
-          </TouchableOpacity>
-          <Text style={styles.permissionHeaderTitle}>Real-time Bunga Analyzer</Text>
-          <View style={{ width: 28 }} />
-        </View>
+          </AppTouchableOpacity>
+          <AppText style={styles.permissionHeaderTitle}>Real-time Bunga Analyzer</AppText>
+          <AppView style={{ width: 28 }} />
+        </AppView>
 
-        <View style={styles.centerContent}>
+        <AppView style={styles.centerContent}>
           <MaterialCommunityIcons name="camera-off" size={80} color={colors.danger} />
-          <Text style={[styles.centerText, { color: colors.danger, marginTop: 24 }]}>
+          <AppText style={[styles.centerText, { color: colors.danger, marginTop: 24 }]}>
             Camera Access Denied
-          </Text>
-          <Text style={[styles.subtitle, { marginTop: 12, textAlign: 'center' }]}>
+          </AppText>
+          <AppText style={[styles.subtitle, { marginTop: 12, textAlign: 'center' }]}>
             Enable camera access in your device settings to use real-time analysis
-          </Text>
-          
-          <TouchableOpacity
+          </AppText>
+
+          <AppTouchableOpacity
             style={[styles.retryButton, { backgroundColor: colors.primary, marginTop: 32 }]}
             onPress={() => {
               setPermissionRequested(false);
             }}
           >
             <Feather name="repeat" size={18} color="#FFFFFF" />
-            <Text style={styles.retryButtonText}>Try Again</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+            <AppText style={styles.retryButtonText}>Try Again</AppText>
+          </AppTouchableOpacity>
+        </AppView>
+      </AppSafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-      
+    <AppSafeAreaView style={styles.container}>
+      <AppStatusBar barStyle="light-content" backgroundColor={colors.primary} />
+
       {/* Camera Feed */}
-      <View style={styles.cameraContainer}>
+      <AppView style={styles.cameraContainer}>
         <CameraView
           ref={cameraRef}
           style={styles.camera}
@@ -639,133 +644,133 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
           />
         )}
         {/* Camera Frame Guide */}
-        <View style={styles.frameGuide}>
-          <View style={styles.cornerTopLeft} />
-          <View style={styles.cornerTopRight} />
-          <View style={styles.cornerBottomLeft} />
-          <View style={styles.cornerBottomRight} />
-          <Text style={styles.frameGuideText}>Position peppercorn here</Text>
-        </View>
-      </View>
+        <AppView style={styles.frameGuide}>
+          <AppView style={styles.cornerTopLeft} />
+          <AppView style={styles.cornerTopRight} />
+          <AppView style={styles.cornerBottomLeft} />
+          <AppView style={styles.cornerBottomRight} />
+          <AppText style={styles.frameGuideText}>Position peppercorn here</AppText>
+        </AppView>
+      </AppView>
 
       {/* Top Header */}
-      <View style={[styles.header, { backgroundColor: `${colors.primary}F2` }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+      <AppView style={[styles.header, { backgroundColor: `${colors.primary}F2` }]}>
+        <AppTouchableOpacity onPress={() => navigation.goBack()}>
           <Feather name="chevron-left" size={28} color="#FFFFFF" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Real-time Bunga Analysis</Text>
-        <View style={{ width: 28 }} />
-      </View>
+        </AppTouchableOpacity>
+        <AppText style={styles.headerTitle}>Real-time Bunga Analysis</AppText>
+        <AppView style={{ width: 28 }} />
+      </AppView>
 
       {/* Live Result Overlay */}
       {result && result.ripeness && (
-        <View style={[styles.resultOverlay, { borderLeftColor: ripenessColors[result.ripeness] || colors.primary }]}>
-          <Text style={styles.ripenessLabel}>
+        <AppView style={[styles.resultOverlay, { borderLeftColor: ripenessColors[result.ripeness] || colors.primary }]}>
+          <AppText style={styles.ripenessLabel}>
             {result.ripeness}{result.ripeness_percentage ? ` (${result.ripeness_percentage}%)` : ''}
-          </Text>
-          <Text style={[styles.confidenceText, { color: ripenessColors[result.ripeness] || colors.primary }]}>
+          </AppText>
+          <AppText style={[styles.confidenceText, { color: ripenessColors[result.ripeness] || colors.primary }]}>
             Health {result.health_class}: {result.health_percentage}% • Conf: {Math.round(result.confidence)}%
-          </Text>
-        </View>
+          </AppText>
+        </AppView>
       )}
-      
+
       {isActive && !result && (
-        <View style={[styles.resultOverlay, { borderLeftColor: colors.warning }]}>
+        <AppView style={[styles.resultOverlay, { borderLeftColor: colors.warning }]}>
           <ActivityIndicator size="small" color="#FFFFFF" />
-          <Text style={[styles.ripenessLabel, { marginTop: 8 }]}>Analyzing...</Text>
-        </View>
+          <AppText style={[styles.ripenessLabel, { marginTop: 8 }]}>Analyzing...</AppText>
+        </AppView>
       )}
 
       {/* Error Overlay */}
       {error && (
-        <View style={[styles.errorOverlay, { backgroundColor: `${colors.danger}E6` }]}>
+        <AppView style={[styles.errorOverlay, { backgroundColor: `${colors.danger}E6` }]}>
           <Feather name="alert-circle" size={16} color="#FFFFFF" />
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
+          <AppText style={styles.errorText}>{error}</AppText>
+        </AppView>
       )}
 
       {/* Loading Indicator */}
       {analyzing && (
-        <View style={styles.loadingOverlay}>
+        <AppView style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#FFFFFF" />
-          <Text style={styles.analyzeText}>Analyzing...</Text>
-        </View>
+          <AppText style={styles.analyzeText}>Analyzing...</AppText>
+        </AppView>
       )}
 
       {/* Bottom Controls - Scrollable Results */}
       <ScrollView style={[styles.controlsContainer, { backgroundColor: `${colors.primary}F2` }]} showsVerticalScrollIndicator={false}>
         {/* Status Indicator */}
-        <View style={styles.statusSection}>
+        <AppView style={styles.statusSection}>
           {isActive ? (
-            <View style={[styles.statusBadge, { backgroundColor: colors.danger + '26' }]}>
-              <View style={[styles.statusDot, { backgroundColor: colors.danger }]} />
-              <Text style={[styles.statusText, { color: colors.danger }]}>LIVE</Text>
-            </View>
+            <AppView style={[styles.statusBadge, { backgroundColor: colors.danger + '26' }]}>
+              <AppView style={[styles.statusDot, { backgroundColor: colors.danger }]} />
+              <AppText style={[styles.statusText, { color: colors.danger }]}>LIVE</AppText>
+            </AppView>
           ) : (
-            <View style={[styles.statusBadge, { backgroundColor: colors.primaryLight + '26' }]}>
-              <View style={[styles.statusDot, { backgroundColor: colors.primaryLight }]} />
-              <Text style={[styles.statusText, { color: colors.primaryLight }]}>Ready for real-time analysis</Text>
-            </View>
+            <AppView style={[styles.statusBadge, { backgroundColor: colors.primaryLight + '26' }]}>
+              <AppView style={[styles.statusDot, { backgroundColor: colors.primaryLight }]} />
+              <AppText style={[styles.statusText, { color: colors.primaryLight }]}>Ready for real-time analysis</AppText>
+            </AppView>
           )}
           {!isActive && (
-            <Text style={styles.instructionText}>Place camera on the peppercorn before clicking start</Text>
+            <AppText style={styles.instructionText}>Place camera on the peppercorn before clicking start</AppText>
           )}
-        </View>
+        </AppView>
 
         {/* Results Display */}
         {result && (
-          <View style={styles.resultsSection} {...resultsPanResponder.panHandlers}>
-            <TouchableOpacity
+          <AppView style={styles.resultsSection} {...resultsPanResponder.panHandlers}>
+            <AppTouchableOpacity
               style={styles.resultsToggle}
               onPress={() => setShowResults((prev) => !prev)}
               activeOpacity={0.8}
             >
-              <Text style={styles.resultsToggleText}>Results</Text>
+              <AppText style={styles.resultsToggleText}>Results</AppText>
               <Feather name={showResults ? 'chevron-down' : 'chevron-up'} size={18} color="#FFFFFF" />
-            </TouchableOpacity>
+            </AppTouchableOpacity>
 
             {showResults && (
               <>
                 {/* Ripeness - Always shown when detected */}
                 {result.ripeness && (
-                  <View style={[styles.resultCard, { backgroundColor: colors.primaryLight + '20', borderLeftColor: colors.primaryLight }]}>
-                    <View style={styles.resultCardHeader}>
-                      <Text style={[styles.resultCardTitle, { color: colors.primaryLight }]}>RIPENESS</Text>
-                    </View>
-                    <Text style={[styles.resultCardValue, { color: colors.primaryLight }]}>
+                  <AppView style={[styles.resultCard, { backgroundColor: colors.primaryLight + '20', borderLeftColor: colors.primaryLight }]}>
+                    <AppView style={styles.resultCardHeader}>
+                      <AppText style={[styles.resultCardTitle, { color: colors.primaryLight }]}>RIPENESS</AppText>
+                    </AppView>
+                    <AppText style={[styles.resultCardValue, { color: colors.primaryLight }]}>
                       {result.ripeness}{result.ripeness_percentage ? ` (${result.ripeness_percentage}%)` : ''}
-                    </Text>
-                    <Text style={[styles.resultCardSubText, { color: colors.textLight }]}>
+                    </AppText>
+                    <AppText style={[styles.resultCardSubText, { color: colors.textLight }]}>
                       Confidence: {Math.round(result.confidence)}%
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 )}
 
                 {/* Health Status - Show loading if not yet detected */}
-                <View style={[styles.resultCard, { backgroundColor: '#2196F3' + '20', borderLeftColor: '#2196F3' }]}>
-                  <View style={styles.resultCardHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Text style={[styles.resultCardTitle, { color: '#2196F3' }]}>HEALTH CLASS</Text>
+                <AppView style={[styles.resultCard, { backgroundColor: '#2196F3' + '20', borderLeftColor: '#2196F3' }]}>
+                  <AppView style={styles.resultCardHeader}>
+                    <AppView style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <AppText style={[styles.resultCardTitle, { color: '#2196F3' }]}>HEALTH CLASS</AppText>
                       {!result.health_class && isActive && (
                         <ActivityIndicator size="small" color="#2196F3" style={{ marginLeft: 8 }} />
                       )}
-                    </View>
-                  </View>
+                    </AppView>
+                  </AppView>
                   {result.health_class ? (
                     <>
-                      <Text style={[styles.resultCardValue, { color: '#2196F3' }]}>
+                      <AppText style={[styles.resultCardValue, { color: '#2196F3' }]}>
                         Class {result.health_class} ({result.health_percentage}%)
-                      </Text>
-                      <Text style={[styles.resultCardSubText, { color: colors.textLight }]}>
+                      </AppText>
+                      <AppText style={[styles.resultCardSubText, { color: colors.textLight }]}>
                         Health Score: {result.health_percentage}%
-                      </Text>
+                      </AppText>
                     </>
                   ) : (
-                    <Text style={[styles.resultCardSubText, { color: colors.textLight, fontStyle: 'italic' }]}>
+                    <AppText style={[styles.resultCardSubText, { color: colors.textLight, fontStyle: 'italic' }]}>
                       Analyzing health status...
-                    </Text>
+                    </AppText>
                   )}
-                </View>
+                </AppView>
 
                 {(() => {
                   const advice = getDetectionAdvice(result);
@@ -780,74 +785,74 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
                   const isRotten = result?.ripeness?.toLowerCase() === 'rotten';
                   const classInfo = getClassRipenessFromPercentage(result?.ripeness_percentage);
                   return (
-                    <View style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '12' }]}>
-                      <View style={styles.adviceHeader}>
-                        <View style={[styles.adviceBadge, { backgroundColor: accent + '26' }]}>
+                    <AppView style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '12' }]}>
+                      <AppView style={styles.adviceHeader}>
+                        <AppView style={[styles.adviceBadge, { backgroundColor: accent + '26' }]}>
                           <MaterialCommunityIcons name="clipboard-text" size={18} color={accent} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.adviceTitle, { color: '#FFFFFF' }]}>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.adviceTitle, { color: '#FFFFFF' }]}>
                             Analyzation Advice
-                          </Text>
-                          <Text style={[styles.adviceGrade, { color: accent }]}>
+                          </AppText>
+                          <AppText style={[styles.adviceGrade, { color: accent }]}>
                             {advice.gradeLabel}
-                          </Text>
+                          </AppText>
                           {isRotten ? (
-                            <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                            <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                               Class: Rotten
-                            </Text>
+                            </AppText>
                           ) : classInfo ? (
-                            <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                            <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                               {`Class ${classInfo.letter}: ${classInfo.label}`}
-                            </Text>
+                            </AppText>
                           ) : null}
-                        </View>
-                      </View>
+                        </AppView>
+                      </AppView>
                       {advice.tips.map((tip, index) => (
-                        <View key={`${tip.label}-${index}`} style={styles.adviceItem}>
-                          <View style={[styles.adviceDot, { backgroundColor: accent }]} />
-                          <View style={{ flex: 1 }}>
-                            <Text style={[styles.adviceLabel, { color: '#FFFFFF' }]}>
+                        <AppView key={`${tip.label}-${index}`} style={styles.adviceItem}>
+                          <AppView style={[styles.adviceDot, { backgroundColor: accent }]} />
+                          <AppView style={{ flex: 1 }}>
+                            <AppText style={[styles.adviceLabel, { color: '#FFFFFF' }]}>
                               {tip.label}
-                            </Text>
-                            <Text style={[styles.adviceText, { color: colors.textLight }]}>
+                            </AppText>
+                            <AppText style={[styles.adviceText, { color: colors.textLight }]}>
                               {tip.text}
-                            </Text>
-                          </View>
-                        </View>
+                            </AppText>
+                          </AppView>
+                        </AppView>
                       ))}
-                    </View>
+                    </AppView>
                   );
                 })()}
               </>
             )}
-          </View>
+          </AppView>
         )}
-        
+
         {/* Control Buttons */}
-        <View style={styles.buttonContainer}>
+        <AppView style={styles.buttonContainer}>
           {isActive ? (
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[styles.controlButton, { backgroundColor: colors.danger }]}
               onPress={stopRealTimeAnalysis}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+              <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                 <Feather name="square" size={20} color="#FFFFFF" />
-                <Text style={styles.controlButtonText}>Stop Analysis</Text>
-              </View>
-            </TouchableOpacity>
+                <AppText style={styles.controlButtonText}>Stop Analysis</AppText>
+              </AppView>
+            </AppTouchableOpacity>
           ) : (
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[styles.controlButton, { backgroundColor: colors.primaryLight }]}
               onPress={startRealTimeAnalysis}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+              <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                 <Feather name="play-circle" size={20} color="#FFFFFF" />
-                <Text style={styles.controlButtonText}>Start Analysis</Text>
-              </View>
-            </TouchableOpacity>
+                <AppText style={styles.controlButtonText}>Start Analysis</AppText>
+              </AppView>
+            </AppTouchableOpacity>
           )}
-        </View>
+        </AppView>
       </ScrollView>
 
       {/* Result Confirmation Modal */}
@@ -858,10 +863,10 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
           animationType="slide"
           onRequestClose={handleCancelResult}
         >
-          <View style={styles.modalOverlay}>
+          <AppView style={styles.modalOverlay}>
             <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
               {/* Modal Header */}
-              <View style={[styles.resultModalHeader, { backgroundColor: ripenessColors[modalResult.ripeness] + '20' }]}>
+              <AppView style={[styles.resultModalHeader, { backgroundColor: ripenessColors[modalResult.ripeness] + '20' }]}>
                 <MaterialCommunityIcons
                   name={
                     modalResult.ripeness === 'Ripe'
@@ -874,40 +879,40 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
                   color={ripenessColors[modalResult.ripeness]}
                   style={styles.resultModalIcon}
                 />
-                <Text style={[styles.resultModalTitle, { color: ripenessColors[modalResult.ripeness] }]}>
+                <AppText style={[styles.resultModalTitle, { color: ripenessColors[modalResult.ripeness] }]}>
                   {modalResult.ripeness}
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
               {/* Details */}
-              <View style={styles.resultModalDetails}>
-                <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel]}>Ripeness:</Text>
-                  <Text style={[styles.detailValue]}>
+              <AppView style={styles.resultModalDetails}>
+                <AppView style={styles.detailRow}>
+                  <AppText style={[styles.detailLabel]}>Ripeness:</AppText>
+                  <AppText style={[styles.detailValue]}>
                     {modalResult.ripeness_percentage}%
-                  </Text>
-                </View>
-                <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel]}>Health Class:</Text>
-                  <Text style={[styles.detailValue]}>
+                  </AppText>
+                </AppView>
+                <AppView style={styles.detailRow}>
+                  <AppText style={[styles.detailLabel]}>Health Class:</AppText>
+                  <AppText style={[styles.detailValue]}>
                     {modalResult.health_class ? `Class ${modalResult.health_class} (${modalResult.health_percentage}%)` : 'Unknown'}
-                  </Text>
-                </View>
-                <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel]}>Confidence:</Text>
-                  <Text style={[styles.detailValue]}>
+                  </AppText>
+                </AppView>
+                <AppView style={styles.detailRow}>
+                  <AppText style={[styles.detailLabel]}>Confidence:</AppText>
+                  <AppText style={[styles.detailValue]}>
                     {modalResult.confidence}%
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
               {modalResult.market_grade && (
-                  <View style={styles.detailRow}>
-                    <Text style={[styles.detailLabel]}>Market Grade:</Text>
-                    <Text style={[styles.detailValue]}>
+                  <AppView style={styles.detailRow}>
+                    <AppText style={[styles.detailLabel]}>Market Grade:</AppText>
+                    <AppText style={[styles.detailValue]}>
                       {modalResult.market_grade}
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 )}
-              </View>
+              </AppView>
 
               {(() => {
                 const advice = getDetectionAdvice(modalResult);
@@ -922,57 +927,57 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
                 const isRotten = modalResult?.ripeness?.toLowerCase() === 'rotten';
                 const classInfo = getClassRipenessFromPercentage(modalResult?.ripeness_percentage);
                 return (
-                  <View style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '12', marginHorizontal: 16, marginBottom: 20 }]}>
-                    <View style={styles.adviceHeader}>
-                      <View style={[styles.adviceBadge, { backgroundColor: accent + '26' }]}>
+                  <AppView style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '12', marginHorizontal: 16, marginBottom: 20 }]}>
+                    <AppView style={styles.adviceHeader}>
+                      <AppView style={[styles.adviceBadge, { backgroundColor: accent + '26' }]}>
                         <MaterialCommunityIcons name="clipboard-text" size={18} color={accent} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.adviceTitle, { color: '#FFFFFF' }]}>
+                      </AppView>
+                      <AppView style={{ flex: 1 }}>
+                        <AppText style={[styles.adviceTitle, { color: '#FFFFFF' }]}>
                           Analyzation Advice
-                        </Text>
-                        <Text style={[styles.adviceGrade, { color: accent }]}>
+                        </AppText>
+                        <AppText style={[styles.adviceGrade, { color: accent }]}>
                           {advice.gradeLabel}
-                        </Text>
+                        </AppText>
                         {isRotten ? (
-                          <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                          <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                             Class: Rotten
-                          </Text>
+                          </AppText>
                         ) : classInfo ? (
-                          <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                          <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                             {`Class ${classInfo.letter}: ${classInfo.label}`}
-                          </Text>
+                          </AppText>
                         ) : null}
-                      </View>
-                    </View>
+                      </AppView>
+                    </AppView>
                     {advice.tips.map((tip, index) => (
-                      <View key={`${tip.label}-${index}`} style={styles.adviceItem}>
-                        <View style={[styles.adviceDot, { backgroundColor: accent }]} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.adviceLabel, { color: '#FFFFFF' }]}>
+                      <AppView key={`${tip.label}-${index}`} style={styles.adviceItem}>
+                        <AppView style={[styles.adviceDot, { backgroundColor: accent }]} />
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.adviceLabel, { color: '#FFFFFF' }]}>
                             {tip.label}
-                          </Text>
-                          <Text style={[styles.adviceText, { color: colors.textLight }]}>
+                          </AppText>
+                          <AppText style={[styles.adviceText, { color: colors.textLight }]}>
                             {tip.text}
-                          </Text>
-                        </View>
-                      </View>
+                          </AppText>
+                        </AppView>
+                      </AppView>
                     ))}
-                  </View>
+                  </AppView>
                 );
               })()}
 
               {/* Action Buttons */}
-              <View style={styles.resultModalButtons}>
-                <TouchableOpacity
+              <AppView style={styles.resultModalButtons}>
+                <AppTouchableOpacity
                   style={[styles.modalButton, { backgroundColor: '#E2554D20', borderColor: '#E2554D', borderWidth: 1.5 }]}
                   onPress={handleCancelResult}
                 >
                   <Feather name="x" size={20} color="#E2554D" />
-                  <Text style={[styles.modalButtonText, { color: '#E2554D' }]}>Cancel</Text>
-                </TouchableOpacity>
+                  <AppText style={[styles.modalButtonText, { color: '#E2554D' }]}>Cancel</AppText>
+                </AppTouchableOpacity>
 
-                <TouchableOpacity
+                <AppTouchableOpacity
                   style={[styles.modalButton, { backgroundColor: '#2BB673' }]}
                   onPress={handleSaveResult}
                   disabled={saving}
@@ -982,18 +987,18 @@ export default function RealtimeBungaAnalyzer({ navigation }) {
                   ) : (
                     <Feather name="check" size={20} color="#FFFFFF" />
                   )}
-                  <Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>
+                  <AppText style={[styles.modalButtonText, { color: '#FFFFFF' }]}>
                     {saving ? 'Saving...' : 'Save Result'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+                  </AppText>
+                </AppTouchableOpacity>
+              </AppView>
 
-              <View style={{ height: 20 }} />
+              <AppView style={{ height: 20 }} />
             </ScrollView>
-          </View>
+          </AppView>
         </Modal>
       )}
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

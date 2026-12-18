@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -137,7 +142,7 @@ export default function BungaRipenessScreen({ navigation }) {
   // Market grading logic
   const getMarketGrade = (ripeness, healthClass) => {
     if (!ripeness) return null;
-    
+
     // Check for Reject - Rotten
     if (ripeness.toLowerCase() === 'rotten') {
       return {
@@ -219,7 +224,7 @@ export default function BungaRipenessScreen({ navigation }) {
       icon: '📦',
       color: '#F2A93B',
       title: 'Commercial Grade',
-      description: ripeness === 'Ripe' 
+      description: ripeness === 'Ripe'
         ? 'Ripe with maximum taste profile but lower health quality. Ready to dry but quality is reduced due to health issues.'
         : 'Ready to dry but taste and spice profile is lacking. Lower quality for commercial use. Consider additional ripening for better results.',
       actions: [
@@ -438,7 +443,7 @@ export default function BungaRipenessScreen({ navigation }) {
     try {
       // Request camera roll/media library permission
       const mediaPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
+
       if (mediaPermission.status !== 'granted') {
         setError('❌ Photo library permission required.\n\nGo to Settings > PiperSmart > Photos');
         return;
@@ -668,9 +673,9 @@ export default function BungaRipenessScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-      
+    <AppSafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="light-content" backgroundColor={colors.primary} />
+
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -682,8 +687,8 @@ export default function BungaRipenessScreen({ navigation }) {
       />
 
       {/* Mode Selector */}
-      <View style={styles.modeSelector}>
-        <TouchableOpacity
+      <AppView style={styles.modeSelector}>
+        <AppTouchableOpacity
           style={[styles.modeButton, analysisMode === 'standard' && styles.modeButtonActive]}
           onPress={() => {
             setAnalysisMode('standard');
@@ -691,81 +696,81 @@ export default function BungaRipenessScreen({ navigation }) {
             setError(null);
           }}
         >
-          <MaterialCommunityIcons 
-            name="upload" 
-            size={18} 
-            color={analysisMode === 'standard' ? colors.primary : colors.textLight} 
+          <MaterialCommunityIcons
+            name="upload"
+            size={18}
+            color={analysisMode === 'standard' ? colors.primary : colors.textLight}
           />
-          <Text style={[styles.modeButtonText, analysisMode === 'standard' && styles.modeButtonTextActive]}>
+          <AppText style={[styles.modeButtonText, analysisMode === 'standard' && styles.modeButtonTextActive]}>
             Standard
-          </Text>
-        </TouchableOpacity>
+          </AppText>
+        </AppTouchableOpacity>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={[styles.modeButton, analysisMode === 'realtime' && styles.modeButtonActive]}
           onPress={() => setAnalysisMode('realtime')}
         >
-          <MaterialCommunityIcons 
-            name="video" 
-            size={18} 
-            color={analysisMode === 'realtime' ? colors.primary : colors.textLight} 
+          <MaterialCommunityIcons
+            name="video"
+            size={18}
+            color={analysisMode === 'realtime' ? colors.primary : colors.textLight}
           />
-          <Text style={[styles.modeButtonText, analysisMode === 'realtime' && styles.modeButtonTextActive]}>
+          <AppText style={[styles.modeButtonText, analysisMode === 'realtime' && styles.modeButtonTextActive]}>
             Real-time
-          </Text>
-        </TouchableOpacity>
-      </View>
+          </AppText>
+        </AppTouchableOpacity>
+      </AppView>
 
-      <ScrollView 
+      <ScrollView
         ref={scrollViewRef}
         style={styles.content}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
       >
-        <View style={styles.heroWrap}>
-          <View style={styles.heroGlow} />
-          <View style={styles.heroRing} />
-          <View style={[styles.headerSection, { backgroundColor: colors.primary }]}>
-            <Image 
-              source={require('../../../../picsbl/logowalangbg.png')} 
+        <AppView style={styles.heroWrap}>
+          <AppView style={styles.heroGlow} />
+          <AppView style={styles.heroRing} />
+          <AppView style={[styles.headerSection, { backgroundColor: colors.primary }]}>
+            <Image
+              source={require('../../../../picsbl/logowalangbg.png')}
               style={styles.logoImage}
             />
-            <Text style={styles.headerTitle}>PepperCorn Analysis</Text>
-            <Text style={styles.headerSubtitle}>
+            <AppText style={styles.headerTitle}>PepperCorn Analysis</AppText>
+            <AppText style={styles.headerSubtitle}>
               Analyze the ripeness of your black pepper bunches for optimal harvest timing
-            </Text>
-          </View>
-        </View>
+            </AppText>
+          </AppView>
+        </AppView>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionKicker}>Step 1</Text>
-          <Text style={styles.sectionTitle}>Upload Peppercorn Image</Text>
-        </View>
+        <AppView style={styles.sectionHeader}>
+          <AppText style={styles.sectionKicker}>Step 1</AppText>
+          <AppText style={styles.sectionTitle}>Upload Peppercorn Image</AppText>
+        </AppView>
 
         {/* Image Selection Section */}
-        <View style={[styles.imageSection, { borderColor: colors.border }]}>
+        <AppView style={[styles.imageSection, { borderColor: colors.border }]}>
           {cameraOpen ? (
             <>
-              <View style={styles.imageContainer}>
+              <AppView style={styles.imageContainer}>
                 <CameraView
                   ref={cameraRef}
                   style={styles.cameraPreview}
                   facing="back"
                 />
-              </View>
-              <TouchableOpacity
+              </AppView>
+              <AppTouchableOpacity
                 style={[styles.captureButton, { backgroundColor: colors.primaryLight }]}
                 onPress={capturePhoto}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                   <Feather name="camera" size={20} color={colors.secondary} />
-                  <Text style={styles.captureButtonText}>Capture Photo</Text>
-                </View>
-              </TouchableOpacity>
+                  <AppText style={styles.captureButtonText}>Capture Photo</AppText>
+                </AppView>
+              </AppTouchableOpacity>
             </>
           ) : imageUri && imageUri !== '' ? (
-            <View style={{ width: '100%' }}>
-              <View style={styles.imageContainer}>
+            <AppView style={{ width: '100%' }}>
+              <AppView style={styles.imageContainer}>
                 <Image
                   source={{ uri: imageUri }}
                   style={styles.selectedImage}
@@ -785,42 +790,42 @@ export default function BungaRipenessScreen({ navigation }) {
                     colors={colors}
                   />
                 )}
-              </View>
-              <TouchableOpacity
+              </AppView>
+              <AppTouchableOpacity
                 style={[styles.clearButton, { backgroundColor: colors.danger }]}
                 onPress={handleClearImage}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                   <Feather name="x" size={20} color={colors.secondary} />
-                  <Text style={styles.clearButtonText}>Clear Image</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+                  <AppText style={styles.clearButtonText}>Clear Image</AppText>
+                </AppView>
+              </AppTouchableOpacity>
+            </AppView>
           ) : (
-            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <AppView style={{ alignItems: 'center', justifyContent: 'center' }}>
               <MaterialCommunityIcons
                 name="image-plus"
                 size={48}
                 color={colors.textLight}
               />
-              <Text style={[styles.placeholderText, { color: colors.textLight }]}>
+              <AppText style={[styles.placeholderText, { color: colors.textLight }]}>
                 No image selected
-              </Text>
-              <Text style={[styles.placeholderSubtext, { color: colors.textLight }]}>
+              </AppText>
+              <AppText style={[styles.placeholderSubtext, { color: colors.textLight }]}>
                 Select an image of your black pepper peppercorn
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
           )}
-        </View>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionKicker}>Step 2</Text>
-          <Text style={styles.sectionTitle}>Run Analysis</Text>
-        </View>
+        </AppView>
+        <AppView style={styles.sectionHeader}>
+          <AppText style={styles.sectionKicker}>Step 2</AppText>
+          <AppText style={styles.sectionTitle}>Run Analysis</AppText>
+        </AppView>
 
         {/* Action Buttons */}
-        <View style={styles.buttonRow}>
-          <TouchableOpacity 
-            style={[styles.actionButton, { 
+        <AppView style={styles.buttonRow}>
+          <AppTouchableOpacity
+            style={[styles.actionButton, {
               backgroundColor: colors.primaryDark,
               flex: 1,
               marginRight: 8
@@ -828,14 +833,14 @@ export default function BungaRipenessScreen({ navigation }) {
             onPress={cameraOpen ? closeCamera : openCamera}
             disabled={analyzing}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Feather name={cameraOpen ? "x" : "camera"} size={20} color={colors.secondary} />
-              <Text style={styles.actionButtonText}>{cameraOpen ? "Close Camera" : "Open Camera"}</Text>
-            </View>
-          </TouchableOpacity>
+              <AppText style={styles.actionButtonText}>{cameraOpen ? "Close Camera" : "Open Camera"}</AppText>
+            </AppView>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity 
-            style={[styles.actionButton, { 
+          <AppTouchableOpacity
+            style={[styles.actionButton, {
               backgroundColor: colors.primary,
               flex: 1,
               marginLeft: 8,
@@ -844,15 +849,15 @@ export default function BungaRipenessScreen({ navigation }) {
             onPress={pickImageFromGallery}
             disabled={analyzing || cameraOpen}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Feather name="image" size={20} color={colors.secondary} />
-              <Text style={styles.actionButtonText}>Gallery</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+              <AppText style={styles.actionButtonText}>Gallery</AppText>
+            </AppView>
+          </AppTouchableOpacity>
+        </AppView>
         {/* Analyze Button */}
-        <TouchableOpacity 
-          style={[styles.analyzeButton, { 
+        <AppTouchableOpacity
+          style={[styles.analyzeButton, {
             backgroundColor: colors.primaryLight,
             opacity: imageUri && !analyzing ? 1 : 0.6
           }]}
@@ -860,86 +865,86 @@ export default function BungaRipenessScreen({ navigation }) {
           disabled={!imageUri || analyzing}
         >
           {analyzing ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <ActivityIndicator size="small" color={colors.secondary} />
-              <Text style={styles.analyzeButtonText}>
+              <AppText style={styles.analyzeButtonText}>
                 {preparingImage ? 'Optimizing image...' : 'Analyzing...'}
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
           ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Feather name="zap" size={20} color={colors.secondary} />
-              <Text style={styles.analyzeButtonText}>Analyze Ripeness</Text>
-            </View>
+              <AppText style={styles.analyzeButtonText}>Analyze Ripeness</AppText>
+            </AppView>
           )}
-        </TouchableOpacity>
-        <TouchableOpacity
+        </AppTouchableOpacity>
+        <AppTouchableOpacity
           accessibilityRole="button"
           style={[styles.actionButton, { backgroundColor: colors.primaryDark, marginBottom: 20 }]}
           onPress={() => navigation.navigate('BoundingBoxTest')}
         >
           <Feather name="maximize" size={20} color={colors.secondary} />
-          <Text style={styles.actionButtonText}>Open Bounding Box Test</Text>
-        </TouchableOpacity>
+          <AppText style={styles.actionButtonText}>Open Bounding Box Test</AppText>
+        </AppTouchableOpacity>
 
         {noBungaMessage && !error && (
-          <View style={[styles.infoBox, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <AppView style={[styles.infoBox, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Feather name="info" size={20} color={colors.accent} />
-              <Text style={[styles.infoText, { color: colors.text }]}>
+              <AppText style={[styles.infoText, { color: colors.text }]}>
                 {noBungaMessage}
-              </Text>
-            </View>
-          </View>
+              </AppText>
+            </AppView>
+          </AppView>
         )}
 
         {/* Error Display */}
         {error && (
-          <View style={[styles.errorBox, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <AppView style={[styles.errorBox, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
+            <AppView style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Feather name="alert-circle" size={20} color={colors.danger} />
-              <Text style={[styles.errorText, { color: colors.danger }]}>
+              <AppText style={[styles.errorText, { color: colors.danger }]}>
                 {error}
-              </Text>
-            </View>
-          </View>
+              </AppText>
+            </AppView>
+          </AppView>
         )}
 
         {/* Results Section */}
         {result && (
-          <View
+          <AppView
             style={[styles.resultSection, { borderColor: colors.border }]}
             onLayout={(event) => {
               resultSectionY.current = event.nativeEvent.layout.y;
             }}
           >
-            <View style={[styles.resultAccent, { backgroundColor: colors.accent }]} />
+            <AppView style={[styles.resultAccent, { backgroundColor: colors.accent }]} />
             {/* Not a Black Pepper Warning */}
             {result.is_black_pepper === false && (
-              <View style={[styles.warningBox, { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}>
-                <View style={{ flexDirection: 'row' }}>
+              <AppView style={[styles.warningBox, { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}>
+                <AppView style={{ flexDirection: 'row' }}>
                   <Feather name="alert-triangle" size={24} color={colors.danger} />
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text style={[styles.warningTitle, { color: colors.danger }]}>
+                  <AppView style={{ flex: 1, marginLeft: 12 }}>
+                    <AppText style={[styles.warningTitle, { color: colors.danger }]}>
                       Invalid Image
-                    </Text>
-                    <Text style={[styles.warningText, { color: colors.text }]}>
+                    </AppText>
+                    <AppText style={[styles.warningText, { color: colors.text }]}>
                       {result.error || 'This does not appear to be a black pepper bunga.'}
-                    </Text>
-                    <Text style={[styles.warningSubtext, { color: colors.textLight }]}>
+                    </AppText>
+                    <AppText style={[styles.warningSubtext, { color: colors.textLight }]}>
                       {result.message || 'Please take a clear photo of a black pepper bunch and try again.'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
+                    </AppText>
+                  </AppView>
+                </AppView>
+              </AppView>
             )}
 
             {/* Normal Results Display (only if valid pepper) */}
             {result.is_black_pepper !== false && (
               <>
-                <View style={styles.resultHeader}>
-                  <View style={styles.resultTitleRow}>
-                    <View
+                <AppView style={styles.resultHeader}>
+                  <AppView style={styles.resultTitleRow}>
+                    <AppView
                       style={[
                         styles.resultBadge,
                         {
@@ -953,69 +958,69 @@ export default function BungaRipenessScreen({ navigation }) {
                         size={18}
                         color={ripenessRecommendations[result.ripeness]?.color || colors.textLight}
                       />
-                    </View>
-                    <Text style={styles.resultPrediction}>
+                    </AppView>
+                    <AppText style={styles.resultPrediction}>
                       {result.ripeness || 'Unknown'}
-                    </Text>
-                  </View>
-                </View>
+                    </AppText>
+                  </AppView>
+                </AppView>
 
                 {historyWarning && (
-                  <View style={{ backgroundColor: '#FFF7ED', borderRadius: 10, padding: 12, marginBottom: 12 }}>
-                    <Text style={{ color: '#9A6700', fontSize: 13, fontWeight: '600' }}>
+                  <AppView style={{ backgroundColor: '#FFF7ED', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+                    <AppText style={{ color: '#9A6700', fontSize: 13, fontWeight: '600' }}>
                       {historyWarning}
-                    </Text>
+                    </AppText>
                     {!user && (
-                      <TouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginTop: 8 }}>
-                        <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '700' }}>Log in to save</Text>
-                      </TouchableOpacity>
+                      <AppTouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginTop: 8 }}>
+                        <AppText style={{ color: colors.primary, fontSize: 13, fontWeight: '700' }}>Log in to save</AppText>
+                      </AppTouchableOpacity>
                     )}
-                  </View>
+                  </AppView>
                 )}
-                
+
                 {result.ripeness && result.ripeness.toLowerCase() !== 'rotten' && (
-                  <View>
+                  <AppView>
                     {(() => {
                       return (
-                        <View>
-                          <Text style={[styles.resultPrediction, { fontSize: 14, marginTop: 6, color: colors.textLight }]}>
+                        <AppView>
+                          <AppText style={[styles.resultPrediction, { fontSize: 14, marginTop: 6, color: colors.textLight }]}>
                             {result.ripeness_percentage ? `Ripeness ${result.ripeness_percentage}%` : `Ripeness: ${result.ripeness}`}
-                          </Text>
+                          </AppText>
                           {result.health_percentage && result.health_percentage > 0 && (
-                            <Text style={[styles.resultPrediction, { fontSize: 14, marginTop: 4, color: colors.textLight }]}>
+                            <AppText style={[styles.resultPrediction, { fontSize: 14, marginTop: 4, color: colors.textLight }]}>
                               Health {result.health_percentage}%
-                            </Text>
+                            </AppText>
                           )}
-                        </View>
+                        </AppView>
                       );
                     })()}
-                  </View>
+                  </AppView>
                 )}
 
                 {/* Confidence Score */}
                 {result.confidence && !result.ripeness?.toLowerCase().includes('rotten') && (
-                  <View style={[styles.confidenceBox, { backgroundColor: colors.background }]}>
-                    <Text style={[styles.confidenceLabel, { color: colors.textLight }]}>
+                  <AppView style={[styles.confidenceBox, { backgroundColor: colors.background }]}>
+                    <AppText style={[styles.confidenceLabel, { color: colors.textLight }]}>
                       Detection Confidence
-                    </Text>
-                    <View style={styles.confidenceBar}>
-                      <View 
+                    </AppText>
+                    <AppView style={styles.confidenceBar}>
+                      <AppView
                         style={[
                           styles.confidenceBarFill,
-                          { 
+                          {
                             width: `${result.confidence}%`,
-                            backgroundColor: 
-                              result.confidence > 80 ? colors.success : 
-                              result.confidence > 60 ? colors.warning : 
+                            backgroundColor:
+                              result.confidence > 80 ? colors.success :
+                              result.confidence > 60 ? colors.warning :
                               colors.danger
                           }
                         ]}
                       />
-                    </View>
-                    <Text style={[styles.confidenceValue, { color: colors.text }]}>
+                    </AppView>
+                    <AppText style={[styles.confidenceValue, { color: colors.text }]}>
                       {Math.round(result.confidence)}%
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 )}
 
                 {/* Market Grading Card */}
@@ -1023,59 +1028,59 @@ export default function BungaRipenessScreen({ navigation }) {
                   const marketGrade = getMarketGrade(result.ripeness, result.health_class);
                   if (!marketGrade) return null;
                   return (
-                    <View style={[styles.gradeBox, { backgroundColor: marketGrade.color + '12', borderColor: marketGrade.color }]}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <View style={[styles.resultBadge, { backgroundColor: marketGrade.color + '24', marginRight: 12 }]}>
+                    <AppView style={[styles.gradeBox, { backgroundColor: marketGrade.color + '12', borderColor: marketGrade.color }]}>
+                      <AppView style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <AppView style={[styles.resultBadge, { backgroundColor: marketGrade.color + '24', marginRight: 12 }]}>
                           <MaterialCommunityIcons
                             name={gradeIconMap[marketGrade.grade] || 'information'}
                             size={20}
                             color={marketGrade.color}
                           />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.gradeTitle, { color: marketGrade.color }]}>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.gradeTitle, { color: marketGrade.color }]}>
                             {marketGrade.grade}
-                          </Text>
-                          <Text style={[styles.gradeSubtitle, { color: colors.text }]}>
+                          </AppText>
+                          <AppText style={[styles.gradeSubtitle, { color: colors.text }]}>
                             {marketGrade.title}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text style={[styles.gradeDesc, { color: colors.textLight, marginTop: 12 }]}>
+                          </AppText>
+                        </AppView>
+                      </AppView>
+                      <AppText style={[styles.gradeDesc, { color: colors.textLight, marginTop: 12 }]}>
                         {marketGrade.description}
-                      </Text>
-                    </View>
+                      </AppText>
+                    </AppView>
                   );
                 })()}
 
                 {/* Recommendation */}
                 {ripenessRecommendations[result.ripeness] && (
-                  <View style={styles.recommendationBox}>
-                    <Text style={[styles.recommendationTitle, { 
-                      color: ripenessRecommendations[result.ripeness].color 
+                  <AppView style={styles.recommendationBox}>
+                    <AppText style={[styles.recommendationTitle, {
+                      color: ripenessRecommendations[result.ripeness].color
                     }]}>
                       {ripenessRecommendations[result.ripeness].title}
-                    </Text>
-                    
-                    <Text style={[styles.recommendationDesc, { color: colors.textLight }]}>
-                      {ripenessRecommendations[result.ripeness].description}
-                    </Text>
+                    </AppText>
 
-                    <Text style={[styles.actionsTitle, { color: colors.text }]}>
+                    <AppText style={[styles.recommendationDesc, { color: colors.textLight }]}>
+                      {ripenessRecommendations[result.ripeness].description}
+                    </AppText>
+
+                    <AppText style={[styles.actionsTitle, { color: colors.text }]}>
                       Recommended Actions:
-                    </Text>
-                    
+                    </AppText>
+
                     {ripenessRecommendations[result.ripeness].actions.map((action, index) => (
-                      <View key={index} style={styles.actionItem}>
-                        <View style={[styles.actionDot, { 
-                          backgroundColor: ripenessRecommendations[result.ripeness].color 
+                      <AppView key={index} style={styles.actionItem}>
+                        <AppView style={[styles.actionDot, {
+                          backgroundColor: ripenessRecommendations[result.ripeness].color
                         }]} />
-                        <Text style={[styles.actionText, { color: colors.text }]}>
+                        <AppText style={[styles.actionText, { color: colors.text }]}>
                           {action}
-                        </Text>
-                      </View>
+                        </AppText>
+                      </AppView>
                     ))}
-                  </View>
+                  </AppView>
                 )}
 
                 {/* Detection Advice */}
@@ -1090,121 +1095,121 @@ export default function BungaRipenessScreen({ navigation }) {
                   };
                   const accent = gradeColors[advice.gradeKey] || colors.primary;
                   return (
-                    <View style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '10' }]}>
-                      <View style={styles.adviceHeader}>
-                        <View style={[styles.adviceBadge, { backgroundColor: accent + '22' }]}>
+                    <AppView style={[styles.adviceCard, { borderColor: accent, backgroundColor: accent + '10' }]}>
+                      <AppView style={styles.adviceHeader}>
+                        <AppView style={[styles.adviceBadge, { backgroundColor: accent + '22' }]}>
                           <MaterialCommunityIcons name="clipboard-text" size={18} color={accent} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.adviceTitle, { color: colors.text }]}>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.adviceTitle, { color: colors.text }]}>
                             Analyzation Advice
-                          </Text>
-                          <Text style={[styles.adviceGrade, { color: accent }]}>
+                          </AppText>
+                          <AppText style={[styles.adviceGrade, { color: accent }]}>
                             {advice.gradeLabel}
-                          </Text>
+                          </AppText>
                           {(() => {
                             const isRotten = result?.ripeness?.toLowerCase() === 'rotten';
                             if (isRotten) {
                               return (
-                                <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                                <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                                   Class: Rotten
-                                </Text>
+                                </AppText>
                               );
                             }
                             const classInfo = getClassRipenessFromPercentage(result?.ripeness_percentage);
                             if (!classInfo) return null;
                             return (
-                              <Text style={[styles.adviceStatus, { color: colors.textLight }]}>
+                              <AppText style={[styles.adviceStatus, { color: colors.textLight }]}>
                                 {`Class ${classInfo.letter}: ${classInfo.label}`}
-                              </Text>
+                              </AppText>
                             );
                           })()}
-                        </View>
-                      </View>
+                        </AppView>
+                      </AppView>
                       {advice.tips.map((tip, index) => (
-                        <View key={`${tip.label}-${index}`} style={styles.adviceItem}>
-                          <View style={[styles.adviceDot, { backgroundColor: accent }]} />
-                          <View style={{ flex: 1 }}>
-                            <Text style={[styles.adviceLabel, { color: colors.text }]}>
+                        <AppView key={`${tip.label}-${index}`} style={styles.adviceItem}>
+                          <AppView style={[styles.adviceDot, { backgroundColor: accent }]} />
+                          <AppView style={{ flex: 1 }}>
+                            <AppText style={[styles.adviceLabel, { color: colors.text }]}>
                               {tip.label}
-                            </Text>
-                            <Text style={[styles.adviceText, { color: colors.textLight }]}>
+                            </AppText>
+                            <AppText style={[styles.adviceText, { color: colors.textLight }]}>
                               {tip.text}
-                            </Text>
-                          </View>
-                        </View>
+                            </AppText>
+                          </AppView>
+                        </AppView>
                       ))}
-                    </View>
+                    </AppView>
                   );
                 })()}
 
                 {/* Additional Info */}
                 {result.additional_info && (
-                  <View style={[styles.infoBox, { backgroundColor: colors.background }]}>
+                  <AppView style={[styles.infoBox, { backgroundColor: colors.background }]}>
                     <Feather name="info" size={18} color={colors.primary} />
-                    <Text style={[styles.infoText, { color: colors.textLight }]}>
+                    <AppText style={[styles.infoText, { color: colors.textLight }]}>
                       {result.additional_info}
-                    </Text>
-                  </View>
+                    </AppText>
+                  </AppView>
                 )}
 
                 {/* Detection Info from YOLOv8 */}
                 {result.detection_info && (
-                  <View style={[styles.infoBox, { backgroundColor: colors.background }]}>
+                  <AppView style={[styles.infoBox, { backgroundColor: colors.background }]}>
                     <Feather name="target" size={18} color={colors.primary} />
-                    <View style={{ flex: 1, marginLeft: 10 }}>
-                      <Text style={[styles.infoText, { color: colors.text, fontWeight: '700', marginBottom: 6 }]}>
+                    <AppView style={{ flex: 1, marginLeft: 10 }}>
+                      <AppText style={[styles.infoText, { color: colors.text, fontWeight: '700', marginBottom: 6 }]}>
                         Detection Results
-                      </Text>
-                      <Text style={[styles.infoText, { color: colors.textLight }]}>
+                      </AppText>
+                      <AppText style={[styles.infoText, { color: colors.textLight }]}>
                         Bunches detected: {result.detection_info.detections_found}
-                      </Text>
-                      <Text style={[styles.infoText, { color: colors.textLight }]}>
+                      </AppText>
+                      <AppText style={[styles.infoText, { color: colors.textLight }]}>
                         Model confidence: {result.detection_info.yolo_confidence}%
-                      </Text>
+                      </AppText>
                       {result.detection_info.detected_classes && result.detection_info.detected_classes.length > 0 && (
-                        <Text style={[styles.infoText, { color: colors.textLight }]}>
+                        <AppText style={[styles.infoText, { color: colors.textLight }]}>
                           Classes: {result.detection_info.detected_classes.join(', ')}
-                        </Text>
+                        </AppText>
                       )}
-                    </View>
-                  </View>
+                    </AppView>
+                  </AppView>
                 )}
 
                 {/* Other Detected Objects */}
                 {/* {otherObjects && otherObjects.length > 0 && (
-                  <View style={[styles.infoBox, { backgroundColor: colors.background }]}>
+                  <AppView style={[styles.infoBox, { backgroundColor: colors.background }]}>
                     <Feather name="eye" size={18} color={colors.primary} />
-                    <View style={{ flex: 1, marginLeft: 10 }}>
-                      <Text style={[styles.infoText, { color: colors.text, fontWeight: '700', marginBottom: 8 }]}>
+                    <AppView style={{ flex: 1, marginLeft: 10 }}>
+                      <AppText style={[styles.infoText, { color: colors.text, fontWeight: '700', marginBottom: 8 }]}>
                         Other Objects Detected
-                      </Text>
+                      </AppText>
                       {otherObjects.map((obj, idx) => (
-                        <View key={idx} style={{ marginBottom: 6 }}>
-                          <Text style={[styles.infoText, { color: colors.text, fontWeight: '600' }]}>
+                        <AppView key={idx} style={{ marginBottom: 6 }}>
+                          <AppText style={[styles.infoText, { color: colors.text, fontWeight: '600' }]}>
                             {obj.class}
-                          </Text>
-                          <Text style={[styles.infoText, { color: colors.textLight, fontSize: 12 }]}>
+                          </AppText>
+                          <AppText style={[styles.infoText, { color: colors.textLight, fontSize: 12 }]}>
                             Confidence: {obj.confidence}% • Count: {obj.count}
-                          </Text>
-                        </View>
+                          </AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
+                    </AppView>
+                  </AppView>
                 )} */}
               </>
             )}
-          </View>
+          </AppView>
         )}
 
         {/* Tips Section */}
-        <View style={styles.tipsSection}>
-          <View style={styles.tipsHeader}>
+        <AppView style={styles.tipsSection}>
+          <AppView style={styles.tipsHeader}>
             <MaterialCommunityIcons name="lightbulb-on" size={24} color={colors.primaryLight} />
-            <Text style={[styles.tipsTitle, { color: colors.primary }]}>
+            <AppText style={[styles.tipsTitle, { color: colors.primary }]}>
               Tips for Best Results
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
 
           {[
             'Take clear photos in natural daylight',
@@ -1212,16 +1217,16 @@ export default function BungaRipenessScreen({ navigation }) {
             'Avoid shadows and reflections',
             'Keep the camera at a 45-degree angle to the peppercorn',
           ].map((tip, index) => (
-            <View key={index} style={styles.tipRow}>
-              <View style={[styles.tipDot, { backgroundColor: colors.primaryLight }]} />
-              <Text style={[styles.tipItem, { color: colors.text }]}>
+            <AppView key={index} style={styles.tipRow}>
+              <AppView style={[styles.tipDot, { backgroundColor: colors.primaryLight }]} />
+              <AppText style={[styles.tipItem, { color: colors.text }]}>
                 {tip}
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
           ))}
-        </View>
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

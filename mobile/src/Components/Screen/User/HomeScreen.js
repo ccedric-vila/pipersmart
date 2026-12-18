@@ -1,3 +1,6 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -8,9 +11,7 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
-  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -18,6 +19,12 @@ import * as Location from 'expo-location';
 import MobileHeader from '../../shared/MobileHeader';
 import { getUser, logout } from '../../utils/helpers';
 import { getWeatherData } from '../../../utils/weatherService';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
+
+const Text = AppText;
+const View = AppView;
 
 const quickLinks = [
   { title: 'Farm Map', icon: 'map', screen: 'TestMap', color: '#2E7D32', tint: '#EAF4EF' },
@@ -27,6 +34,7 @@ const quickLinks = [
 ];
 
 export default function HomeScreen({ navigation }) {
+  const { colors, theme, t } = useAppPreferences();
   const [user, setUser] = useState(null);
   const [weather, setWeather] = useState(null);
   const [weatherLocation, setWeatherLocation] = useState(null);
@@ -164,14 +172,17 @@ export default function HomeScreen({ navigation }) {
 
   const greeting = (() => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return t('goodMorning');
+    if (hour < 18) return t('goodAfternoon');
+    return t('goodEvening');
   })();
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#0E3B2E" />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -183,88 +194,88 @@ export default function HomeScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.greetingRow}>
-          <View style={styles.greeting}>
-            <Text style={styles.eyebrow}>FARMER</Text>
-            <Text style={styles.title}>
+        <AppView style={styles.greetingRow}>
+          <AppView style={styles.greeting}>
+            <AppText style={[styles.eyebrow, { fontSize: 11 }]}>{t('farmer')}</AppText>
+            <AppText style={[styles.title, { color: colors.text, fontSize: 21 }]}>
               {greeting}{user?.name ? `, ${user.name.trim().split(/\s+/)[0]}` : ''}
-            </Text>
-            <Text style={styles.subtitle}>Your farm, at a glance.</Text>
-          </View>
-          <TouchableOpacity
+            </AppText>
+            <AppText style={[styles.subtitle, { fontSize: 12 }]}>{t('farmAtGlance')}</AppText>
+          </AppView>
+          <AppTouchableOpacity
             style={styles.weatherCard}
             onPress={handleWeatherPress}
             accessibilityRole="button"
             accessibilityLabel="Refresh weather for your location"
             activeOpacity={0.8}
           >
-            <View style={styles.weatherTopRow}>
+            <AppView style={styles.weatherTopRow}>
               <Feather name="cloud" size={17} color="#237A4B" />
               {weatherLoading ? (
                 <ActivityIndicator size="small" color="#237A4B" />
               ) : (
-                <Text style={styles.weatherTemperature}>
+                <AppText style={styles.weatherTemperature}>
                   {weather ? `${weather.temp}°C` : '--'}
-                </Text>
+                </AppText>
               )}
-            </View>
-            <Text style={styles.weatherCondition} numberOfLines={1}>
+            </AppView>
+            <AppText style={styles.weatherCondition} numberOfLines={1}>
               {weather?.isFallback ? 'Saved forecast' : weather?.condition || weatherMessage || 'Tap to retry'}
-            </Text>
-            <Text style={styles.weatherLocation} numberOfLines={1}>
+            </AppText>
+            <AppText style={styles.weatherLocation} numberOfLines={1}>
               {weatherLocation || (weatherLoading ? 'Locating...' : 'Your location')}
-            </Text>
-          </TouchableOpacity>
-        </View>
+            </AppText>
+          </AppTouchableOpacity>
+        </AppView>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Crop analysis</Text>
-          <Text style={styles.sectionSubtitle}>Choose what you want to check</Text>
-        </View>
+        <AppView style={styles.sectionHeader}>
+          <AppText style={[styles.sectionTitle, { color: colors.text, fontSize: 17 }]}>{t('cropAnalysis')}</AppText>
+          <AppText style={[styles.sectionSubtitle, { fontSize: 12 }]}>{t('chooseCrop')}</AppText>
+        </AppView>
 
-        <View style={styles.analysisGrid}>
-          <TouchableOpacity
+        <AppView style={styles.analysisGrid}>
+          <AppTouchableOpacity
             style={[styles.analysisCard, styles.bungaCard]}
             onPress={() => handleNavigation('BoundingBoxTest')}
             accessibilityRole="button"
             accessibilityLabel="Analyze peppercorn ripeness"
             activeOpacity={0.86}
           >
-            <View style={styles.analysisIcon}>
+            <AppView style={styles.analysisIcon}>
               <Image
                 source={require('../../../../bungalogo.png')}
                 style={styles.bungaLogo}
                 resizeMode="contain"
               />
-            </View>
-            <Text style={styles.analysisTitle}>Peppercorn Analysis</Text>
-            <Text style={styles.analysisDescription}>Check peppercorn maturity</Text>
+            </AppView>
+            <AppText style={[styles.analysisTitle, { fontSize: 16 }]}>{t('peppercornAnalysis')}</AppText>
+            <AppText style={[styles.analysisDescription, { fontSize: 11 }]}>{t('checkMaturity')}</AppText>
             <Feather name="arrow-up-right" size={18} color="#FFFFFF" style={styles.analysisArrow} />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[styles.analysisCard, styles.leafCard]}
             onPress={() => handleNavigation('LeafAnalysis')}
             accessibilityRole="button"
             accessibilityLabel="Analyze a pepper leaf for disease"
             activeOpacity={0.86}
           >
-            <View style={styles.analysisIcon}>
+            <AppView style={styles.analysisIcon}>
               <Feather name="feather" size={25} color="#FFFFFF" />
-            </View>
-            <Text style={styles.analysisTitle}>Leaf Disease</Text>
-            <Text style={styles.analysisDescription}>Check a leaf for signs of disease</Text>
+            </AppView>
+            <AppText style={[styles.analysisTitle, { fontSize: 16 }]}>{t('leafDisease')}</AppText>
+            <AppText style={[styles.analysisDescription, { fontSize: 11 }]}>{t('checkLeafDisease')}</AppText>
             <Feather name="arrow-up-right" size={18} color="#FFFFFF" style={styles.analysisArrow} />
-          </TouchableOpacity>
-        </View>
+          </AppTouchableOpacity>
+        </AppView>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick access</Text>
-        </View>
+        <AppView style={styles.sectionHeader}>
+          <AppText style={[styles.sectionTitle, { color: colors.text, fontSize: 17 }]}>{t('quickAccess')}</AppText>
+        </AppView>
 
-        <View style={styles.quickGrid}>
+        <AppView style={styles.quickGrid}>
           {quickLinks.map((item) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={`${item.screen}-${item.title}`}
               style={styles.quickCard}
               onPress={() => handleNavigation(item.screen)}
@@ -272,16 +283,16 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={item.title}
               activeOpacity={0.82}
             >
-              <View style={[styles.quickIcon, { backgroundColor: item.tint }]}>
+              <AppView style={[styles.quickIcon, { backgroundColor: item.tint }]}>
                 <Feather name={item.icon} size={21} color={item.color} />
-              </View>
-              <Text style={styles.quickTitle}>{item.title}</Text>
+              </AppView>
+              <AppText style={styles.quickTitle}>{item.title}</AppText>
               <Feather name="chevron-right" size={16} color="#789087" style={styles.quickArrow} />
-            </TouchableOpacity>
+            </AppTouchableOpacity>
           ))}
-        </View>
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

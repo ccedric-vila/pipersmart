@@ -4,6 +4,16 @@ const fs = require('fs');
 const { uploadToCloudinary } = require('../utils/Cloudinary');
 const predictBunga = require('../utils/bungaInference');
 
+const PEPPERCORN_CLASSES = new Set([
+  '0-A', '0-B', '0-C',
+  '100-A', '100-B', '100-C',
+  '20-A', '20-B', '20-C',
+  '40-A', '40-B', '40-C',
+  '60-A', '60-B', '60-C',
+  '80-A', '80-B', '80-C'
+]);
+const VARIANT_CLASSES = new Set(['TAGALOG', 'TAIWAN']);
+
 const createValidationError = (message) => {
   const error = new Error(message);
   error.statusCode = 400;
@@ -69,12 +79,59 @@ const computeMarketGrade = (ripenessRaw, healthClassRaw) => {
   return 'Unknown';
 };
 
+const computePeppercornQualityGrade = (rawClass) => {
+  const match = String(rawClass || '').trim().match(/^(0|20|40|60|80|100)-([ABC])$/);
+  if (!match) return null;
+
+  const ripenessLevel = Number(match[1]);
+  const healthClass = match[2];
+  if (healthClass === 'C' || ripenessLevel <= 40) return 'Commercial';
+  if (ripenessLevel === 60) return 'Standard';
+  if (healthClass === 'A') return 'Premium';
+  return 'Standard';
+};
+
+const getDetectionVariant = (detection) => {
+  if (detection.variant === undefined || detection.variant === null) {
+    return { variantClass: null, variantConfidence: null };
+  }
+  if (typeof detection.variant !== 'object' || Array.isArray(detection.variant)) {
+    throw createValidationError('Variety result must include a valid class and confidence');
+  }
+
+  const variantClass = String(detection.variant.class || '').trim();
+  const variantConfidence = Number(detection.variant.confidence);
+  if (
+    !VARIANT_CLASSES.has(variantClass)
+    || !Number.isFinite(variantConfidence)
+    || variantConfidence < 0
+    || variantConfidence > 100
+  ) {
+    throw createValidationError('Variety result must include a valid class and confidence');
+  }
+  return { variantClass, variantConfidence };
+};
+
 const getDetectionAnalysis = (detection) => {
   const rawClass = String(detection.class || '').trim();
   const confidence = Number(detection.confidence);
 
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 100) {
     throw createValidationError('Each selected detection must have confidence between 0 and 100');
+  }
+
+  const variant = getDetectionVariant(detection);
+  if (PEPPERCORN_CLASSES.has(rawClass)) {
+    return {
+      className: rawClass,
+      ripeness: null,
+      ripenessPercentage: null,
+      healthClass: null,
+      healthPercentage: null,
+      confidence,
+      marketGrade: computePeppercornQualityGrade(rawClass),
+      ...variant
+    };
   }
 
   if (/^rotten$/i.test(rawClass)) {
@@ -85,7 +142,8 @@ const getDetectionAnalysis = (detection) => {
       healthClass: null,
       healthPercentage: 0,
       confidence,
-      marketGrade: 'Reject'
+      marketGrade: 'Reject',
+      ...variant
     };
   }
 
@@ -123,7 +181,8 @@ const getDetectionAnalysis = (detection) => {
     healthClass,
     healthPercentage,
     confidence,
-    marketGrade: computeMarketGrade(ripeness, healthClass)
+    marketGrade: computeMarketGrade(ripeness, healthClass),
+    ...variant
   };
 };
 
@@ -489,6 +548,8 @@ exports.saveSelectedBungaDetections = async (req, res) => {
         health_percentage: analysis.healthPercentage,
         confidence: analysis.confidence,
         market_grade: analysis.marketGrade,
+        variant_class: analysis.variantClass,
+        variant_confidence: analysis.variantConfidence,
         bbox
       },
       processingTime

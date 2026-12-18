@@ -1,27 +1,31 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 export default function BuyerAnalysisRestrictedScreen({ navigation }) {
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.icon}>
+    <AppSafeAreaView style={styles.container}>
+      <AppView style={styles.content}>
+        <AppView style={styles.icon}>
           <Feather name="lock" size={30} color="#0E3B2E" />
-        </View>
-        <Text style={styles.title}>Farmer feature</Text>
-        <Text style={styles.message}>
+        </AppView>
+        <AppText style={styles.title}>Farmer feature</AppText>
+        <AppText style={styles.message}>
           Pepper leaf and bunga analysis is available to farmer accounts.
-        </Text>
-        <TouchableOpacity
+        </AppText>
+        <AppTouchableOpacity
           style={styles.button}
           onPress={() => navigation.navigate('UserHome')}
           activeOpacity={0.85}
         >
-          <Text style={styles.buttonText}>Back to dashboard</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+          <AppText style={styles.buttonText}>Back to dashboard</AppText>
+        </AppTouchableOpacity>
+      </AppView>
+    </AppSafeAreaView>
   );
 }
 

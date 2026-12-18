@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -104,17 +109,17 @@ export default function WeatherScreen({ navigation }) {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-        <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+      <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+        <AppView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
           <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      </SafeAreaView>
+        </AppView>
+      </AppSafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.primary} />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="dark-content" backgroundColor={colors.primary} />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -140,151 +145,151 @@ export default function WeatherScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
       >
         {!weather && (
-          <View style={styles.weatherUnavailable}>
+          <AppView style={styles.weatherUnavailable}>
             <MaterialCommunityIcons name="map-marker-alert-outline" size={32} color={colors.primary} />
-            <Text style={styles.weatherUnavailableTitle}>Local weather unavailable</Text>
-            <Text style={styles.weatherUnavailableMessage}>
+            <AppText style={styles.weatherUnavailableTitle}>Local weather unavailable</AppText>
+            <AppText style={styles.weatherUnavailableMessage}>
               {weatherError || 'Allow location access to see weather for your location.'}
-            </Text>
-            <TouchableOpacity style={styles.weatherRetryButton} onPress={fetchWeather}>
-              <Text style={styles.weatherRetryText}>Try again</Text>
-            </TouchableOpacity>
-          </View>
+            </AppText>
+            <AppTouchableOpacity style={styles.weatherRetryButton} onPress={fetchWeather}>
+              <AppText style={styles.weatherRetryText}>Try again</AppText>
+            </AppTouchableOpacity>
+          </AppView>
         )}
         {weather && (
           <>
             {weather.isFallback && (
-              <View style={styles.savedForecastNotice}>
+              <AppView style={styles.savedForecastNotice}>
                 <Feather name="info" size={16} color={colors.warning} />
-                <Text style={styles.savedForecastText}>
+                <AppText style={styles.savedForecastText}>
                   {weather.errorMessage || 'Showing the last saved forecast for this location.'}
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
             )}
             {/* Current Weather Card */}
-            <View style={[styles.currentWeatherCard, { backgroundColor: colors.primary }]}>
-              <View style={styles.weatherTop}>
+            <AppView style={[styles.currentWeatherCard, { backgroundColor: colors.primary }]}>
+              <AppView style={styles.weatherTop}>
                 <MaterialCommunityIcons
                   name={getWeatherIcon(weather.weatherCode)}
                   size={80}
                   color="#FFFFFF"
                   style={styles.weatherIcon}
                 />
-                <View style={styles.tempSection}>
-                  <Text style={styles.currentTemp}>{weather.temp}°C</Text>
-                  <Text style={styles.weatherCondition}>{weather.condition}</Text>
-                </View>
-              </View>
+                <AppView style={styles.tempSection}>
+                  <AppText style={styles.currentTemp}>{weather.temp}°C</AppText>
+                  <AppText style={styles.weatherCondition}>{weather.condition}</AppText>
+                </AppView>
+              </AppView>
 
-              <View style={styles.tempRangeContainer}>
-                <View style={styles.tempRange}>
+              <AppView style={styles.tempRangeContainer}>
+                <AppView style={styles.tempRange}>
                   <MaterialCommunityIcons name="thermometer" size={20} color="#FFFFFF" />
-                  <Text style={styles.tempRangeText}>
+                  <AppText style={styles.tempRangeText}>
                     Max: {weather.maxTemp}°C
-                  </Text>
-                </View>
-                <View style={styles.tempRange}>
+                  </AppText>
+                </AppView>
+                <AppView style={styles.tempRange}>
                   <MaterialCommunityIcons name="thermometer" size={20} color="#FFFFFF" />
-                  <Text style={styles.tempRangeText}>
+                  <AppText style={styles.tempRangeText}>
                     Min: {weather.minTemp}°C
-                  </Text>
-                </View>
-              </View>
-            </View>
+                  </AppText>
+                </AppView>
+              </AppView>
+            </AppView>
 
             {/* Weather Details Grid */}
-            <View style={styles.detailsGrid}>
-              <View style={[styles.detailCard, { backgroundColor: '#E8F5E9' }]}>
+            <AppView style={styles.detailsGrid}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#E8F5E9' }]}>
                 <MaterialCommunityIcons
                   name="water-percent"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.humidity}%
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Humidity
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
-              <View style={[styles.detailCard, { backgroundColor: '#E3F2FD' }]}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#E3F2FD' }]}>
                 <MaterialCommunityIcons
                   name="weather-windy"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.windSpeed} km/h
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Wind Speed
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
-              <View style={[styles.detailCard, { backgroundColor: '#F3E5F5' }]}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#F3E5F5' }]}>
                 <MaterialCommunityIcons
                   name="water-outline"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.precipitation}mm
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Precipitation
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
-              <View style={[styles.detailCard, { backgroundColor: '#FFF3E0' }]}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#FFF3E0' }]}>
                 <MaterialCommunityIcons
                   name="cloud-percent"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.rainProbability}%
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Rain Chance
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
-              <View style={[styles.detailCard, { backgroundColor: '#FCE4EC' }]}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#FCE4EC' }]}>
                 <MaterialCommunityIcons
                   name="water-opacity"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.soilMoisture.toFixed(1)}%
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Soil Moisture
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
 
-              <View style={[styles.detailCard, { backgroundColor: '#E0F2F1' }]}>
+              <AppView style={[styles.detailCard, { backgroundColor: '#E0F2F1' }]}>
                 <MaterialCommunityIcons
                   name="cloud-download"
                   size={28}
                   color={colors.primary}
                 />
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {weather.rainForecast}mm
-                </Text>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Rain Forecast
-                </Text>
-              </View>
-            </View>
+                </AppText>
+              </AppView>
+            </AppView>
 
             {/* Farming Recommendations */}
             {recommendations.length > 0 && (
-              <View style={styles.recommendationsSection}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <AppView style={styles.recommendationsSection}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                   🌿 Farming Recommendations
-                </Text>
+                </AppText>
 
                 {recommendations.map((rec, index) => {
                   let backgroundColor = colors.success;
@@ -299,7 +304,7 @@ export default function WeatherScreen({ navigation }) {
                   }
 
                   return (
-                    <View
+                    <AppView
                       key={index}
                       style={[
                         styles.recommendationCard,
@@ -312,36 +317,36 @@ export default function WeatherScreen({ navigation }) {
                         color={backgroundColor}
                         style={styles.recIcon}
                       />
-                      <View style={styles.recContent}>
-                        <Text
+                      <AppView style={styles.recContent}>
+                        <AppText
                           style={[
                             styles.recTitle,
                             { color: colors.text },
                           ]}
                         >
                           {rec.title}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[
                             styles.recMessage,
                             { color: colors.textLight },
                           ]}
                         >
                           {rec.message}
-                        </Text>
-                      </View>
-                    </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
                   );
                 })}
-              </View>
+              </AppView>
             )}
 
             {/* Hourly Forecast */}
             {weather.hourly && weather.hourly.length > 0 && (
-              <View style={styles.forecastSection}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <AppView style={styles.forecastSection}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                   ⏰ Next 24 Hours
-                </Text>
+                </AppText>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -349,89 +354,89 @@ export default function WeatherScreen({ navigation }) {
                   contentContainerStyle={{ paddingRight: 16 }}
                 >
                   {weather.hourly.map((hour, index) => (
-                    <View
+                    <AppView
                       key={index}
                       style={[styles.hourlyCard, { backgroundColor: '#E8F5E9' }]}
                     >
-                      <Text style={[styles.hourlyTime, { color: colors.text }]}>
+                      <AppText style={[styles.hourlyTime, { color: colors.text }]}>
                         {hour.time}
-                      </Text>
+                      </AppText>
                       <MaterialCommunityIcons
                         name={getWeatherIcon(hour.weatherCode)}
                         size={32}
                         color={colors.primary}
                         style={styles.hourlyIcon}
                       />
-                      <Text style={[styles.hourlyTemp, { color: colors.text }]}>
+                      <AppText style={[styles.hourlyTemp, { color: colors.text }]}>
                         {hour.temp}°
-                      </Text>
-                      <View style={styles.hourlyRain}>
+                      </AppText>
+                      <AppView style={styles.hourlyRain}>
                         <MaterialCommunityIcons name="cloud-percent" size={12} color={colors.warning} />
-                        <Text style={[styles.hourlyRainText, { color: colors.text }]}>
+                        <AppText style={[styles.hourlyRainText, { color: colors.text }]}>
                           {hour.rainProbability}%
-                        </Text>
-                      </View>
-                    </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
                   ))}
                 </ScrollView>
-              </View>
+              </AppView>
             )}
 
             {/* Daily Forecast */}
             {weather.daily && weather.daily.length > 0 && (
-              <View style={styles.dailySection}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <AppView style={styles.dailySection}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                   📅 7-Day Forecast
-                </Text>
+                </AppText>
                 {weather.daily.map((day, index) => (
-                  <View
+                  <AppView
                     key={index}
                     style={[styles.dailyCard, { backgroundColor: '#FFFFFF' }]}
                   >
-                    <View style={styles.dailyLeft}>
-                      <Text style={[styles.dailyDate, { color: colors.text }]}>
+                    <AppView style={styles.dailyLeft}>
+                      <AppText style={[styles.dailyDate, { color: colors.text }]}>
                         {day.date}
-                      </Text>
-                      <View style={styles.dailyTempRange}>
-                        <Text style={[styles.dailyTempText, { color: colors.text }]}>
+                      </AppText>
+                      <AppView style={styles.dailyTempRange}>
+                        <AppText style={[styles.dailyTempText, { color: colors.text }]}>
                           {day.maxTemp}°
-                        </Text>
-                        <Text style={[styles.dailyTempText, { color: colors.textLight }]}>
+                        </AppText>
+                        <AppText style={[styles.dailyTempText, { color: colors.textLight }]}>
                           {day.minTemp}°
-                        </Text>
-                      </View>
-                    </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
                     <MaterialCommunityIcons
                       name={getWeatherIcon(day.weatherCode)}
                       size={36}
                       color={colors.primary}
                     />
-                    <View style={styles.dailyRight}>
-                      <View style={styles.dailyRain}>
+                    <AppView style={styles.dailyRight}>
+                      <AppView style={styles.dailyRain}>
                         <MaterialCommunityIcons name="cloud-percent" size={14} color={colors.warning} />
-                        <Text style={[styles.dailyRainText, { color: colors.text }]}>
+                        <AppText style={[styles.dailyRainText, { color: colors.text }]}>
                           {day.rainProbability}%
-                        </Text>
-                      </View>
-                      <View style={styles.dailyRainAmount}>
+                        </AppText>
+                      </AppView>
+                      <AppView style={styles.dailyRainAmount}>
                         <MaterialCommunityIcons name="water" size={14} color={colors.primary} />
-                        <Text style={[styles.dailyRainAmountText, { color: colors.text }]}>
+                        <AppText style={[styles.dailyRainAmountText, { color: colors.text }]}>
                           {day.rainAmount}mm
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
+                        </AppText>
+                      </AppView>
+                    </AppView>
+                  </AppView>
                 ))}
-              </View>
+              </AppView>
             )}
 
             {/* Recommendations */}
-            <View style={styles.optimalSection}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <AppView style={styles.optimalSection}>
+              <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                 📋 Optimal Conditions for Black Pepper
-              </Text>
-              <View style={styles.optimalGrid}>
-                <View
+              </AppText>
+              <AppView style={styles.optimalGrid}>
+                <AppView
                   style={[
                     styles.optimalCard,
                     {
@@ -442,13 +447,13 @@ export default function WeatherScreen({ navigation }) {
                     },
                   ]}
                 >
-                  <Text style={[styles.optimalLabel, { color: colors.text }]}>
+                  <AppText style={[styles.optimalLabel, { color: colors.text }]}>
                     Temperature
-                  </Text>
-                  <Text style={[styles.optimalRange, { color: colors.text }]}>
+                  </AppText>
+                  <AppText style={[styles.optimalRange, { color: colors.text }]}>
                     20-30°C
-                  </Text>
-                  <Text
+                  </AppText>
+                  <AppText
                     style={[
                       styles.optimalStatus,
                       {
@@ -462,10 +467,10 @@ export default function WeatherScreen({ navigation }) {
                     {weather.temp >= 20 && weather.temp <= 30
                       ? '✓ Optimal'
                       : '✗ Outside Range'}
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
 
-                <View
+                <AppView
                   style={[
                     styles.optimalCard,
                     {
@@ -476,13 +481,13 @@ export default function WeatherScreen({ navigation }) {
                     },
                   ]}
                 >
-                  <Text style={[styles.optimalLabel, { color: colors.text }]}>
+                  <AppText style={[styles.optimalLabel, { color: colors.text }]}>
                     Humidity
-                  </Text>
-                  <Text style={[styles.optimalRange, { color: colors.text }]}>
+                  </AppText>
+                  <AppText style={[styles.optimalRange, { color: colors.text }]}>
                     60-90%
-                  </Text>
-                  <Text
+                  </AppText>
+                  <AppText
                     style={[
                       styles.optimalStatus,
                       {
@@ -496,10 +501,10 @@ export default function WeatherScreen({ navigation }) {
                     {weather.humidity >= 60 && weather.humidity <= 90
                       ? '✓ Optimal'
                       : '✗ Outside Range'}
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
 
-                <View
+                <AppView
                   style={[
                     styles.optimalCard,
                     {
@@ -510,13 +515,13 @@ export default function WeatherScreen({ navigation }) {
                     },
                   ]}
                 >
-                  <Text style={[styles.optimalLabel, { color: colors.text }]}>
+                  <AppText style={[styles.optimalLabel, { color: colors.text }]}>
                     Soil Moisture
-                  </Text>
-                  <Text style={[styles.optimalRange, { color: colors.text }]}>
+                  </AppText>
+                  <AppText style={[styles.optimalRange, { color: colors.text }]}>
                     40-60%
-                  </Text>
-                  <Text
+                  </AppText>
+                  <AppText
                     style={[
                       styles.optimalStatus,
                       {
@@ -531,16 +536,16 @@ export default function WeatherScreen({ navigation }) {
                     {weather.soilMoisture >= 40 && weather.soilMoisture <= 60
                       ? '✓ Optimal'
                       : '✗ Outside Range'}
-                  </Text>
-                </View>
-              </View>
-            </View>
+                  </AppText>
+                </AppView>
+              </AppView>
+            </AppView>
 
-            <View style={{ height: 30 }} />
+            <AppView style={{ height: 30 }} />
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

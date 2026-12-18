@@ -1,3 +1,5 @@
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React from 'react';
 import {
   View,
@@ -30,7 +32,7 @@ export default function BoundingBoxOverlay({
   };
 
   return (
-    <View style={styles.overlayContainer}>
+    <AppView style={styles.overlayContainer}>
       <Svg
         width={containerSize.width}
         height={containerSize.height}
@@ -40,7 +42,7 @@ export default function BoundingBoxOverlay({
           if (!detection.bbox || detection.bbox.length < 4) {
             return null;
           }
-          
+
           const [x1, y1, x2, y2] = detection.bbox;
           const scaledX1 = x1 * scaleX;
           const scaledY1 = y1 * scaleY;
@@ -52,7 +54,7 @@ export default function BoundingBoxOverlay({
           // Use ripeness for color (extract from ripeness field)
           const ripeness = detection.ripeness || 'Unknown';
           const boxColor = ripenessColors[ripeness] || '#1B4D3E';
-          
+
           // Format label based on class structure
           let labelText = '';
           if (detection.class && detection.class.includes('Class')) {
@@ -91,7 +93,7 @@ export default function BoundingBoxOverlay({
                 fill={boxColor}
               />
               {/* Label text */}
-              <Text
+              <AppText
                 x={scaledX1 + 6}
                 y={Math.max(16, scaledY1 - 8)}
                 fontSize="11"
@@ -99,12 +101,12 @@ export default function BoundingBoxOverlay({
                 fill="#FFFFFF"
               >
                 {labelText}
-              </Text>
+              </AppText>
             </React.Fragment>
           );
         })}
       </Svg>
-    </View>
+    </AppView>
   );
 }
 

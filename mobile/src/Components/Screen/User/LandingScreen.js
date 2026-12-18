@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -67,8 +72,8 @@ export default function LandingScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#0E3B2E" />
+    <AppSafeAreaView style={styles.safeArea}>
+      <AppStatusBar barStyle="light-content" backgroundColor="#0E3B2E" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -77,35 +82,35 @@ export default function LandingScreen({ navigation }) {
           colors={['#0E3B2E', '#176B45']}
           style={styles.hero}
         >
-          <View style={styles.brand}>
+          <AppView style={styles.brand}>
             <Image
               source={require('../../../../logowalangbg.png')}
               style={styles.logo}
               resizeMode="contain"
             />
-            <View>
-              <Text style={styles.brandName}>PiperSmart</Text>
-              <Text style={styles.brandSubtitle}>SMART PEPPER FARMING</Text>
-            </View>
-          </View>
-          <Text style={styles.heroTitle}>A better way to grow and trade pepper.</Text>
-          <Text style={styles.heroDescription}>
+            <AppView>
+              <AppText style={styles.brandName}>PiperSmart</AppText>
+              <AppText style={styles.brandSubtitle}>SMART PEPPER FARMING</AppText>
+            </AppView>
+          </AppView>
+          <AppText style={styles.heroTitle}>A better way to grow and trade pepper.</AppText>
+          <AppText style={styles.heroDescription}>
             Helpful tools and connections for every part of the pepper journey.
-          </Text>
+          </AppText>
         </LinearGradient>
 
-        <View style={styles.content}>
-          <View style={styles.roleCard}>
-            <Text style={styles.sectionTitle}>How will you use PiperSmart?</Text>
-            <Text style={styles.sectionDescription}>
+        <AppView style={styles.content}>
+          <AppView style={styles.roleCard}>
+            <AppText style={styles.sectionTitle}>How will you use PiperSmart?</AppText>
+            <AppText style={styles.sectionDescription}>
               Choose the option that best describes you.
-            </Text>
+            </AppText>
 
-            <View style={styles.roleSwitch}>
+            <AppView style={styles.roleSwitch}>
               {Object.entries(roles).map(([value, option]) => {
                 const selected = selectedRole === value;
                 return (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={value}
                     style={[styles.roleOption, selected && styles.roleOptionSelected]}
                     onPress={() => setSelectedRole(value)}
@@ -119,28 +124,28 @@ export default function LandingScreen({ navigation }) {
                       size={17}
                       color={selected ? '#FFFFFF' : '#557166'}
                     />
-                    <Text style={[styles.roleOptionText, selected && styles.roleOptionTextSelected]}>
+                    <AppText style={[styles.roleOptionText, selected && styles.roleOptionTextSelected]}>
                       {option.label}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 );
               })}
-            </View>
+            </AppView>
 
-            <View style={styles.roleIntroduction}>
-              <View style={styles.roleIcon}>
+            <AppView style={styles.roleIntroduction}>
+              <AppView style={styles.roleIcon}>
                 <Feather name={role.icon} size={22} color="#176B45" />
-              </View>
-              <View style={styles.roleCopy}>
-                <Text style={styles.roleTitle}>{role.title}</Text>
-                <Text style={styles.roleDescription}>{role.description}</Text>
-              </View>
-            </View>
+              </AppView>
+              <AppView style={styles.roleCopy}>
+                <AppText style={styles.roleTitle}>{role.title}</AppText>
+                <AppText style={styles.roleDescription}>{role.description}</AppText>
+              </AppView>
+            </AppView>
 
-            <Text style={styles.featuresTitle}>Features you can use</Text>
-            <View style={styles.featuresGrid}>
+            <AppText style={styles.featuresTitle}>Features you can use</AppText>
+            <AppView style={styles.featuresGrid}>
               {role.features.map((feature) => (
-                <TouchableOpacity
+                <AppTouchableOpacity
                   key={feature.screen}
                   style={styles.featureCard}
                   onPress={() => openFeature(feature)}
@@ -148,43 +153,43 @@ export default function LandingScreen({ navigation }) {
                   accessibilityLabel={feature.title}
                   activeOpacity={0.82}
                 >
-                  <View style={styles.featureIcon}>
+                  <AppView style={styles.featureIcon}>
                     <Feather name={feature.icon} size={19} color="#237A4B" />
-                  </View>
-                  <Text style={styles.featureTitle}>{feature.title}</Text>
+                  </AppView>
+                  <AppText style={styles.featureTitle}>{feature.title}</AppText>
                   <Feather
                     name="arrow-up-right"
                     size={15}
                     color="#789087"
                     style={styles.featureArrow}
                   />
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               ))}
-            </View>
+            </AppView>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={styles.createAccountButton}
               onPress={() => navigation.navigate('Register', { role: selectedRole })}
               accessibilityRole="button"
               activeOpacity={0.85}
             >
-              <Text style={styles.createAccountText}>Create a {role.label.toLowerCase()} account</Text>
+              <AppText style={styles.createAccountText}>Create a {role.label.toLowerCase()} account</AppText>
               <Feather name="arrow-right" size={18} color="#FFFFFF" />
-            </TouchableOpacity>
+            </AppTouchableOpacity>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={styles.loginButton}
               onPress={() => navigation.navigate('Login')}
               accessibilityRole="button"
               activeOpacity={0.75}
             >
-              <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Log in</Text></Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.footerText}>You can switch between Farmer and Buyer above.</Text>
-        </View>
+              <AppText style={styles.loginText}>Already have an account? <AppText style={styles.loginLink}>Log in</AppText></AppText>
+            </AppTouchableOpacity>
+          </AppView>
+          <AppText style={styles.footerText}>You can switch between Farmer and Buyer above.</AppText>
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -129,7 +134,7 @@ export default function MessengerScreen({ navigation, route }) {
       await fetchFriends();
     };
     initialize();
-    
+
     const interval = setInterval(async () => {
       await fetchChats();
       await fetchFriends();
@@ -328,11 +333,11 @@ export default function MessengerScreen({ navigation, route }) {
     try {
       const token = await getToken();
       const formData = new FormData();
-      
+
       if (messageInput.trim()) {
         formData.append('content', messageInput);
       }
-      
+
       if (selectedImage) {
         formData.append('image', {
           uri: selectedImage,
@@ -344,11 +349,11 @@ export default function MessengerScreen({ navigation, route }) {
       const response = await axios.post(
         `/api/v1/chat/${selectedChat._id}/send`,
         formData,
-        { 
-          headers: { 
+        {
+          headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'multipart/form-data',
-          } 
+          }
         }
       );
 
@@ -358,10 +363,10 @@ export default function MessengerScreen({ navigation, route }) {
         setMessageInput('');
         setSelectedImage(null);
         shouldScrollToLatestRef.current = true;
-        
+
         // Refresh chats list to show updated lastMessage
         fetchChats();
-        
+
         setTimeout(() => {
           scrollToLatest(true);
         }, 100);
@@ -493,7 +498,7 @@ export default function MessengerScreen({ navigation, route }) {
         { emoji },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       if (response.data?.data) {
         const updatedMessages = messages.map(msg =>
           msg._id === messageId ? response.data.data : msg
@@ -515,7 +520,7 @@ export default function MessengerScreen({ navigation, route }) {
         `/api/v1/chat/${messageId}/react`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       if (response.data?.data) {
         const updatedMessages = messages.map(msg =>
           msg._id === messageId ? response.data.data : msg
@@ -549,7 +554,7 @@ export default function MessengerScreen({ navigation, route }) {
 
   // Merge friends with existing chats
   const friendChats = friends.map(friend => {
-    const existingChat = chats.find(chat => 
+    const existingChat = chats.find(chat =>
       chat.participants.some(p => p._id.toString() === friend._id.toString())
     );
     return {
@@ -578,41 +583,71 @@ export default function MessengerScreen({ navigation, route }) {
   const mergedList = [...friendChats, ...marketplaceChats];
 
   const chatList = route?.params?.marketplaceOnly ? marketplaceContactChats : mergedList;
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const filteredChats = chatList.filter((item) => {
-    return item.friend?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+    return item.friend?.name?.toLowerCase().includes(normalizedSearchQuery);
   });
 
   // Chat List View
   if (!selectedChat) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <AppSafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <MobileHeader navigation={navigation} drawerOpen={drawerOpen} openDrawer={openDrawer} closeDrawer={closeDrawer} drawerSlideAnim={drawerSlideAnim} />
 
+        <AppView style={styles.messagesIntro}>
+          <AppText style={[styles.messagesTitle, { color: colors.text }]}>
+            {route?.params?.marketplaceOnly ? 'Listing messages' : 'Messages'}
+          </AppText>
+          <AppText style={[styles.messagesSubtitle, { color: colors.textLight }]}>
+            {route?.params?.marketplaceOnly
+              ? 'Chat with buyers about your pepper listings.'
+              : 'Chat with friends and people from the marketplace.'}
+          </AppText>
+        </AppView>
+
         {/* Search */}
-        <View style={[styles.searchContainer, { borderColor: colors.border }]}>
+        <AppView style={[styles.searchContainer, { borderColor: colors.border }]}>
           <Feather name="search" size={20} color={colors.textLight} />
-          <TextInput
+          <AppTextInput
             style={[styles.searchInput, { color: colors.text }]}
-            placeholder={route?.params?.marketplaceOnly ? 'Search product messages...' : 'Search chats...'}
+            placeholder={route?.params?.marketplaceOnly ? 'Search buyers by name' : 'Search by name'}
             placeholderTextColor={colors.textLight}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
-        </View>
+          {searchQuery.length > 0 && (
+            <AppTouchableOpacity
+              style={styles.searchClearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Feather name="x" size={18} color={colors.textLight} />
+            </AppTouchableOpacity>
+          )}
+        </AppView>
 
         {/* Chats List */}
         {loading ? (
           <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
         ) : filteredChats.length === 0 ? (
-          <View style={styles.emptyState}>
+          <AppView style={styles.emptyState}>
             <MaterialCommunityIcons name="chat-outline" size={60} color={colors.border} />
-            <Text style={[styles.emptyText, { color: colors.text }]}>No chats yet</Text>
-            <Text style={[styles.emptySubtext, { color: colors.textLight }]}>
-              {route?.params?.marketplaceOnly
-                ? 'Buyers who message you about a listing will appear here.'
-                : 'Marketplace conversations and friend chats will appear here.'}
-            </Text>
-          </View>
+            <AppText style={[styles.emptyText, { color: colors.text }]}>
+              {normalizedSearchQuery
+                ? 'No matching people'
+                : route?.params?.marketplaceOnly
+                  ? 'No listing messages yet'
+                  : 'No conversations yet'}
+            </AppText>
+            <AppText style={[styles.emptySubtext, { color: colors.textLight }]}>
+              {normalizedSearchQuery
+                ? 'Try searching for a different name.'
+                : route?.params?.marketplaceOnly
+                  ? 'Buyer messages about your listings will show here.'
+                  : "Start a chat from a farmer's profile or a marketplace listing."}
+            </AppText>
+          </AppView>
         ) : (
           <FlatList
             data={filteredChats}
@@ -620,12 +655,14 @@ export default function MessengerScreen({ navigation, route }) {
             renderItem={({ item }) => {
               const friend = item.friend;
               return (
-                <TouchableOpacity
+                <AppTouchableOpacity
                   style={[
                     styles.chatItem,
                     { borderColor: colors.border, backgroundColor: '#FFFFFF' },
                     item.unreadCount > 0 && styles.chatItemUnread,
                   ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${friend?.name || 'Farmer'}. ${item.lastMessage || (item.attachment ? 'Photo shared' : 'Start a conversation')}`}
                   onPress={() => {
                     if (item.lastMessage || item.marketplaceContact) {
                       setSelectedChat(item);
@@ -640,36 +677,36 @@ export default function MessengerScreen({ navigation, route }) {
                     }}
                     style={styles.avatar}
                   />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.chatName, { color: colors.text }]}>
+                  <AppView style={{ flex: 1 }}>
+                    <AppText style={[styles.chatName, { color: colors.text }]}>
                       {friend?.name}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
                       style={[styles.chatMessage, { color: colors.textLight }]}
                       numberOfLines={1}
                     >
-                      {item.lastMessage ? item.lastMessage : (item.attachment ? '📷 Image' : 'Tap to start chat')}
-                    </Text>
-                  </View>
-                  <View style={styles.chatRightContainer}>
-                    <Text style={[styles.chatTime, { color: colors.textLight }]}>
+                      {item.lastMessage ? item.lastMessage : (item.attachment ? 'Photo shared' : 'Tap to start a chat')}
+                    </AppText>
+                  </AppView>
+                  <AppView style={styles.chatRightContainer}>
+                    <AppText style={[styles.chatTime, { color: colors.textLight }]}>
                       {item.lastMessageTime
                         ? new Date(item.lastMessageTime).toLocaleDateString()
                         : ''}
-                    </Text>
+                    </AppText>
                     {item.unreadCount > 0 && (
-                      <View style={[styles.unreadBadge, { backgroundColor: colors.danger }]}>
-                        <Text style={styles.unreadText}>{item.unreadCount}</Text>
-                      </View>
+                      <AppView style={[styles.unreadBadge, { backgroundColor: colors.danger }]}>
+                        <AppText style={styles.unreadText}>{item.unreadCount}</AppText>
+                      </AppView>
                     )}
-                  </View>
-                </TouchableOpacity>
+                  </AppView>
+                </AppTouchableOpacity>
               );
             }}
             scrollEnabled={true}
           />
         )}
-      </SafeAreaView>
+      </AppSafeAreaView>
     );
   }
 
@@ -686,47 +723,49 @@ export default function MessengerScreen({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <AppSafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <MobileHeader navigation={navigation} drawerOpen={drawerOpen} openDrawer={openDrawer} closeDrawer={closeDrawer} drawerSlideAnim={drawerSlideAnim} />
-      
-      <View style={[styles.chatHeader, { backgroundColor: colors.primary }]}>
-        <TouchableOpacity onPress={() => setSelectedChat(null)} style={styles.backButton}>
+
+      <AppView style={[styles.chatHeader, { backgroundColor: colors.primary }]}>
+        <AppTouchableOpacity onPress={() => setSelectedChat(null)} style={styles.backButton}>
           <Feather name="arrow-left" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.chatHeaderName}>{otherParticipant?.name}</Text>
-          <Text style={styles.chatHeaderStatus}>Active now</Text>
-        </View>
+        </AppTouchableOpacity>
+        <AppView style={{ flex: 1 }}>
+          <AppText style={styles.chatHeaderName}>{otherParticipant?.name}</AppText>
+          <AppText style={styles.chatHeaderStatus}>
+            {selectedChat.marketplaceContact ? 'About a marketplace listing' : 'Direct conversation'}
+          </AppText>
+        </AppView>
         <Image
           source={{
             uri: otherParticipant?.avatar?.url || `https://ui-avatars.com/api/?name=${otherParticipant?.name}`,
           }}
           style={styles.headerAvatar}
         />
-      </View>
+      </AppView>
 
       {selectedChat.marketplaceListing && (
-        <View style={styles.marketplaceChatContext}>
+        <AppView style={styles.marketplaceChatContext}>
           {selectedChat.marketplaceListing.imageUrl ? (
             <Image
               source={{ uri: selectedChat.marketplaceListing.imageUrl }}
               style={styles.marketplaceChatImage}
             />
           ) : (
-            <View style={styles.marketplaceChatImagePlaceholder}>
+            <AppView style={styles.marketplaceChatImagePlaceholder}>
               <Feather name="shopping-bag" size={18} color="#397151" />
-            </View>
+            </AppView>
           )}
-          <View style={styles.marketplaceChatDetails}>
-            <Text style={styles.marketplaceChatLabel}>Marketplace listing</Text>
-            <Text style={styles.marketplaceChatTitle} numberOfLines={1}>
+          <AppView style={styles.marketplaceChatDetails}>
+            <AppText style={styles.marketplaceChatLabel}>Marketplace listing</AppText>
+            <AppText style={styles.marketplaceChatTitle} numberOfLines={1}>
               {selectedChat.marketplaceListing.title}
-            </Text>
-            <Text style={styles.marketplaceChatPrice}>
+            </AppText>
+            <AppText style={styles.marketplaceChatPrice}>
               ₱{Number(selectedChat.marketplaceListing.price).toLocaleString('en-PH')} / {selectedChat.marketplaceListing.priceUnit}
-            </Text>
-          </View>
-        </View>
+            </AppText>
+          </AppView>
+        </AppView>
       )}
 
       {selectedChat.marketplaceContact &&
@@ -735,26 +774,26 @@ export default function MessengerScreen({ navigation, route }) {
         !loadingMarketplaceTransactions &&
         !marketplaceTransactionsError &&
         !marketplaceTransactions.some((transaction) => transaction.status === 'awaiting_buyer_confirmation') && (
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.marketplaceRecordButton}
             onPress={() => setTransactionFormVisible(true)}
             activeOpacity={0.85}
           >
             <Feather name="check-circle" size={16} color="#FFFFFF" />
-            <Text style={styles.marketplaceRecordButtonText}>Mark transaction complete</Text>
-          </TouchableOpacity>
+            <AppText style={styles.marketplaceRecordButtonText}>Record a sale</AppText>
+          </AppTouchableOpacity>
         )}
 
       {selectedChat.marketplaceContact && marketplaceTransactions.length > 0 && (
-        <View style={styles.marketplaceTransactionPanel}>
-          <View style={styles.marketplaceTransactionHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.marketplaceTransactionTitle}>Transaction details</Text>
-              <Text style={styles.marketplaceTransactionSubtitle}>
-                Stock changes only after both parties confirm. Payment is handled outside PiperSmart.
-              </Text>
-            </View>
-          </View>
+        <AppView style={styles.marketplaceTransactionPanel}>
+          <AppView style={styles.marketplaceTransactionHeader}>
+            <AppView style={{ flex: 1 }}>
+              <AppText style={styles.marketplaceTransactionTitle}>Sale status</AppText>
+              <AppText style={styles.marketplaceTransactionSubtitle}>
+                The buyer must confirm before stock is reduced. Payment happens outside PiperSmart.
+              </AppText>
+            </AppView>
+          </AppView>
 
           <ScrollView
             style={styles.marketplaceTransactionList}
@@ -765,25 +804,25 @@ export default function MessengerScreen({ navigation, route }) {
               const isPending = transaction.status === 'awaiting_buyer_confirmation';
               const busy = transactionActionId === transaction._id;
               return (
-                <View key={transaction._id} style={styles.marketplaceTransactionCard}>
-                  <View style={styles.marketplaceTransactionCardHeader}>
-                    <Text style={styles.marketplaceTransactionListing} numberOfLines={1}>
+                <AppView key={transaction._id} style={styles.marketplaceTransactionCard}>
+                  <AppView style={styles.marketplaceTransactionCardHeader}>
+                    <AppText style={styles.marketplaceTransactionListing} numberOfLines={1}>
                       {transaction.listingTitle || transaction.listing?.title || selectedChat.marketplaceListing?.title || 'Marketplace item'}
-                    </Text>
-                    <Text style={styles.marketplaceTransactionQuantity}>
+                    </AppText>
+                    <AppText style={styles.marketplaceTransactionQuantity}>
                       Qty: {Number(transaction.quantity).toLocaleString()}
                       {transaction.priceUnit || transaction.listing?.priceUnit
                         ? ` ${transaction.priceUnit || transaction.listing.priceUnit}`
                         : ''}
-                    </Text>
-                  </View>
-                  <Text style={styles.marketplaceTransactionStatus}>
+                    </AppText>
+                  </AppView>
+                  <AppText style={styles.marketplaceTransactionStatus}>
                     {transactionStatusText(transaction.status)}
-                  </Text>
+                  </AppText>
 
                   {isMarketplaceFarmer && isPending && (
-                    <View style={styles.marketplaceTransactionActions}>
-                      <TouchableOpacity
+                    <AppView style={styles.marketplaceTransactionActions}>
+                      <AppTouchableOpacity
                         style={[styles.marketplaceTransactionButton, styles.marketplaceCancelButton]}
                         onPress={() => Alert.alert(
                           'Cancel this transaction?',
@@ -800,14 +839,14 @@ export default function MessengerScreen({ navigation, route }) {
                         disabled={busy}
                         activeOpacity={0.85}
                       >
-                        <Text style={styles.marketplaceCancelButtonText}>Cancel transaction</Text>
-                      </TouchableOpacity>
-                    </View>
+                        <AppText style={styles.marketplaceCancelButtonText}>Cancel transaction</AppText>
+                      </AppTouchableOpacity>
+                    </AppView>
                   )}
 
                   {currentUserRole === 'buyer' && transaction.status === 'awaiting_buyer_confirmation' && (
-                    <View style={styles.marketplaceTransactionActions}>
-                      <TouchableOpacity
+                    <AppView style={styles.marketplaceTransactionActions}>
+                      <AppTouchableOpacity
                         style={[styles.marketplaceTransactionButton, styles.marketplaceCompleteButton]}
                         onPress={() => Alert.alert(
                           'Confirm successful transaction?',
@@ -827,9 +866,9 @@ export default function MessengerScreen({ navigation, route }) {
                         disabled={busy}
                         activeOpacity={0.85}
                       >
-                        <Text style={styles.marketplaceCompleteButtonText}>Confirm successful</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
+                        <AppText style={styles.marketplaceCompleteButtonText}>Confirm successful</AppText>
+                      </AppTouchableOpacity>
+                      <AppTouchableOpacity
                         style={[styles.marketplaceTransactionButton, styles.marketplaceCancelButton]}
                         onPress={() => Alert.alert(
                           'Transaction not completed?',
@@ -850,18 +889,18 @@ export default function MessengerScreen({ navigation, route }) {
                         disabled={busy}
                         activeOpacity={0.85}
                       >
-                        <Text style={styles.marketplaceCancelButtonText}>Not completed</Text>
-                      </TouchableOpacity>
-                    </View>
+                        <AppText style={styles.marketplaceCancelButtonText}>Not completed</AppText>
+                      </AppTouchableOpacity>
+                    </AppView>
                   )}
-                </View>
+                </AppView>
               );
             })}
           </ScrollView>
-        </View>
+        </AppView>
       )}
       {selectedChat.marketplaceContact && marketplaceTransactionsError ? (
-        <Text style={styles.marketplaceTransactionError}>{marketplaceTransactionsError}</Text>
+        <AppText style={styles.marketplaceTransactionError}>{marketplaceTransactionsError}</AppText>
       ) : null}
 
       <KeyboardAvoidingView
@@ -873,19 +912,28 @@ export default function MessengerScreen({ navigation, route }) {
         {loadingMessages ? (
           <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
         ) : (
-          <View style={styles.messagesArea}>
+          <AppView style={styles.messagesArea}>
             <FlatList
             ref={flatListRef}
             data={messages}
             keyExtractor={(item) => item._id}
             contentContainerStyle={styles.messagesListContent}
+            ListEmptyComponent={
+              <AppView style={styles.messageEmptyState}>
+                <MaterialCommunityIcons name="chat-outline" size={42} color={colors.border} />
+                <AppText style={[styles.emptyText, { color: colors.text }]}>Start the conversation</AppText>
+                <AppText style={[styles.emptySubtext, { color: colors.textLight }]}>
+                  Send a message or photo to begin chatting.
+                </AppText>
+              </AppView>
+            }
             onScroll={handleMessageListScroll}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
               const isSent = item.sender?._id?.toString() === currentUserId?.toString();
-              
+
               // Mark message as read if it's from other user and not read yet
               if (!isSent && !item.isRead) {
                 markMessageAsRead(item._id);
@@ -898,8 +946,8 @@ export default function MessengerScreen({ navigation, route }) {
               });
 
               return (
-                <View style={styles.messageContainer}>
-                  <View
+                <AppView style={styles.messageContainer}>
+                  <AppView
                     style={[
                       styles.messageWrapper,
                       isSent ? styles.sentMessage : styles.receivedMessage,
@@ -913,7 +961,7 @@ export default function MessengerScreen({ navigation, route }) {
                         style={styles.messageAvatar}
                       />
                     )}
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       style={[
                         styles.messageBubble,
                         {
@@ -932,36 +980,36 @@ export default function MessengerScreen({ navigation, route }) {
                         />
                       )}
                       {item.content && (
-                        <Text style={[styles.messageContent, { color: '#000000' }]}>
+                        <AppText style={[styles.messageContent, { color: '#000000' }]}>
                           {item.content}
-                        </Text>
+                        </AppText>
                       )}
-                      <View style={styles.messageFooter}>
-                        <Text style={[styles.messageTime, { color: '#666666' }]}>
+                      <AppView style={styles.messageFooter}>
+                        <AppText style={[styles.messageTime, { color: '#666666' }]}>
                           {new Date(item.createdAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })} {new Date(item.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
-                        </Text>
+                        </AppText>
                         {isSent && (
-                          <Text style={[styles.readStatus, { color: '#666666', marginLeft: 4 }]}>
+                          <AppText style={[styles.readStatus, { color: '#666666', marginLeft: 4 }]}>
                             {item.isRead ? '✓✓' : '✓'}
-                          </Text>
+                          </AppText>
                         )}
-                      </View>
+                      </AppView>
                       {item.isEdited && (
-                        <Text style={[styles.editedTag, { color: '#999999' }]}>
+                        <AppText style={[styles.editedTag, { color: '#999999' }]}>
                           (edited)
-                        </Text>
+                        </AppText>
                       )}
-                    </TouchableOpacity>
-                  </View>
+                    </AppTouchableOpacity>
+                  </AppView>
 
                   {/* Reactions Display */}
                   {Object.keys(reactionCounts).length > 0 && (
-                    <View style={[styles.reactionsContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
+                    <AppView style={[styles.reactionsContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
                       {Object.entries(reactionCounts).map(([emoji, count]) => {
                         const emojiLabel = EMOJI_REACTIONS.find(e => e.emoji === emoji)?.label || emoji;
                         const showCount = count > 1;
                         return (
-                          <TouchableOpacity
+                          <AppTouchableOpacity
                             key={emoji}
                             style={[
                               styles.reactionBubble,
@@ -975,20 +1023,20 @@ export default function MessengerScreen({ navigation, route }) {
                               }
                             }}
                           >
-                            <Text style={styles.reactionEmoji}>{emojiLabel}</Text>
-                            {showCount && <Text style={styles.reactionCount}>{count}</Text>}
-                          </TouchableOpacity>
+                            <AppText style={styles.reactionEmoji}>{emojiLabel}</AppText>
+                            {showCount && <AppText style={styles.reactionCount}>{count}</AppText>}
+                          </AppTouchableOpacity>
                         );
                       })}
-                    </View>
+                    </AppView>
                   )}
 
                   {/* Emoji Reaction Picker */}
                   {showEmojiReaction === item._id && (
-                    <View style={[styles.emojiPickerContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
+                    <AppView style={[styles.emojiPickerContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
                       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.emojiPicker}>
                         {EMOJI_REACTIONS.map((e) => (
-                          <TouchableOpacity
+                          <AppTouchableOpacity
                             key={e.emoji}
                             style={styles.emojiOption}
                             onPress={() => {
@@ -996,17 +1044,17 @@ export default function MessengerScreen({ navigation, route }) {
                               setShowEmojiReaction(null);
                             }}
                           >
-                            <Text style={styles.emojiOptionLabel}>{e.label}</Text>
-                          </TouchableOpacity>
+                            <AppText style={styles.emojiOptionLabel}>{e.label}</AppText>
+                          </AppTouchableOpacity>
                         ))}
                       </ScrollView>
-                    </View>
+                    </AppView>
                   )}
 
                   {/* Delete and Cancel Options */}
                   {showEmojiReaction === item._id && item.sender?._id?.toString() === currentUserId?.toString() && (
-                    <View style={[styles.emojiActionContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
-                      <TouchableOpacity
+                    <AppView style={[styles.emojiActionContainer, { justifyContent: isSent ? 'flex-end' : 'flex-start', marginHorizontal: isSent ? 0 : 40 }]}>
+                      <AppTouchableOpacity
                         style={[styles.emojiActionBtn, { backgroundColor: '#E74C3C' }]}
                         onPress={() => {
                           Alert.alert('Delete Message?', 'This cannot be undone.', [
@@ -1023,55 +1071,57 @@ export default function MessengerScreen({ navigation, route }) {
                         }}
                       >
                         <Feather name="trash-2" size={16} color="#FFFFFF" />
-                        <Text style={styles.emojiActionText}>Delete</Text>
-                      </TouchableOpacity>
-                      
-                      <TouchableOpacity
+                        <AppText style={styles.emojiActionText}>Delete</AppText>
+                      </AppTouchableOpacity>
+
+                      <AppTouchableOpacity
                         style={[styles.emojiActionBtn, { backgroundColor: colors.textLight }]}
                         onPress={() => setShowEmojiReaction(null)}
                       >
                         <Feather name="x" size={16} color="#FFFFFF" />
-                        <Text style={styles.emojiActionText}>Cancel</Text>
-                      </TouchableOpacity>
-                    </View>
+                        <AppText style={styles.emojiActionText}>Cancel</AppText>
+                      </AppTouchableOpacity>
+                    </AppView>
                   )}
-                </View>
+                </AppView>
               );
             }}
             scrollEnabled={true}
           />
           {showJumpToLatest && (
-            <TouchableOpacity style={styles.jumpToLatestBtn} onPress={jumpToLatest} activeOpacity={0.9}>
+            <AppTouchableOpacity style={styles.jumpToLatestBtn} onPress={jumpToLatest} activeOpacity={0.9}>
               <Feather name="arrow-down" size={16} color="#FFFFFF" />
-              <Text style={styles.jumpToLatestText}>Latest</Text>
-            </TouchableOpacity>
+              <AppText style={styles.jumpToLatestText}>Latest</AppText>
+            </AppTouchableOpacity>
           )}
-          </View>
+          </AppView>
         )}
 
         {/* Image Preview */}
         {selectedImage && (
-          <View style={styles.imagePreviewContainer}>
+          <AppView style={styles.imagePreviewContainer}>
             <Image source={{ uri: selectedImage }} style={styles.previewImage} />
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={styles.removeImageBtn}
               onPress={() => setSelectedImage(null)}
             >
               <Feather name="x" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
         )}
 
         {/* Message Input */}
-        <View style={[styles.inputContainer, { borderTopColor: colors.border }]}>
-          <TouchableOpacity
+        <AppView style={[styles.inputContainer, { borderTopColor: colors.border }]}>
+          <AppTouchableOpacity
             style={styles.attachButton}
             onPress={pickImage}
             disabled={uploadingImage}
+            accessibilityRole="button"
+            accessibilityLabel="Add a photo"
           >
             <Feather name="paperclip" size={20} color={colors.primary} />
-          </TouchableOpacity>
-          <TextInput
+          </AppTouchableOpacity>
+          <AppTextInput
             style={[styles.messageInput, { color: colors.text, borderColor: colors.border }]}
             placeholder="Type a message..."
             placeholderTextColor={colors.textLight}
@@ -1079,19 +1129,22 @@ export default function MessengerScreen({ navigation, route }) {
             onChangeText={setMessageInput}
             multiline
             maxLength={500}
+            accessibilityLabel="Message"
           />
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[styles.sendButton, { backgroundColor: colors.primary }]}
             onPress={sendMessage}
             disabled={sendingMessage || uploadingImage || (!messageInput.trim() && !selectedImage)}
+            accessibilityRole="button"
+            accessibilityLabel="Send message"
           >
             {sendingMessage || uploadingImage ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <Feather name="send" size={20} color="#FFFFFF" />
             )}
-          </TouchableOpacity>
-        </View>
+          </AppTouchableOpacity>
+        </AppView>
       </KeyboardAvoidingView>
 
       <Modal
@@ -1103,14 +1156,14 @@ export default function MessengerScreen({ navigation, route }) {
           setTransactionQuantity('');
         }}
       >
-        <View style={styles.transactionModalOverlay}>
-          <View style={styles.transactionModalCard}>
-            <Text style={styles.transactionModalEyebrow}>MARKETPLACE SALE</Text>
-            <Text style={styles.transactionModalTitle}>Enter quantity sold</Text>
-            <Text style={styles.transactionModalDescription}>
+        <AppView style={styles.transactionModalOverlay}>
+          <AppView style={styles.transactionModalCard}>
+            <AppText style={styles.transactionModalEyebrow}>MARKETPLACE SALE</AppText>
+            <AppText style={styles.transactionModalTitle}>Enter quantity sold</AppText>
+            <AppText style={styles.transactionModalDescription}>
               {selectedChat.marketplaceListing?.title || 'Marketplace item'} · {selectedChat.marketplaceListing?.priceUnit || 'units'}
-            </Text>
-            <TextInput
+            </AppText>
+            <AppTextInput
               style={styles.transactionModalInput}
               value={transactionQuantity}
               onChangeText={setTransactionQuantity}
@@ -1120,11 +1173,11 @@ export default function MessengerScreen({ navigation, route }) {
               accessibilityLabel="Quantity sold"
               autoFocus
             />
-            <Text style={styles.transactionModalNote}>
+            <AppText style={styles.transactionModalNote}>
               Stock will only be deducted after the buyer confirms.
-            </Text>
-            <View style={styles.transactionModalActions}>
-              <TouchableOpacity
+            </AppText>
+            <AppView style={styles.transactionModalActions}>
+              <AppTouchableOpacity
                 style={styles.transactionModalCancel}
                 onPress={() => {
                   setTransactionFormVisible(false);
@@ -1132,9 +1185,9 @@ export default function MessengerScreen({ navigation, route }) {
                 }}
                 disabled={creatingTransaction}
               >
-                <Text style={styles.transactionModalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+                <AppText style={styles.transactionModalCancelText}>Cancel</AppText>
+              </AppTouchableOpacity>
+              <AppTouchableOpacity
                 style={[
                   styles.transactionModalSubmit,
                   creatingTransaction && styles.marketplaceActionDisabled,
@@ -1146,14 +1199,14 @@ export default function MessengerScreen({ navigation, route }) {
                 {creatingTransaction ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.transactionModalSubmitText}>Send for confirmation</Text>
+                  <AppText style={styles.transactionModalSubmitText}>Send for confirmation</AppText>
                 )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+              </AppTouchableOpacity>
+            </AppView>
+          </AppView>
+        </AppView>
       </Modal>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
@@ -1191,6 +1244,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
+  searchClearButton: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+  },
   searchInput: {
     flex: 1,
     paddingHorizontal: 8,
@@ -1221,8 +1281,25 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   emptySubtext: {
-    fontSize: 12,
-    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 6,
+    paddingHorizontal: 24,
+    textAlign: 'center',
+  },
+  messagesIntro: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    marginBottom: 2,
+  },
+  messagesTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  messagesSubtitle: {
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 3,
   },
   chatItem: {
     flexDirection: 'row',
@@ -1542,8 +1619,16 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   messagesListContent: {
+    flexGrow: 1,
     paddingTop: 10,
     paddingBottom: 14,
+  },
+  messageEmptyState: {
+    flex: 1,
+    minHeight: 240,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
   },
   jumpToLatestBtn: {
     position: 'absolute',

@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
@@ -9,22 +14,19 @@ import {
   ActivityIndicator,
   StatusBar,
   Image,
-  Alert,
   Animated,
-  Dimensions,
   AppState,
+  Linking,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { getToken, getUser, logout } from '../../utils/helpers';
-import MobileHeader from '../../shared/MobileHeader';
+import { getToken } from '../../utils/helpers';
 import RealtimeLeafAnalyzer from './RealtimeLeafAnalyzer';
 import { useFocusEffect } from '@react-navigation/native';
 import useDiseaseAnalysis from '../../../hooks/useDiseaseAnalysis';
 import { flushQueuedAnalyses, validateAnalysisImage } from '../../../utils/diseaseAnalysisService';
-
-const { width } = Dimensions.get('window');
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
 
 export default function LeafAnalysisScreen({ navigation, route }) {
   const [analysisMode, setAnalysisMode] = useState('standard'); // 'standard' or 'realtime'
@@ -43,6 +45,8 @@ export default function LeafAnalysisScreen({ navigation, route }) {
   const [permission, requestPermission] = useCameraPermissions();
   const mediaBusyRef = useRef(false);
   const { analyze, cancel: cancelAnalysis } = useDiseaseAnalysis('leaf', navigation);
+  const { language, setLanguage } = useAppPreferences();
+  const isTagalog = language === 'tagalog';
 
   useEffect(() => {
     flushQueuedAnalyses();
@@ -396,7 +400,7 @@ export default function LeafAnalysisScreen({ navigation, route }) {
   const getDiseaseInfo = (diseaseName) => {
     // Normalize disease name - handle different formats from model
     let normalizedName = diseaseName;
-    
+
     // Map common variations to expected names
     const diseaseMapping = {
       'healthy': 'Healthy',
@@ -414,13 +418,13 @@ export default function LeafAnalysisScreen({ navigation, route }) {
       'yellow_mottle_virus': 'Yellow_Mottle_Virus',
       'ymv': 'Yellow_Mottle_Virus'
     };
-    
+
     // Check if we need to normalize the name
     const lowerName = diseaseName?.toLowerCase?.() || '';
     if (diseaseMapping[lowerName]) {
       normalizedName = diseaseMapping[lowerName];
     }
-    
+
     return diseaseRecommendations[normalizedName] || {
       iconName: 'leaf',
       title: `${diseaseName || 'Unknown'} Disease`,
@@ -465,382 +469,428 @@ export default function LeafAnalysisScreen({ navigation, route }) {
 
   // Show real-time analyzer if in realtime mode
   if (analysisMode === 'realtime') {
-    return <RealtimeLeafAnalyzer navigation={navigation} />;
+    return (
+      <RealtimeLeafAnalyzer
+        navigation={navigation}
+        onExitLive={() => setAnalysisMode('standard')}
+      />
+    );
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
-      <MobileHeader
-        navigation={navigation}
-        drawerOpen={drawerOpen}
-        openDrawer={openDrawer}
-        closeDrawer={closeDrawer}
-        drawerSlideAnim={drawerSlideAnim}
-        user={user}
-        onLogout={() => {
-          // ⚡ Fast logout - immediate response (backend call happens in background)
-          logout(navigation);
-        }}
-      />
+    <AppSafeAreaView style={styles.container}>
+      <AppStatusBar barStyle="light-content" backgroundColor="#09251C" translucent={false} />
 
-      {/* Mode Selector */}
-      <View style={styles.modeSelector}>
-        <TouchableOpacity
-          style={[styles.modeButton, analysisMode === 'standard' && styles.modeButtonActive]}
+      <AppView style={styles.header}>
+        <AppTouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} accessibilityLabel="Go back">
+          <Feather name="arrow-left" size={22} color="#FFFFFF" />
+        </AppTouchableOpacity>
+        <AppView style={styles.headerText}>
+          <AppText style={styles.title}>{isTagalog ? 'Pagsusuri ng dahon' : 'Leaf analysis'}</AppText>
+          <AppText style={styles.subtitle}>
+            {isTagalog ? 'Kuhanan ng litrato ang dahon ng paminta.' : 'Take a photo to check your pepper leaf.'}
+          </AppText>
+        </AppView>
+        <AppTouchableOpacity
+          onPress={() => navigation.navigate('Settings')}
+          style={styles.settingsButton}
+          accessibilityRole="button"
+          accessibilityLabel={isTagalog ? 'Buksan ang mga setting' : 'Open settings'}
+        >
+          <Feather name="settings" size={23} color="#FFFFFF" />
+        </AppTouchableOpacity>
+      </AppView>
+
+      <AppView style={styles.modePicker}>
+        <AppTouchableOpacity
+          accessibilityRole="button"
+          accessibilityState={{ selected: analysisMode === 'standard' }}
+          style={[styles.modeButton, analysisMode === 'standard' && styles.modeButtonSelected]}
           onPress={() => {
             setAnalysisMode('standard');
             setResult(null);
             setError(null);
           }}
         >
-          <MaterialCommunityIcons 
-            name="upload" 
-            size={18} 
-            color={analysisMode === 'standard' ? colors.primary : colors.textLight} 
-          />
-          <Text style={[styles.modeButtonText, analysisMode === 'standard' && styles.modeButtonTextActive]}>
-            Standard
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.modeButton, analysisMode === 'realtime' && styles.modeButtonActive]}
+          <Feather name="camera" size={16} color={analysisMode === 'standard' ? '#09251C' : '#D8E6DF'} />
+          <AppText style={[styles.modeText, analysisMode === 'standard' && styles.modeTextSelected]}>
+            {isTagalog ? 'Isang litrato' : 'Single photo'}
+          </AppText>
+        </AppTouchableOpacity>
+        <AppTouchableOpacity
+          accessibilityRole="button"
+          accessibilityState={{ selected: analysisMode === 'realtime' }}
+          style={[styles.modeButton, analysisMode === 'realtime' && styles.modeButtonSelected]}
           onPress={() => setAnalysisMode('realtime')}
         >
-          <MaterialCommunityIcons 
-            name="video" 
-            size={18} 
-            color={analysisMode === 'realtime' ? colors.primary : colors.textLight} 
-          />
-          <Text style={[styles.modeButtonText, analysisMode === 'realtime' && styles.modeButtonTextActive]}>
-            Real-time
-          </Text>
-        </TouchableOpacity>
-      </View>
+          <Feather name="radio" size={16} color={analysisMode === 'realtime' ? '#09251C' : '#D8E6DF'} />
+          <AppText style={[styles.modeText, analysisMode === 'realtime' && styles.modeTextSelected]}>
+            {isTagalog ? 'Live scan' : 'Live scan'}
+          </AppText>
+        </AppTouchableOpacity>
+      </AppView>
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        style={styles.photoScrollView}
+        contentContainerStyle={styles.photoScrollContent}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
-        {/* Title */}
-        <View style={styles.heroWrap}>
-          <View style={styles.heroGlow} />
-          <View style={styles.heroRing} />
-          <View style={[styles.titleContainer, { backgroundColor: colors.primary }]}>
-            <Image 
-              source={require('../../../../picsbl/logowalangbg.png')} 
-              style={styles.logoImage}
-            />
-            <Text style={styles.title}>Leaf Analysis</Text>
-            <Text style={styles.subtitle}>Detect pepper diseases using AI</Text>
-            <View style={styles.heroChips}>
-              {['AI Vision', 'Pepper Leaf', 'Fast Scan'].map((chip) => (
-                <View key={chip} style={styles.heroChip}>
-                  <Text style={styles.heroChipText}>{chip}</Text>
-                </View>
+        <AppView style={styles.photoContent}>
+          <AppView style={styles.languageSection}>
+            <AppText style={styles.languageTitle}>{isTagalog ? 'Wika' : 'Language'}</AppText>
+            <AppView style={styles.languageOptions}>
+              {[
+                { value: 'en', label: 'English' },
+                { value: 'tagalog', label: 'Filipino' },
+              ].map((option) => (
+                <AppTouchableOpacity
+                  key={option.value}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: language === option.value }}
+                  onPress={() => setLanguage(option.value)}
+                  style={[styles.languageOption, language === option.value && styles.languageOptionSelected]}
+                >
+                  <AppText style={[
+                    styles.languageOptionText,
+                    language === option.value && styles.languageOptionTextSelected,
+                  ]}>
+                    {option.label}
+                  </AppText>
+                </AppTouchableOpacity>
               ))}
-            </View>
-          </View>
-        </View>
+            </AppView>
+          </AppView>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionKicker}>Step 1</Text>
-          <Text style={styles.sectionTitle}>Upload Leaf Image</Text>
-        </View>
+          <AppView
+            style={styles.cameraFrame}
+          >
+            {cameraOpen || !imageUri ? (
+              <>
+                {permission?.granted ? (
+                  <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
+                ) : (
+                  <AppView style={styles.photoPermissionPanel}>
+                    <Feather name="camera" size={30} color="#79D9A5" />
+                    <AppText style={styles.photoPermissionTitle}>
+                      {isTagalog ? 'Kailangan ng pahintulot sa camera' : 'Camera access is needed'}
+                    </AppText>
+                    <AppText style={styles.photoPermissionText}>
+                      {isTagalog
+                        ? 'Payagan ang camera para kumuha ng litrato ng dahon ng paminta.'
+                        : 'Allow camera access to take a pepper leaf photo.'}
+                    </AppText>
+                    <AppTouchableOpacity
+                      style={[styles.allowButton, styles.photoAllowButton]}
+                      onPress={() => {
+                        if (permission?.canAskAgain === false) {
+                          Linking.openSettings();
+                        } else {
+                          requestPermission();
+                        }
+                      }}
+                    >
+                      <AppText style={styles.photoAllowButtonText}>
+                        {permission?.canAskAgain === false
+                          ? (isTagalog ? 'Buksan ang settings' : 'Open settings')
+                          : (isTagalog ? 'Payagan ang camera' : 'Allow camera')}
+                      </AppText>
+                    </AppTouchableOpacity>
+                  </AppView>
+                )}
+                {permission?.granted && !imageUri && (
+                  <>
+                    <AppView pointerEvents="none" style={styles.targetGuide}>
+                      <AppView style={styles.guideCornerTopLeft} />
+                      <AppView style={styles.guideCornerTopRight} />
+                      <AppView style={styles.guideCornerBottomLeft} />
+                      <AppView style={styles.guideCornerBottomRight} />
+                    </AppView>
+                    <AppView pointerEvents="none" style={styles.photoInstructionsOverlay}>
+                      <AppText style={styles.photoInstructionsTitle}>
+                        {isTagalog ? 'Igitna ang dahon ng paminta' : 'Center the pepper leaf'}
+                      </AppText>
+                      <AppText style={styles.photoInstructionsText}>
+                        {isTagalog
+                          ? 'Panatilihing kita ang dahon at huwag galawin ang telepono.'
+                          : 'Keep the leaf in view and hold your phone steady.'}
+                      </AppText>
+                    </AppView>
+                  </>
+                )}
+              </>
+            ) : imageUri ? (
+              <Image source={{ uri: imageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            ) : (
+              <AppView style={styles.photoPlaceholder}>
+                <MaterialCommunityIcons name="image-plus" size={48} color="#79D9A5" />
+                <AppText style={styles.placeholderText}>
+                  {isTagalog ? 'Walang napiling larawan' : 'No image selected'}
+                </AppText>
+                <AppText style={styles.placeholderSubtext}>
+                  {isTagalog
+                    ? 'Kumuha ng litrato o pumili ng larawan ng dahon mula sa gallery.'
+                    : 'Take a photo or choose a leaf image from your gallery.'}
+                </AppText>
+              </AppView>
+            )}
+            {cameraOpen && permission?.granted && analyzing && (
+              <AppView style={styles.analyzingBadge}>
+                <ActivityIndicator size="small" color="#09251C" />
+                <AppText style={styles.analyzingText}>Analyzing...</AppText>
+              </AppView>
+            )}
+          </AppView>
 
-        {/* Image Selection Section */}
-        <View style={[styles.imageSection, { borderColor: colors.border }]}>
-          {cameraOpen ? (
-            <>
-              <View style={styles.imageContainer}>
-                <CameraView
-                  ref={cameraRef}
-                  style={styles.cameraPreview}
-                  facing="back"
-                />
-              </View>
-              <TouchableOpacity
-                style={[styles.captureButton, { backgroundColor: colors.primaryLight }]}
+          <AppView style={styles.photoBottomControls}>
+            <AppView style={styles.photoStatusCard}>
+              <AppText style={styles.photoStatusTitle}>
+                {analyzing
+                ? (isTagalog ? 'Sinusuri sa teleponong ito…' : 'Analyzing on this phone…')
+                  : result
+                  ? (isTagalog ? 'Tapos na ang pagsusuri' : 'Analysis complete')
+                    : imageUri
+                    ? (isTagalog ? 'Handa nang suriin' : 'Ready to analyze')
+                    : !permission?.granted
+                      ? (isTagalog ? 'Kailangan ng pahintulot sa camera' : 'Camera access is needed')
+                      : (isTagalog ? 'Itutok ang camera sa dahon ng paminta' : 'Point the camera at a pepper leaf')}
+              </AppText>
+              {error && <AppText numberOfLines={3} style={styles.photoErrorDetail}>{error}</AppText>}
+            </AppView>
+
+            {(cameraOpen || (!imageUri && permission?.granted)) ? (
+              <AppTouchableOpacity
+                accessibilityRole="button"
+                disabled={analyzing}
                 onPress={capturePhoto}
+                style={[styles.photoPrimaryButton, analyzing && styles.disabledButton]}
               >
-                <Feather name="camera" size={20} color={colors.secondary} />
-                <Text style={styles.captureButtonText}>Capture Photo</Text>
-              </TouchableOpacity>
-            </>
-          ) : imageUri ? (
-            <>
-              <View style={styles.imageContainer}>
-                <Image 
-                  source={{ uri: imageUri }} 
-                  style={styles.selectedImage}
-                />
-              </View>
-              <TouchableOpacity 
-                style={[styles.clearButton, { backgroundColor: colors.danger }]}
-                onPress={handleClearImage}
-              >
-                <Feather name="x" size={20} color={colors.secondary} />
-                <Text style={styles.clearButtonText}>Clear Image</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <MaterialCommunityIcons name="image-plus" size={48} color={colors.textLight} />
-              <Text style={[styles.placeholderText, { color: colors.textLight }]}>
-                No image selected
-              </Text>
-              <Text style={[styles.placeholderSubtext, { color: colors.textLight }]}>
-                Select an image of your pepper leaf
-              </Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionKicker}>Step 2</Text>
-          <Text style={styles.sectionTitle}>Run Analysis</Text>
-        </View>
-
-        {/* Action Buttons */}
-        <View style={styles.buttonRow}>
-          <TouchableOpacity 
-            style={[styles.actionButton, { 
-              backgroundColor: colors.primaryDark,
-              flex: 1,
-              marginRight: 8
-            }]}
-            onPress={cameraOpen ? closeCamera : openCamera}
-            disabled={analyzing}
-          >
-            <Feather name={cameraOpen ? "x" : "camera"} size={20} color={colors.secondary} />
-            <Text style={styles.buttonText}>{cameraOpen ? "Close Camera" : "Open Camera"}</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.actionButton, { 
-              backgroundColor: colors.primary,
-              flex: 1,
-              marginLeft: 8,
-              opacity: cameraOpen ? 0.6 : 1
-            }]}
-            onPress={pickImageFromGallery}
-            disabled={analyzing || cameraOpen}
-          >
-            <Feather name="image" size={20} color={colors.secondary} />
-            <Text style={styles.buttonText}>Gallery</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Error Display */}
-        {error && (
-          <View style={[styles.errorBox, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
-            <Feather name="alert-circle" size={20} color={colors.danger} />
-            <Text style={[styles.errorText, { color: colors.danger }]}>
-              {error}
-            </Text>
-          </View>
-        )}
-
-        {/* Analyze Button */}
-        <TouchableOpacity 
-          style={[styles.analyzeButton, { 
-            backgroundColor: colors.primaryLight,
-            opacity: imageUri && !analyzing ? 1 : 0.6
-          }]}
-          onPress={handleAnalyze}
-          disabled={!imageUri || analyzing}
-        >
-          {analyzing ? (
-            <>
-              <ActivityIndicator size="small" color={colors.secondary} />
-              <Text style={styles.analyzeButtonText}>Analyzing...</Text>
-            </>
-          ) : (
-            <>
-              <Feather name="zap" size={20} color={colors.secondary} />
-              <Text style={styles.analyzeButtonText}>Analyze Leaf</Text>
-            </>
-          )}
-        </TouchableOpacity>
-
-        {result && (
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionKicker}>Results</Text>
-            <Text style={styles.sectionTitle}>Health Insights</Text>
-          </View>
-        )}
-
-        {/* Result Section */}
-        {result && (
-          <View style={[styles.card, { 
-            borderLeftColor: resultInfo?.color || colors.primary, 
-            borderLeftWidth: 6,
-            shadowColor: resultInfo?.color || colors.primary,
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.15,
-            shadowRadius: 12,
-            elevation: 6,
-          }]}>
-            {/* Result Header */}
-            <View style={styles.resultHeader}>
-              <View style={styles.resultTitleRow}>
-                <View
+                {analyzing
+                  ? <ActivityIndicator color="#09251C" />
+                  : <Feather name="camera" size={19} color="#09251C" />}
+                <AppText style={styles.photoPrimaryButtonText}>
+                  {isTagalog ? 'Kumuha ng litrato' : 'Capture photo'}
+                </AppText>
+              </AppTouchableOpacity>
+            ) : imageUri ? (
+              <>
+                <AppTouchableOpacity
+                  accessibilityRole="button"
+                  disabled={analyzing}
+                  onPress={handleAnalyze}
+                  style={[styles.photoPrimaryButton, analyzing && styles.disabledButton]}
+                >
+                  {analyzing
+                    ? <ActivityIndicator color="#09251C" />
+                    : <Feather name="zap" size={19} color="#09251C" />}
+                  <AppText style={styles.photoPrimaryButtonText}>
+                    {analyzing
+                      ? (isTagalog ? 'Sinusuri…' : 'Analyzing...')
+                      : (isTagalog ? 'Suriin ang dahon' : 'Analyze leaf')}
+                  </AppText>
+                </AppTouchableOpacity>
+                <AppView style={styles.photoSecondaryActions}>
+                  <AppTouchableOpacity
+                    accessibilityRole="button"
+                    onPress={handleClearImage}
+                    style={[styles.photoSecondaryButton, styles.photoSecondaryActionItem]}
+                  >
+                    <Feather name="x" size={16} color="#D8E6DF" />
+                    <AppText style={styles.photoSecondaryButtonText}>
+                      {isTagalog ? 'Alisin ang larawan' : 'Clear image'}
+                    </AppText>
+                  </AppTouchableOpacity>
+                  <AppTouchableOpacity
+                    accessibilityRole="button"
+                    onPress={openCamera}
+                    style={[styles.photoRetakeButton, styles.photoSecondaryActionItem]}
+                  >
+                    <Feather name="camera" size={16} color="#D8E6DF" />
+                    <AppText style={styles.photoRetakeText}>
+                      {isTagalog ? 'Kumuha ulit' : 'Take another'}
+                    </AppText>
+                  </AppTouchableOpacity>
+                </AppView>
+              </>
+            ) : (
+              <AppView style={styles.photoSecondaryActions}>
+                <AppTouchableOpacity
+                  accessibilityRole="button"
+                  onPress={openCamera}
                   style={[
-                    styles.resultBadge,
-                    { backgroundColor: (resultInfo?.color || colors.primary) + '22' },
+                    permission?.granted ? styles.photoPrimaryButton : styles.photoSecondaryButton,
+                    styles.photoSecondaryActionItem,
                   ]}
                 >
-                  <MaterialCommunityIcons
-                    name={resultInfo?.iconName || 'leaf'}
-                    size={20}
-                    color={resultInfo?.color || colors.primary}
+                  <Feather
+                    name="camera"
+                    size={18}
+                    color={permission?.granted ? '#09251C' : '#D8E6DF'}
                   />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.resultTitle, { color: resultInfo?.color || colors.primary }]}>
-                    {resultInfo?.title || result.disease || 'Analysis Complete'}
-                  </Text>
-                  <Text style={[styles.confidence, { color: colors.textLight }]}>
-                    {result.confidence}% Confidence
-                  </Text>
-                </View>
-              </View>
-            </View>
+                  <AppText style={permission?.granted
+                    ? styles.photoPrimaryButtonText
+                    : styles.photoSecondaryButtonText}
+                  >
+                    {isTagalog ? 'Buksan ang camera' : 'Open camera'}
+                  </AppText>
+                </AppTouchableOpacity>
+                <AppTouchableOpacity
+                  accessibilityRole="button"
+                  onPress={pickImageFromGallery}
+                  style={[styles.photoSecondaryButton, styles.photoSecondaryActionItem]}
+                >
+                  <Feather name="image" size={16} color="#D8E6DF" />
+                  <AppText style={styles.photoSecondaryButtonText}>
+                    {isTagalog ? 'Gallery' : 'Gallery'}
+                  </AppText>
+                </AppTouchableOpacity>
+              </AppView>
+            )}
 
-            {historyWarning && (
-              <View style={{ backgroundColor: '#FFF7ED', borderRadius: 10, padding: 12, marginBottom: 12 }}>
-                <Text style={{ color: '#9A6700', fontSize: 13, fontWeight: '600' }}>
-                  {historyWarning}
-                </Text>
-                {!user && (
-                  <TouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginTop: 8 }}>
-                    <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '700' }}>Log in to save</Text>
-                  </TouchableOpacity>
+            {__DEV__ && (
+              <AppTouchableOpacity
+                accessibilityRole="button"
+                style={styles.devButton}
+                onPress={() => navigation.navigate('OnnxWasmPoc')}
+              >
+                <AppText style={styles.devButtonText}>Test local ML in Expo Go</AppText>
+              </AppTouchableOpacity>
+            )}
+
+            <AppText style={styles.photoOfflineNotice}>
+              {isTagalog
+                ? 'Ginagawa ang pagsusuri sa app. Internet lang ang kailangan para mag-save ng resulta.'
+                : 'Analysis runs on the app. Internet is needed only to save results.'}
+            </AppText>
+          </AppView>
+
+          {result && (
+            <>
+              <AppView style={styles.photoResultsHeader}>
+                <AppText style={styles.photoSectionTitle}>Results</AppText>
+                <AppText style={styles.photoCountText}>{result.confidence}% confidence</AppText>
+              </AppView>
+              <AppView style={[
+                styles.card,
+                { borderColor: (resultInfo?.color || '#79D9A5'), borderTopWidth: 4 },
+              ]}>
+                <AppView style={styles.resultHeader}>
+                  <AppView style={styles.resultTitleRow}>
+                    <AppView style={[styles.resultBadge, { backgroundColor: '#244B3B' }]}>
+                      <MaterialCommunityIcons
+                        name={resultInfo?.iconName || 'leaf'}
+                        size={20}
+                        color={resultInfo?.color || '#79D9A5'}
+                      />
+                    </AppView>
+                    <AppView style={{ flex: 1 }}>
+                      <AppText style={styles.resultTitle}>
+                        {resultInfo?.title || result.disease || 'Analysis complete'}
+                      </AppText>
+                      <AppText style={styles.confidence}>{result.confidence}% Confidence</AppText>
+                    </AppView>
+                  </AppView>
+                </AppView>
+
+                {historyWarning && (
+                  <AppView style={styles.historyWarning}>
+                    <AppText style={styles.historyWarningText}>{historyWarning}</AppText>
+                    {!user && (
+                      <AppTouchableOpacity onPress={() => navigation.navigate('Login')} style={styles.loginLink}>
+                        <AppText style={styles.loginLinkText}>Log in to save</AppText>
+                      </AppTouchableOpacity>
+                    )}
+                  </AppView>
                 )}
-              </View>
-            )}
 
-            {/* Description */}
-            <Text style={[styles.description, { color: colors.textLight }]}>
-              {resultInfo?.description || 'Analysis completed successfully.'}
-            </Text>
+                <AppText style={styles.description}>
+                  {resultInfo?.description || 'Analysis completed successfully.'}
+                </AppText>
 
-            {/* Recommendations */}
-            {resultInfo?.actions && (
-              <View style={styles.recommendationsBox}>
-                <Text style={styles.recommendationsTitle}>Recommended Actions</Text>
-                {resultInfo.actions.map((action, idx) => (
-                  <View key={idx} style={styles.actionItem}>
-                    <MaterialCommunityIcons
-                      name="check"
-                      size={16}
-                      color={resultInfo.color}
-                      style={styles.actionCheck}
-                    />
-                    <Text style={[styles.actionText, { color: colors.text }]}>
-                      {action}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {(() => {
-              const advisory = getLeafAdvisory(result?.disease);
-              if (!advisory) return null;
-              return (
-                <View style={[styles.adviceCard, { borderColor: resultInfo?.color || colors.primary }]}>
-                  <View style={styles.adviceHeader}>
-                    <Text style={styles.adviceTitle}>Advisory Guide</Text>
-                    <Text style={[styles.adviceStatus, { color: resultInfo?.color || colors.primary }]}>
-                      {advisory.status}
-                    </Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Description</Text>
-                    <Text style={styles.adviceText}>{advisory.description}</Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Common Symptoms</Text>
-                    <Text style={styles.adviceText}>{advisory.commonSymptoms}</Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Prevention</Text>
-                    <Text style={styles.adviceText}>{advisory.prevention}</Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Treatment</Text>
-                    <Text style={styles.adviceText}>{advisory.treatment}</Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Primary Advice</Text>
-                    <Text style={styles.adviceText}>{advisory.primaryAdvice}</Text>
-                  </View>
-
-                  <View style={styles.adviceSection}>
-                    <Text style={styles.adviceLabel}>Advanced Pro-Tip</Text>
-                    {advisory.advancedProTips.map((tip, idx) => (
-                      <View key={idx} style={styles.adviceBulletRow}>
-                        <View style={[styles.adviceDot, { backgroundColor: resultInfo?.color || colors.primary }]} />
-                        <Text style={styles.adviceText}>{tip}</Text>
-                      </View>
+                {resultInfo?.actions && (
+                  <AppView style={styles.recommendationsBox}>
+                    <AppText style={styles.recommendationsTitle}>Recommended actions</AppText>
+                    {resultInfo.actions.map((action, idx) => (
+                      <AppView key={idx} style={styles.actionItem}>
+                        <MaterialCommunityIcons
+                          name="check"
+                          size={16}
+                          color={resultInfo.color}
+                          style={styles.actionCheck}
+                        />
+                        <AppText style={styles.actionText}>{action}</AppText>
+                      </AppView>
                     ))}
-                  </View>
-                </View>
-              );
-            })()}
+                  </AppView>
+                )}
 
-            {/* Detection Details */}
-            {result.confidence && (
-              <View style={styles.confidenceBox}>
-                <Text style={styles.confidenceTitle}>Analysis Confidence</Text>
-                <View style={styles.confidenceBar}>
-                  <View
-                    style={[
-                      styles.confidenceFill,
-                      {
-                        width: `${result.confidence}%`,
-                        backgroundColor: result.confidence > 85 ? colors.success : colors.warning,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={styles.confidencePercent}>{result.confidence}% Confidence</Text>
-              </View>
-            )}
+                {(() => {
+                  const advisory = getLeafAdvisory(result?.disease);
+                  if (!advisory) return null;
+                  return (
+                    <AppView style={styles.adviceCard}>
+                      <AppView style={styles.adviceHeader}>
+                        <AppText style={styles.adviceTitle}>Advisory guide</AppText>
+                        <AppText style={[styles.adviceStatus, { color: resultInfo?.color || '#79D9A5' }]}>
+                          {advisory.status}
+                        </AppText>
+                      </AppView>
+                      {[
+                        ['Description', advisory.description],
+                        ['Common Symptoms', advisory.commonSymptoms],
+                        ['Prevention', advisory.prevention],
+                        ['Treatment', advisory.treatment],
+                        ['Primary Advice', advisory.primaryAdvice],
+                      ].map(([label, value]) => (
+                        <AppView key={label} style={styles.adviceSection}>
+                          <AppText style={styles.adviceLabel}>{label}</AppText>
+                          <AppText style={styles.adviceText}>{value}</AppText>
+                        </AppView>
+                      ))}
+                      <AppView style={styles.adviceSection}>
+                        <AppText style={styles.adviceLabel}>Advanced Pro-Tip</AppText>
+                        {advisory.advancedProTips.map((tip, idx) => (
+                          <AppView key={idx} style={styles.adviceBulletRow}>
+                            <AppView style={styles.adviceDot} />
+                            <AppText style={styles.adviceText}>{tip}</AppText>
+                          </AppView>
+                        ))}
+                      </AppView>
+                    </AppView>
+                  );
+                })()}
 
-            {/* Analyze Another */}
-            <TouchableOpacity
-              style={[styles.analyzeAgainButton, { 
-                backgroundColor: colors.primaryLight,
-                shadowColor: colors.primaryLight,
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.12,
-                shadowRadius: 6,
-                elevation: 4,
-              }]}
-              onPress={() => {
-                setImageUri(null);
-                setImage(null);
-                setResult(null);
-                setError(null);
-              }}
-            >
-              <Feather name="refresh-cw" size={18} color="#FFFFFF" />
-              <Text style={styles.analyzeAgainText}>Analyze Another Leaf</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+                {result.confidence && (
+                  <AppView style={styles.confidenceBox}>
+                    <AppText style={styles.confidenceTitle}>Analysis confidence</AppText>
+                    <AppView style={styles.confidenceBar}>
+                      <AppView
+                        style={[
+                          styles.confidenceFill,
+                          {
+                            width: `${result.confidence}%`,
+                            backgroundColor: result.confidence > 85 ? '#79D9A5' : '#FFD166',
+                          },
+                        ]}
+                      />
+                    </AppView>
+                    <AppText style={styles.confidencePercent}>{result.confidence}% Confidence</AppText>
+                  </AppView>
+                )}
 
-        <View style={{ height: 40 }} />
+                <AppTouchableOpacity
+                  style={styles.analyzeAgainButton}
+                  onPress={handleClearImage}
+                >
+                  <Feather name="refresh-cw" size={18} color="#09251C" />
+                  <AppText style={styles.analyzeAgainText}>Analyze another leaf</AppText>
+                </AppTouchableOpacity>
+              </AppView>
+            </>
+          )}
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
@@ -1340,6 +1390,576 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     marginTop: 6,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#09251C',
+  },
+  header: {
+    minHeight: 56,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+  },
+  headerText: {
+    flex: 1,
+    marginLeft: 8,
+  },
+  headerSpacer: {
+    width: 34,
+  },
+  settingsButton: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 21,
+    backgroundColor: '#0877E8',
+    borderWidth: 3,
+    borderColor: '#0755B8',
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: '700',
+  },
+  subtitle: {
+    color: '#B9D2C4',
+    fontSize: 15,
+    marginTop: 2,
+  },
+  modePicker: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    marginVertical: 8,
+    padding: 4,
+    backgroundColor: '#173A2D',
+    borderRadius: 12,
+  },
+  modeButton: {
+    flex: 1,
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 9,
+  },
+  modeButtonSelected: {
+    backgroundColor: '#79D9A5',
+  },
+  modeText: {
+    color: '#D8E6DF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  modeTextSelected: {
+    color: '#09251C',
+  },
+  photoScrollView: {
+    flex: 1,
+  },
+  photoScrollContent: {
+    flexGrow: 1,
+  },
+  photoContent: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    gap: 8,
+  },
+  cameraFrame: {
+    flex: 1,
+    alignSelf: 'stretch',
+    width: '100%',
+    minHeight: 240,
+    overflow: 'hidden',
+    borderRadius: 16,
+    backgroundColor: '#13251D',
+  },
+  languageSection: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: '#173A2D',
+  },
+  languageTitle: {
+    color: '#E1EEE6',
+    fontSize: 16,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  languageOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: 6,
+  },
+  languageOption: {
+    minWidth: 62,
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#244B3B',
+  },
+  languageOptionSelected: {
+    backgroundColor: '#79D9A5',
+  },
+  languageOptionText: {
+    color: '#D8E6DF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  languageOptionTextSelected: {
+    color: '#09251C',
+  },
+  photoBottomControls: {
+    gap: 6,
+  },
+  photoStatusCard: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 11,
+    backgroundColor: '#173A2D',
+  },
+  photoStatusTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  photoErrorDetail: {
+    color: '#FFD0D0',
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 3,
+  },
+  photoPlaceholder: {
+    flex: 1,
+    minHeight: 240,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  placeholderText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 12,
+  },
+  placeholderSubtext: {
+    color: '#BCD1C4',
+    fontSize: 13,
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  photoPrimaryButton: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: '#79D9A5',
+  },
+  photoPrimaryButtonText: {
+    color: '#09251C',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  photoSecondaryActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  photoSecondaryActionItem: {
+    flex: 1,
+    paddingHorizontal: 10,
+  },
+  photoSecondaryButton: {
+    minHeight: 40,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#79D9A5',
+    borderRadius: 11,
+    backgroundColor: '#173A2D',
+  },
+  photoSecondaryButtonText: {
+    color: '#D8E6DF',
+    fontSize: 15,
+    fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+  photoRetakeButton: {
+    minHeight: 40,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#35624D',
+    borderRadius: 11,
+    backgroundColor: '#102D22',
+  },
+  photoRetakeText: {
+    color: '#D8E6DF',
+    fontSize: 15,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+  photoOfflineNotice: {
+    color: '#AFC4B7',
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: 'center',
+  },
+  devButton: {
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: '#244B3B',
+  },
+  devButtonText: {
+    color: '#D8E6DF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  disabledButton: {
+    opacity: 0.55,
+  },
+  photoPermissionPanel: {
+    flex: 1,
+    minHeight: 300,
+    padding: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoPermissionTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+    marginTop: 7,
+  },
+  photoPermissionText: {
+    color: '#C4D8CC',
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: 3,
+  },
+  photoAllowButton: {
+    marginTop: 8,
+  },
+  allowButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: 10,
+    backgroundColor: '#79D9A5',
+  },
+  photoAllowButtonText: {
+    color: '#09251C',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  targetGuide: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  guideCornerTopLeft: {
+    position: 'absolute',
+    left: '12%',
+    top: '22%',
+    width: 30,
+    height: 30,
+    borderLeftWidth: 3,
+    borderTopWidth: 3,
+    borderColor: 'rgba(255,255,255,0.8)',
+  },
+  guideCornerTopRight: {
+    position: 'absolute',
+    right: '12%',
+    top: '22%',
+    width: 30,
+    height: 30,
+    borderRightWidth: 3,
+    borderTopWidth: 3,
+    borderColor: 'rgba(255,255,255,0.8)',
+  },
+  guideCornerBottomLeft: {
+    position: 'absolute',
+    left: '12%',
+    bottom: '22%',
+    width: 30,
+    height: 30,
+    borderLeftWidth: 3,
+    borderBottomWidth: 3,
+    borderColor: 'rgba(255,255,255,0.8)',
+  },
+  guideCornerBottomRight: {
+    position: 'absolute',
+    right: '12%',
+    bottom: '22%',
+    width: 30,
+    height: 30,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
+    borderColor: 'rgba(255,255,255,0.8)',
+  },
+  photoInstructionsOverlay: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: 'rgba(9, 37, 28, 0.78)',
+  },
+  photoInstructionsTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  photoInstructionsText: {
+    color: '#D8E6DF',
+    fontSize: 14,
+    lineHeight: 19,
+    marginTop: 2,
+  },
+  analyzingBadge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    right: 12,
+    minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+  },
+  analyzingText: {
+    color: '#09251C',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  photoResultsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  photoSectionTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  photoCountText: {
+    color: '#79D9A5',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  card: {
+    backgroundColor: '#102D22',
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+  },
+  resultHeader: {
+    marginBottom: 14,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#244B3B',
+  },
+  resultTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  resultBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  resultTitle: {
+    color: '#FFFFFF',
+    fontSize: 19,
+    fontWeight: '900',
+  },
+  confidence: {
+    color: '#BCD1C4',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  historyWarning: {
+    backgroundColor: '#173A2D',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  historyWarningText: {
+    color: '#FFD166',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  loginLink: {
+    marginTop: 8,
+  },
+  loginLinkText: {
+    color: '#79D9A5',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  description: {
+    color: '#BCD1C4',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  recommendationsBox: {
+    backgroundColor: '#173A2D',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#35624D',
+  },
+  recommendationsTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 12,
+  },
+  actionItem: {
+    flexDirection: 'row',
+    marginBottom: 10,
+    alignItems: 'flex-start',
+  },
+  actionCheck: {
+    marginRight: 10,
+    marginTop: 2,
+  },
+  actionText: {
+    color: '#E1EEE6',
+    fontSize: 14,
+    lineHeight: 20,
+    flex: 1,
+  },
+  adviceCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#35624D',
+    padding: 14,
+    marginBottom: 14,
+    backgroundColor: '#173A2D',
+  },
+  adviceHeader: {
+    marginBottom: 10,
+  },
+  adviceTitle: {
+    color: '#79D9A5',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  adviceStatus: {
+    fontSize: 12,
+    fontWeight: '700',
+    marginTop: 4,
+  },
+  adviceSection: {
+    marginBottom: 10,
+  },
+  adviceLabel: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    marginBottom: 5,
+  },
+  adviceText: {
+    color: '#BCD1C4',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  adviceBulletRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginBottom: 8,
+  },
+  adviceDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginTop: 6,
+    backgroundColor: '#79D9A5',
+  },
+  confidenceBox: {
+    backgroundColor: '#173A2D',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#35624D',
+  },
+  confidenceTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 12,
+  },
+  confidenceBar: {
+    height: 10,
+    backgroundColor: '#244B3B',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 10,
+  },
+  confidenceFill: {
+    height: '100%',
+    borderRadius: 8,
+  },
+  confidencePercent: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  analyzeAgainButton: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 12,
+    backgroundColor: '#79D9A5',
+  },
+  analyzeAgainText: {
+    color: '#09251C',
+    fontSize: 15,
+    fontWeight: '800',
   },
 });
 

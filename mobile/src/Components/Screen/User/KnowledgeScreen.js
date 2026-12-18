@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -838,24 +843,24 @@ export default function KnowledgeScreen({ navigation }) {
 
   const Hero = () => {
     return (
-      <View style={styles.heroWrap}>
-        <View style={styles.heroGlow} />
-        <View style={styles.heroRing} />
-        <View style={[styles.heroCard, { backgroundColor: colors.primary }]}>
-          <Text style={styles.heroEyebrow}>Learning Hub</Text>
-          <Text style={styles.heroTitle}>Piper Knowledge</Text>
-          <Text style={styles.heroSubtitle}>
+      <AppView style={styles.heroWrap}>
+        <AppView style={styles.heroGlow} />
+        <AppView style={styles.heroRing} />
+        <AppView style={[styles.heroCard, { backgroundColor: colors.primary }]}>
+          <AppText style={styles.heroEyebrow}>Learning Hub</AppText>
+          <AppText style={styles.heroTitle}>Piper Knowledge</AppText>
+          <AppText style={styles.heroSubtitle}>
             Your comprehensive guide to black pepper cultivation and management.
-          </Text>
-          <View style={styles.heroPills}>
+          </AppText>
+          <AppView style={styles.heroPills}>
             {['Botanical', 'Disease Care', 'Benefits'].map((item) => (
-              <View key={item} style={[styles.heroPill, { backgroundColor: colors.accentSoft }]}>
-                <Text style={styles.heroPillText}>{item}</Text>
-              </View>
+              <AppView key={item} style={[styles.heroPill, { backgroundColor: colors.accentSoft }]}>
+                <AppText style={styles.heroPillText}>{item}</AppText>
+              </AppView>
             ))}
-          </View>
-        </View>
-      </View>
+          </AppView>
+        </AppView>
+      </AppView>
     );
   };
 
@@ -876,8 +881,8 @@ export default function KnowledgeScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+    <AppSafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <AppStatusBar barStyle="light-content" backgroundColor={colors.primary} />
       <MobileHeader
         navigation={navigation}
         user={user}
@@ -902,7 +907,7 @@ export default function KnowledgeScreen({ navigation }) {
           contentContainerStyle={styles.tabsContent}
         >
           {tabs.map((t, idx) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={t.id}
               style={[styles.tabButton, activeTab === t.id && styles.tabButtonActive]}
               onPress={() => {
@@ -920,10 +925,10 @@ export default function KnowledgeScreen({ navigation }) {
                 }
               }}
             >
-              <Text style={[styles.tabButtonText, activeTab === t.id && styles.tabButtonTextActive]}>
+              <AppText style={[styles.tabButtonText, activeTab === t.id && styles.tabButtonTextActive]}>
                 {t.label}
-              </Text>
-            </TouchableOpacity>
+              </AppText>
+            </AppTouchableOpacity>
           ))}
           <Animated.View style={[styles.tabIndicator, { backgroundColor: colors.accentSoft, left: indicatorX, width: indicatorW }]} />
         </ScrollView>
@@ -948,22 +953,22 @@ export default function KnowledgeScreen({ navigation }) {
             }
           }}
         >
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>What is Black Pepper?</Text>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
+              <AppText style={[styles.sectionTitle, { color: colors.text }]}>What is Black Pepper?</AppText>
 
               {/* Black Pepper Carousel */}
-              <View style={[styles.carouselContainer, { borderColor: colors.border }]}>
+              <AppView style={[styles.carouselContainer, { borderColor: colors.border }]}>
                 <Image
                   source={bpImages[currentSlide]}
                   style={styles.carouselImage}
                   resizeMode="cover"
                 />
-                <View style={styles.carouselOverlay} />
+                <AppView style={styles.carouselOverlay} />
                 {/* Carousel Indicators */}
-                <View style={styles.indicatorsContainer}>
+                <AppView style={styles.indicatorsContainer}>
                   {bpImages.map((_, index) => (
-                    <View
+                    <AppView
                       key={index}
                       style={[
                         styles.carouselIndicator,
@@ -971,17 +976,17 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     />
                   ))}
-                </View>
-              </View>
+                </AppView>
+              </AppView>
 
               {/* Black Pepper Guide - Interactive */}
-              <View style={{ marginTop: 24 }}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>Black Pepper Guide</Text>
-                <Text style={[styles.guideSubtext, { color: colors.textLight }]}>Understand your crop's needs</Text>
-                
-                <View style={styles.guideCardsContainer}>
+              <AppView style={{ marginTop: 24 }}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>Black Pepper Guide</AppText>
+                <AppText style={[styles.guideSubtext, { color: colors.textLight }]}>Understand your crop's needs</AppText>
+
+                <AppView style={styles.guideCardsContainer}>
                   {pepperGuide.map((guide, index) => (
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       key={index}
                       style={[
                         styles.guideCard,
@@ -992,87 +997,87 @@ export default function KnowledgeScreen({ navigation }) {
                       activeOpacity={0.7}
                     >
                       {/* Card Header */}
-                      <View style={styles.guideCardHeader}>
-                        <View style={styles.guideIconContainer}>
+                      <AppView style={styles.guideCardHeader}>
+                        <AppView style={styles.guideIconContainer}>
                           <MaterialCommunityIcons name={guide.icon} size={30} color={guide.accent} />
-                        </View>
-                        <View style={styles.guideTitleContainer}>
-                          <Text style={[styles.guideCardTitle, { color: colors.text }]}>{guide.title}</Text>
-                          <Text style={[styles.guideHeading, { color: guide.accent }]}>
+                        </AppView>
+                        <AppView style={styles.guideTitleContainer}>
+                          <AppText style={[styles.guideCardTitle, { color: colors.text }]}>{guide.title}</AppText>
+                          <AppText style={[styles.guideHeading, { color: guide.accent }]}>
                             {guide.heading}
-                          </Text>
-                        </View>
+                          </AppText>
+                        </AppView>
                         <MaterialCommunityIcons
                           name={expandedGuide === index ? 'chevron-down' : 'chevron-right'}
                           size={18}
                           color={guide.accent}
                         />
-                      </View>
+                      </AppView>
 
                       {/* Highlights (always visible) */}
-                      <View style={styles.highlightsContainer}>
+                      <AppView style={styles.highlightsContainer}>
                         {guide.highlights.map((highlight, hIdx) => (
-                          <View key={hIdx} style={[styles.highlightBadge, { backgroundColor: 'rgba(255,255,255,0.6)' }]}>
-                            <Text style={[styles.highlightText, { color: guide.accent }]}>
+                          <AppView key={hIdx} style={[styles.highlightBadge, { backgroundColor: 'rgba(255,255,255,0.6)' }]}>
+                            <AppText style={[styles.highlightText, { color: guide.accent }]}>
                               - {highlight}
-                            </Text>
-                          </View>
+                            </AppText>
+                          </AppView>
                         ))}
-                      </View>
+                      </AppView>
 
                       {/* Expandable Details */}
                       {expandedGuide === index && (
-                        <View style={[styles.detailsContainer, { backgroundColor: 'rgba(255,255,255,0.8)' }]}>
-                          <Text style={[styles.detailsText, { color: colors.text }]}>{guide.details}</Text>
-                        </View>
+                        <AppView style={[styles.detailsContainer, { backgroundColor: 'rgba(255,255,255,0.8)' }]}>
+                          <AppText style={[styles.detailsText, { color: colors.text }]}>{guide.details}</AppText>
+                        </AppView>
                       )}
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   ))}
-                </View>
-              </View>
+                </AppView>
+              </AppView>
 
-              <View style={styles.overviewReferenceSection}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>Field Reference Overview</Text>
-                <Text style={[styles.guideSubtext, { color: colors.textLight }]}>
+              <AppView style={styles.overviewReferenceSection}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>Field Reference Overview</AppText>
+                <AppText style={[styles.guideSubtext, { color: colors.textLight }]}>
                   Quick production guidance for climate fit, moisture timing, and site selection
-                </Text>
+                </AppText>
 
-                <View style={styles.overviewReferenceGrid}>
+                <AppView style={styles.overviewReferenceGrid}>
                   {overviewReferenceCards.map((card) => (
-                    <View
+                    <AppView
                       key={card.title}
                       style={[
                         styles.overviewReferenceCard,
                         { backgroundColor: card.bgColor, borderColor: colors.border },
                       ]}
                     >
-                      <View style={styles.overviewReferenceHeader}>
-                        <View style={[styles.overviewReferenceIconWrap, { backgroundColor: `${card.accent}18` }]}>
+                      <AppView style={styles.overviewReferenceHeader}>
+                        <AppView style={[styles.overviewReferenceIconWrap, { backgroundColor: `${card.accent}18` }]}>
                           <MaterialCommunityIcons name={card.icon} size={20} color={card.accent} />
-                        </View>
-                        <Text style={[styles.overviewReferenceTitle, { color: colors.text }]}>{card.title}</Text>
-                      </View>
+                        </AppView>
+                        <AppText style={[styles.overviewReferenceTitle, { color: colors.text }]}>{card.title}</AppText>
+                      </AppView>
 
-                      <View style={styles.overviewReferenceList}>
+                      <AppView style={styles.overviewReferenceList}>
                         {card.items.map((item) => (
-                          <View key={item} style={styles.overviewReferenceItem}>
-                            <View style={[styles.overviewReferenceDot, { backgroundColor: card.accent }]} />
-                            <Text style={[styles.overviewReferenceText, { color: colors.textLight }]}>{item}</Text>
-                          </View>
+                          <AppView key={item} style={styles.overviewReferenceItem}>
+                            <AppView style={[styles.overviewReferenceDot, { backgroundColor: card.accent }]} />
+                            <AppText style={[styles.overviewReferenceText, { color: colors.textLight }]}>{item}</AppText>
+                          </AppView>
                         ))}
-                      </View>
-                    </View>
+                      </AppView>
+                    </AppView>
                   ))}
-                </View>
-              </View>
-            </View>
-          </View>
+                </AppView>
+              </AppView>
+            </AppView>
+          </AppView>
 
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
-              <View style={[styles.subtabs, styles.botanicalSubtabs]}>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
+              <AppView style={[styles.subtabs, styles.botanicalSubtabs]}>
                 {botanicalTabs.map((tab) => (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={tab.id}
                     style={[
                       styles.subtabBtn,
@@ -1085,14 +1090,14 @@ export default function KnowledgeScreen({ navigation }) {
                     onPress={() => setBotanicalActive(tab.id)}
                     activeOpacity={0.9}
                   >
-                    <View style={[styles.botanicalSubtabIconWrap, { backgroundColor: botanicalActive === tab.id ? tab.accent : '#F3F7F4' }]}>
+                    <AppView style={[styles.botanicalSubtabIconWrap, { backgroundColor: botanicalActive === tab.id ? tab.accent : '#F3F7F4' }]}>
                       <MaterialCommunityIcons
                         name={tab.icon}
                         size={16}
                         color={botanicalActive === tab.id ? '#FFFFFF' : tab.accent}
                       />
-                    </View>
-                    <Text
+                    </AppView>
+                    <AppText
                       style={[
                         styles.subtabText,
                         styles.botanicalSubtabText,
@@ -1100,22 +1105,22 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     >
                       {tab.label}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 ))}
-              </View>
+              </AppView>
               {/* Botanical Carousel */}
-              <View style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
+              <AppView style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
                 <Image
                   source={botanicalImages[currentBotanicalSlide]}
                   style={styles.carouselImage}
                   resizeMode="cover"
                 />
-                <View style={styles.carouselOverlay} />
+                <AppView style={styles.carouselOverlay} />
                 {/* Carousel Indicators */}
-                <View style={styles.indicatorsContainer}>
+                <AppView style={styles.indicatorsContainer}>
                   {botanicalImages.map((_, index) => (
-                    <View
+                    <AppView
                       key={index}
                       style={[
                         styles.carouselIndicator,
@@ -1123,139 +1128,139 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     />
                   ))}
-                </View>
-              </View>
-              <View style={[styles.botanicalHeroCard, { borderColor: colors.border, backgroundColor: activeBotanicalMeta.tone }]}>
-                <View style={styles.botanicalHeroHeader}>
-                  <View style={[styles.botanicalHeroIconWrap, { backgroundColor: `${activeBotanicalMeta.accent}18` }]}>
+                </AppView>
+              </AppView>
+              <AppView style={[styles.botanicalHeroCard, { borderColor: colors.border, backgroundColor: activeBotanicalMeta.tone }]}>
+                <AppView style={styles.botanicalHeroHeader}>
+                  <AppView style={[styles.botanicalHeroIconWrap, { backgroundColor: `${activeBotanicalMeta.accent}18` }]}>
                     <MaterialCommunityIcons name={activeBotanicalMeta.icon} size={24} color={activeBotanicalMeta.accent} />
-                  </View>
-                  <View style={styles.botanicalHeroBody}>
-                    <Text style={[styles.botanicalHeroEyebrow, { color: activeBotanicalMeta.accent }]}>
+                  </AppView>
+                  <AppView style={styles.botanicalHeroBody}>
+                    <AppText style={[styles.botanicalHeroEyebrow, { color: activeBotanicalMeta.accent }]}>
                       Botanical focus
-                    </Text>
-                    <Text style={[styles.botanicalHeroTitle, { color: colors.text }]}>{activeBotanicalMeta.title}</Text>
-                  </View>
-                </View>
-                <Text style={[styles.botanicalHeroText, { color: colors.textLight }]}>
+                    </AppText>
+                    <AppText style={[styles.botanicalHeroTitle, { color: colors.text }]}>{activeBotanicalMeta.title}</AppText>
+                  </AppView>
+                </AppView>
+                <AppText style={[styles.botanicalHeroText, { color: colors.textLight }]}>
                   {activeBotanicalMeta.description}
-                </Text>
-              </View>
+                </AppText>
+              </AppView>
               {botanicalActive === 'classification' && (
-                <View>
-                  <View style={[styles.botanicalPanel, { borderColor: colors.border }]}>
-                    <View style={styles.botanicalPanelHeader}>
-                      <Text style={[styles.botanicalPanelTitle, { color: colors.text }]}>Scientific Classification</Text>
-                      <Text style={[styles.botanicalPanelText, { color: colors.textLight }]}>
+                <AppView>
+                  <AppView style={[styles.botanicalPanel, { borderColor: colors.border }]}>
+                    <AppView style={styles.botanicalPanelHeader}>
+                      <AppText style={[styles.botanicalPanelTitle, { color: colors.text }]}>Scientific Classification</AppText>
+                      <AppText style={[styles.botanicalPanelText, { color: colors.textLight }]}>
                         The taxonomy ladder places black pepper clearly within the pepper family and the Piper genus.
-                      </Text>
-                    </View>
-                    <View style={styles.taxonomyGrid}>
+                      </AppText>
+                    </AppView>
+                    <AppView style={styles.taxonomyGrid}>
                       {classificationLevels.map((item) => (
-                        <View key={item.level} style={[styles.taxonomyCard, { borderColor: colors.border }]}>
-                          <View style={[styles.taxonomyIconWrap, { backgroundColor: '#EAF7F1' }]}>
+                        <AppView key={item.level} style={[styles.taxonomyCard, { borderColor: colors.border }]}>
+                          <AppView style={[styles.taxonomyIconWrap, { backgroundColor: '#EAF7F1' }]}>
                             <MaterialCommunityIcons name={item.icon} size={18} color="#1F8A70" />
-                          </View>
-                          <Text style={styles.taxonomyLevel}>{item.level}</Text>
-                          <Text style={[styles.taxonomyValue, { color: colors.text }]}>{item.value}</Text>
-                          <Text style={[styles.taxonomyText, { color: colors.textLight }]}>{item.desc}</Text>
-                        </View>
+                          </AppView>
+                          <AppText style={styles.taxonomyLevel}>{item.level}</AppText>
+                          <AppText style={[styles.taxonomyValue, { color: colors.text }]}>{item.value}</AppText>
+                          <AppText style={[styles.taxonomyText, { color: colors.textLight }]}>{item.desc}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                  <View style={[styles.botanicalPanel, { borderColor: colors.border, marginTop: 14 }]}>
-                    <View style={styles.botanicalPanelHeader}>
-                      <Text style={[styles.botanicalPanelTitle, { color: colors.text }]}>Key Characteristics</Text>
-                    </View>
-                    <View style={styles.botanicalTraitsGrid}>
+                    </AppView>
+                  </AppView>
+                  <AppView style={[styles.botanicalPanel, { borderColor: colors.border, marginTop: 14 }]}>
+                    <AppView style={styles.botanicalPanelHeader}>
+                      <AppText style={[styles.botanicalPanelTitle, { color: colors.text }]}>Key Characteristics</AppText>
+                    </AppView>
+                    <AppView style={styles.botanicalTraitsGrid}>
                       {botanicalCharacteristics.map((item) => (
-                        <View
+                        <AppView
                           key={item.title}
                           style={[styles.botanicalTraitCard, { backgroundColor: item.tone, borderColor: colors.border }]}
                         >
-                          <View style={[styles.botanicalTraitIconWrap, { backgroundColor: `${item.accent}18` }]}>
+                          <AppView style={[styles.botanicalTraitIconWrap, { backgroundColor: `${item.accent}18` }]}>
                             <MaterialCommunityIcons name={item.icon} size={18} color={item.accent} />
-                          </View>
-                          <Text style={[styles.botanicalTraitTitle, { color: colors.text }]}>{item.title}</Text>
-                          <Text style={[styles.botanicalTraitText, { color: colors.textLight }]}>{item.detail}</Text>
-                        </View>
+                          </AppView>
+                          <AppText style={[styles.botanicalTraitTitle, { color: colors.text }]}>{item.title}</AppText>
+                          <AppText style={[styles.botanicalTraitText, { color: colors.textLight }]}>{item.detail}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                </View>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
               {botanicalActive === 'morphology' && (
-                <View>
-                  <View style={[styles.botanicalPanel, { borderColor: colors.border }]}>
-                    <Text style={[styles.botanicalPanelText, { color: colors.textLight }]}>
+                <AppView>
+                  <AppView style={[styles.botanicalPanel, { borderColor: colors.border }]}>
+                    <AppText style={[styles.botanicalPanelText, { color: colors.textLight }]}>
                       Black pepper is a tropical woody climber with distinct climbing stems, fruiting branches, glossy leaves, hanging floral spikes, and small berries that mature from green to red.
-                    </Text>
-                    <View style={styles.morphologyGrid}>
+                    </AppText>
+                    <AppView style={styles.morphologyGrid}>
                       {morphologyParts.map((item) => (
-                        <View key={item.part} style={[styles.morphologyCard, { backgroundColor: item.tone, borderColor: colors.border }]}>
-                          <View style={[styles.morphologyIconWrap, { backgroundColor: `${item.accent}18` }]}>
+                        <AppView key={item.part} style={[styles.morphologyCard, { backgroundColor: item.tone, borderColor: colors.border }]}>
+                          <AppView style={[styles.morphologyIconWrap, { backgroundColor: `${item.accent}18` }]}>
                             <MaterialCommunityIcons name={item.icon} size={18} color={item.accent} />
-                          </View>
-                          <Text style={[styles.morphologyTitle, { color: colors.text }]}>{item.part}</Text>
-                          <Text style={[styles.morphologyText, { color: colors.textLight }]}>{item.desc}</Text>
-                        </View>
+                          </AppView>
+                          <AppText style={[styles.morphologyTitle, { color: colors.text }]}>{item.part}</AppText>
+                          <AppText style={[styles.morphologyText, { color: colors.textLight }]}>{item.desc}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                </View>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
               {botanicalActive === 'growth' && (
-                <View>
-                  <View style={[styles.botanicalPanel, { borderColor: colors.border }]}>
-                    <Text style={[styles.botanicalPanelText, { color: colors.textLight }]}>
+                <AppView>
+                  <AppView style={[styles.botanicalPanel, { borderColor: colors.border }]}>
+                    <AppText style={[styles.botanicalPanelText, { color: colors.textLight }]}>
                       Black pepper usually reaches strong production after several years, moving from nursery establishment through canopy growth, flowering, fruit filling, and harvest.
-                    </Text>
-                    <View style={styles.growthStageList}>
+                    </AppText>
+                    <AppView style={styles.growthStageList}>
                       {growthStages.map((item) => (
-                        <View key={item.stage} style={[styles.growthStageCard, { borderColor: colors.border, backgroundColor: '#FFFFFF' }]}>
-                          <View style={[styles.growthStageRail, { backgroundColor: item.accent }]} />
-                          <View style={styles.growthStageHeader}>
-                            <View style={[styles.growthStageNumber, { backgroundColor: item.accent }]}>
-                              <Text style={styles.growthStageNumberText}>{item.stage}</Text>
-                            </View>
-                            <View style={styles.growthStageBody}>
-                              <View style={styles.growthStageTitleRow}>
-                                <View style={[styles.growthStageIconWrap, { backgroundColor: item.tone }]}>
+                        <AppView key={item.stage} style={[styles.growthStageCard, { borderColor: colors.border, backgroundColor: '#FFFFFF' }]}>
+                          <AppView style={[styles.growthStageRail, { backgroundColor: item.accent }]} />
+                          <AppView style={styles.growthStageHeader}>
+                            <AppView style={[styles.growthStageNumber, { backgroundColor: item.accent }]}>
+                              <AppText style={styles.growthStageNumberText}>{item.stage}</AppText>
+                            </AppView>
+                            <AppView style={styles.growthStageBody}>
+                              <AppView style={styles.growthStageTitleRow}>
+                                <AppView style={[styles.growthStageIconWrap, { backgroundColor: item.tone }]}>
                                   <MaterialCommunityIcons name={item.icon} size={18} color={item.accent} />
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                  <Text style={[styles.growthStageTitle, { color: colors.text }]}>{item.title}</Text>
-                                  <View style={[styles.growthStageDuration, { backgroundColor: item.accent }]}>
-                                    <Text style={styles.growthStageDurationText}>{item.duration}</Text>
-                                  </View>
-                                </View>
-                              </View>
-                              <Text style={[styles.growthStageText, { color: colors.textLight }]}>{item.desc}</Text>
-                            </View>
-                          </View>
-                        </View>
+                                </AppView>
+                                <AppView style={{ flex: 1 }}>
+                                  <AppText style={[styles.growthStageTitle, { color: colors.text }]}>{item.title}</AppText>
+                                  <AppView style={[styles.growthStageDuration, { backgroundColor: item.accent }]}>
+                                    <AppText style={styles.growthStageDurationText}>{item.duration}</AppText>
+                                  </AppView>
+                                </AppView>
+                              </AppView>
+                              <AppText style={[styles.growthStageText, { color: colors.textLight }]}>{item.desc}</AppText>
+                            </AppView>
+                          </AppView>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                </View>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
 
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
               {/* Disease Image Carousel */}
-              <View style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
+              <AppView style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
                 <Image
                   source={diseaseImages[currentDiseaseSlide]}
                   style={styles.carouselImage}
                   resizeMode="cover"
                 />
-                <View style={styles.carouselOverlay} />
+                <AppView style={styles.carouselOverlay} />
                 {/* Carousel Indicators */}
-                <View style={styles.indicatorsContainer}>
+                <AppView style={styles.indicatorsContainer}>
                   {diseaseImages.map((_, index) => (
-                    <View
+                    <AppView
                       key={index}
                       style={[
                         styles.carouselIndicator,
@@ -1263,45 +1268,45 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     />
                   ))}
-                </View>
-              </View>
-              <View style={[styles.diseaseHeroCard, { borderColor: colors.border }]}>
-                <View style={styles.diseaseHeroGlow} />
-                <Text style={styles.diseaseHeroEyebrow}>Disease management</Text>
-                <Text style={[styles.diseaseHeroTitle, { color: colors.text }]}>
+                </AppView>
+              </AppView>
+              <AppView style={[styles.diseaseHeroCard, { borderColor: colors.border }]}>
+                <AppView style={styles.diseaseHeroGlow} />
+                <AppText style={styles.diseaseHeroEyebrow}>Disease management</AppText>
+                <AppText style={[styles.diseaseHeroTitle, { color: colors.text }]}>
                   Focus on early detection, cleaner fields, and fast response
-                </Text>
-                <Text style={[styles.diseaseHeroText, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.diseaseHeroText, { color: colors.textLight }]}>
                   The biggest pepper losses usually come from fungal pressure, poor drainage, and delayed response to viral spread.
-                </Text>
-                <View style={styles.diseaseHeroChips}>
-                  <View style={styles.diseaseHeroChip}>
-                    <Text style={styles.diseaseHeroChipText}>5 key threats</Text>
-                  </View>
-                  <View style={styles.diseaseHeroChip}>
-                    <Text style={styles.diseaseHeroChipText}>Fungal + viral</Text>
-                  </View>
-                  <View style={styles.diseaseHeroChip}>
-                    <Text style={styles.diseaseHeroChipText}>Scout early</Text>
-                  </View>
-                </View>
-              </View>
-              <View style={styles.diseaseFocusGrid}>
+                </AppText>
+                <AppView style={styles.diseaseHeroChips}>
+                  <AppView style={styles.diseaseHeroChip}>
+                    <AppText style={styles.diseaseHeroChipText}>5 key threats</AppText>
+                  </AppView>
+                  <AppView style={styles.diseaseHeroChip}>
+                    <AppText style={styles.diseaseHeroChipText}>Fungal + viral</AppText>
+                  </AppView>
+                  <AppView style={styles.diseaseHeroChip}>
+                    <AppText style={styles.diseaseHeroChipText}>Scout early</AppText>
+                  </AppView>
+                </AppView>
+              </AppView>
+              <AppView style={styles.diseaseFocusGrid}>
                 {diseaseFocusCards.map((item) => (
-                  <View
+                  <AppView
                     key={item.key}
                     style={[styles.diseaseFocusCard, { backgroundColor: item.tone, borderColor: colors.border }]}
                   >
-                    <View style={[styles.diseaseFocusIconWrap, { backgroundColor: `${item.accent}18` }]}>
+                    <AppView style={[styles.diseaseFocusIconWrap, { backgroundColor: `${item.accent}18` }]}>
                       <MaterialCommunityIcons name={item.icon} size={18} color={item.accent} />
-                    </View>
-                    <Text style={[styles.diseaseFocusTitle, { color: colors.text }]}>{item.title}</Text>
-                    <Text style={[styles.diseaseFocusText, { color: colors.textLight }]}>{item.text}</Text>
-                  </View>
+                    </AppView>
+                    <AppText style={[styles.diseaseFocusTitle, { color: colors.text }]}>{item.title}</AppText>
+                    <AppText style={[styles.diseaseFocusText, { color: colors.textLight }]}>{item.text}</AppText>
+                  </AppView>
                 ))}
-              </View>
+              </AppView>
               {diseaseIssues.map((issue) => (
-                <View
+                <AppView
                   key={issue.title}
                   style={[
                     styles.diseaseCard,
@@ -1311,56 +1316,56 @@ export default function KnowledgeScreen({ navigation }) {
                     },
                   ]}
                 >
-                  <View style={styles.diseaseHeader}>
-                    <View style={[styles.diseaseIconWrap, { backgroundColor: issue.tone }]}>
+                  <AppView style={styles.diseaseHeader}>
+                    <AppView style={[styles.diseaseIconWrap, { backgroundColor: issue.tone }]}>
                       <MaterialCommunityIcons name={issue.icon} size={22} color={issue.accent} />
-                    </View>
-                    <View style={styles.diseaseHeaderBody}>
-                      <View style={styles.diseaseMetaRow}>
-                        <Text style={[styles.diseaseTypePill, { color: issue.accent, backgroundColor: issue.tone }]}>
+                    </AppView>
+                    <AppView style={styles.diseaseHeaderBody}>
+                      <AppView style={styles.diseaseMetaRow}>
+                        <AppText style={[styles.diseaseTypePill, { color: issue.accent, backgroundColor: issue.tone }]}>
                           {issue.type}
-                        </Text>
-                        <Text style={[styles.diseaseSeverityPill, { backgroundColor: issue.accent }]}>
+                        </AppText>
+                        <AppText style={[styles.diseaseSeverityPill, { backgroundColor: issue.accent }]}>
                           {issue.severity.toUpperCase()}
-                        </Text>
-                      </View>
-                      <View style={styles.diseaseTextBlock}>
-                        <Text style={[styles.diseaseTitle, { color: colors.text }]}>{issue.title}</Text>
-                        <Text style={[styles.diseaseDesc, { color: colors.textLight }]}>{issue.desc}</Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View style={styles.symptomsList}>
-                    <Text style={[styles.symptomsLabel, { color: colors.text }]}>Common Symptoms</Text>
-                    <View style={styles.diseaseSymptomsWrap}>
+                        </AppText>
+                      </AppView>
+                      <AppView style={styles.diseaseTextBlock}>
+                        <AppText style={[styles.diseaseTitle, { color: colors.text }]}>{issue.title}</AppText>
+                        <AppText style={[styles.diseaseDesc, { color: colors.textLight }]}>{issue.desc}</AppText>
+                      </AppView>
+                    </AppView>
+                  </AppView>
+                  <AppView style={styles.symptomsList}>
+                    <AppText style={[styles.symptomsLabel, { color: colors.text }]}>Common Symptoms</AppText>
+                    <AppView style={styles.diseaseSymptomsWrap}>
                       {issue.symptoms.map((sym) => (
-                        <View key={sym} style={[styles.symptomTag, { borderColor: colors.border, backgroundColor: colors.background }]}>
-                          <Text style={[styles.symptomText, { color: colors.textLight }]}>{sym}</Text>
-                        </View>
+                        <AppView key={sym} style={[styles.symptomTag, { borderColor: colors.border, backgroundColor: colors.background }]}>
+                          <AppText style={[styles.symptomText, { color: colors.textLight }]}>{sym}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                  <View style={styles.diseaseCareGrid}>
-                    <View style={[styles.preventionBox, { borderColor: colors.border }]}>
-                      <View style={styles.diseaseCareHeader}>
-                        <View style={[styles.diseaseCareIconWrap, { backgroundColor: '#DFF5E8' }]}>
+                    </AppView>
+                  </AppView>
+                  <AppView style={styles.diseaseCareGrid}>
+                    <AppView style={[styles.preventionBox, { borderColor: colors.border }]}>
+                      <AppView style={styles.diseaseCareHeader}>
+                        <AppView style={[styles.diseaseCareIconWrap, { backgroundColor: '#DFF5E8' }]}>
                           <MaterialCommunityIcons name="shield-alert" size={16} color="#1F8A70" />
-                        </View>
-                        <Text style={[styles.preventionTitle, { color: colors.text }]}>Prevention</Text>
-                      </View>
-                      <Text style={[styles.preventionText, { color: colors.textLight }]}>{issue.prevention}</Text>
-                    </View>
-                    <View style={[styles.treatmentBox, { borderColor: colors.border }]}>
-                      <View style={styles.diseaseCareHeader}>
-                        <View style={[styles.diseaseCareIconWrap, { backgroundColor: '#FFF0D9' }]}>
+                        </AppView>
+                        <AppText style={[styles.preventionTitle, { color: colors.text }]}>Prevention</AppText>
+                      </AppView>
+                      <AppText style={[styles.preventionText, { color: colors.textLight }]}>{issue.prevention}</AppText>
+                    </AppView>
+                    <AppView style={[styles.treatmentBox, { borderColor: colors.border }]}>
+                      <AppView style={styles.diseaseCareHeader}>
+                        <AppView style={[styles.diseaseCareIconWrap, { backgroundColor: '#FFF0D9' }]}>
                           <MaterialCommunityIcons name="pill" size={16} color="#C97A00" />
-                        </View>
-                        <Text style={[styles.treatmentTitle, { color: colors.text }]}>Treatment</Text>
-                      </View>
-                      <Text style={[styles.treatmentText, { color: colors.textLight }]}>{issue.treatment}</Text>
-                    </View>
-                  </View>
-                </View>
+                        </AppView>
+                        <AppText style={[styles.treatmentTitle, { color: colors.text }]}>Treatment</AppText>
+                      </AppView>
+                      <AppText style={[styles.treatmentText, { color: colors.textLight }]}>{issue.treatment}</AppText>
+                    </AppView>
+                  </AppView>
+                </AppView>
               ))}
               {/*
               {[
@@ -1410,7 +1415,7 @@ export default function KnowledgeScreen({ navigation }) {
                   treatment: 'No cure for viral infections; Apply acaricides (Wettable Sulphur 2.5%) to control mite vectors; Remove severely infected plants; Apply neem-based sprays (5%) weekly; Practice strict hygiene in tools and equipment',
                 },
               ].map((issue, idx) => (
-                <View
+                <AppView
                   key={idx}
                   style={[
                     styles.diseaseCard,
@@ -1420,15 +1425,15 @@ export default function KnowledgeScreen({ navigation }) {
                     },
                   ]}
                 >
-                  <View style={styles.diseaseHeader}>
-                    <Text style={styles.diseaseIcon}>{issue.icon}</Text>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.diseaseTitle, { color: colors.text }]}>{issue.title}</Text>
-                      <Text style={[styles.diseaseDesc, { color: colors.textLight }]}>{issue.desc}</Text>
-                    </View>
-                  </View>
-                  <View style={styles.diseaseSeverityBadge}>
-                    <Text style={[
+                  <AppView style={styles.diseaseHeader}>
+                    <AppText style={styles.diseaseIcon}>{issue.icon}</AppText>
+                    <AppView style={{ flex: 1 }}>
+                      <AppText style={[styles.diseaseTitle, { color: colors.text }]}>{issue.title}</AppText>
+                      <AppText style={[styles.diseaseDesc, { color: colors.textLight }]}>{issue.desc}</AppText>
+                    </AppView>
+                  </AppView>
+                  <AppView style={styles.diseaseSeverityBadge}>
+                    <AppText style={[
                       styles.diseaseSeverity,
                       {
                         color: '#FFFFFF',
@@ -1440,46 +1445,46 @@ export default function KnowledgeScreen({ navigation }) {
                       },
                     ]}>
                       {issue.severity.toUpperCase()}
-                    </Text>
-                  </View>
-                  <View style={styles.symptomsList}>
-                    <Text style={[styles.symptomsLabel, { color: colors.text }]}>Symptoms:</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                    </AppText>
+                  </AppView>
+                  <AppView style={styles.symptomsList}>
+                    <AppText style={[styles.symptomsLabel, { color: colors.text }]}>Symptoms:</AppText>
+                    <AppView style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                       {issue.symptoms.map((sym, i) => (
-                        <View key={i} style={[styles.symptomTag, { borderColor: colors.border, backgroundColor: colors.background }]}>
-                          <Text style={[styles.symptomText, { color: colors.textLight }]}>- {sym}</Text>
-                        </View>
+                        <AppView key={i} style={[styles.symptomTag, { borderColor: colors.border, backgroundColor: colors.background }]}>
+                          <AppText style={[styles.symptomText, { color: colors.textLight }]}>- {sym}</AppText>
+                        </AppView>
                       ))}
-                    </View>
-                  </View>
-                  <View style={styles.preventionBox}>
-                    <Text style={[styles.preventionTitle, { color: colors.text }]}>🛡️ Prevention:</Text>
-                    <Text style={[styles.preventionText, { color: colors.textLight }]}>{issue.prevention}</Text>
-                  </View>
-                  <View style={[styles.treatmentBox, { borderColor: colors.border }]}>
-                    <Text style={[styles.treatmentTitle, { color: colors.text }]}>💊 Treatment:</Text>
-                    <Text style={[styles.treatmentText, { color: colors.textLight }]}>{issue.treatment}</Text>
-                  </View>
-                </View>
+                    </AppView>
+                  </AppView>
+                  <AppView style={styles.preventionBox}>
+                    <AppText style={[styles.preventionTitle, { color: colors.text }]}>🛡️ Prevention:</AppText>
+                    <AppText style={[styles.preventionText, { color: colors.textLight }]}>{issue.prevention}</AppText>
+                  </AppView>
+                  <AppView style={[styles.treatmentBox, { borderColor: colors.border }]}>
+                    <AppText style={[styles.treatmentTitle, { color: colors.text }]}>💊 Treatment:</AppText>
+                    <AppText style={[styles.treatmentText, { color: colors.textLight }]}>{issue.treatment}</AppText>
+                  </AppView>
+                </AppView>
               ))}
               */}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
 
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
               {/* Health Benefits Image Carousel */}
-              <View style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
+              <AppView style={[styles.carouselContainer, { borderColor: colors.border, marginVertical: 16 }]}>
                 <Image
                   source={benefitsImages[currentBenefitsSlide]}
                   style={styles.carouselImage}
                   resizeMode="cover"
                 />
-                <View style={styles.carouselOverlay} />
+                <AppView style={styles.carouselOverlay} />
                 {/* Carousel Indicators */}
-                <View style={styles.indicatorsContainer}>
+                <AppView style={styles.indicatorsContainer}>
                   {benefitsImages.map((_, index) => (
-                    <View
+                    <AppView
                       key={index}
                       style={[
                         styles.carouselIndicator,
@@ -1487,11 +1492,11 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     />
                   ))}
-                </View>
-              </View>
-              <View style={[styles.subtabs, styles.benefitsSubtabs]}>
+                </AppView>
+              </AppView>
+              <AppView style={[styles.subtabs, styles.benefitsSubtabs]}>
                 {benefitTabs.map((tab) => (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={tab.id}
                     style={[
                       styles.subtabBtn,
@@ -1505,7 +1510,7 @@ export default function KnowledgeScreen({ navigation }) {
                     onPress={() => setBenefitsTab(tab.id)}
                     activeOpacity={0.9}
                   >
-                    <View
+                    <AppView
                       style={[
                         styles.benefitSubtabIconWrap,
                         { backgroundColor: benefitsTab === tab.id ? tab.accent : '#F3F7F4' },
@@ -1516,8 +1521,8 @@ export default function KnowledgeScreen({ navigation }) {
                         size={16}
                         color={benefitsTab === tab.id ? '#FFFFFF' : tab.accent}
                       />
-                    </View>
-                    <Text
+                    </AppView>
+                    <AppText
                       numberOfLines={2}
                       style={[
                         styles.subtabText,
@@ -1527,196 +1532,196 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     >
                       {tab.label}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 ))}
-              </View>
+              </AppView>
               {benefitsTab === 'nutrition' && (
-                <View>
-                  <View style={[styles.card, { borderColor: colors.border, backgroundColor: '#E1F4EA', borderLeftWidth: 5, borderLeftColor: colors.accent }]}>
-                    <View style={styles.benefitRow}>
-                      <View style={{ backgroundColor: colors.accent, width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+                <AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, backgroundColor: '#E1F4EA', borderLeftWidth: 5, borderLeftColor: colors.accent }]}>
+                    <AppView style={styles.benefitRow}>
+                      <AppView style={{ backgroundColor: colors.accent, width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
                         <MaterialCommunityIcons name="heart-pulse" size={26} color="#FFFFFF" />
-                      </View>
-                      <View style={{ marginLeft: 12, flex: 1 }}>
-                        <Text style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Antioxidant Power</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Neutralizes free radicals</Text>
-                      </View>
-                    </View>
-                    <Text style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
+                      </AppView>
+                      <AppView style={{ marginLeft: 12, flex: 1 }}>
+                        <AppText style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Antioxidant Power</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Neutralizes free radicals</AppText>
+                      </AppView>
+                    </AppView>
+                    <AppText style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
                       Black pepper is rich in piperine (5-10% by weight), a polyphenol with extraordinary antioxidant power. Piperine actively neutralizes harmful free radicals and reactive oxygen species (ROS) that damage cells and accelerate aging. Research shows it enhances curcumin absorption by 2000%, making it the perfect complement to turmeric.
-                    </Text>
-                    <View style={{ marginTop: 12, flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                      <View style={{ backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.border }}>
-                        <Text style={[styles.listDesc, { color: colors.text, fontSize: 12, fontWeight: '600' }]}>ORAC: 27,618 µmol/100g</Text>
-                      </View>
-                      <View style={{ backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.border }}>
-                        <Text style={[styles.listDesc, { color: colors.text, fontSize: 12, fontWeight: '600' }]}>Potent vs Blueberries</Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
-                    <Text style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>🔬 Key Compounds:</Text>
-                    <View style={{ marginTop: 10 }}>
-                      <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Piperine</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Primary active alkaloid with strong antioxidant activity</Text>
-                      </View>
-                      <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Volatile Oils</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Pinene, limonene, and myrcene provide aromatics and antioxidants</Text>
-                      </View>
-                      <View style={{ paddingVertical: 8 }}>
-                        <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Phenolic Compounds</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Support cellular protection against oxidative stress</Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
+                    </AppText>
+                    <AppView style={{ marginTop: 12, flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                      <AppView style={{ backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.border }}>
+                        <AppText style={[styles.listDesc, { color: colors.text, fontSize: 12, fontWeight: '600' }]}>ORAC: 27,618 µmol/100g</AppText>
+                      </AppView>
+                      <AppView style={{ backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.border }}>
+                        <AppText style={[styles.listDesc, { color: colors.text, fontSize: 12, fontWeight: '600' }]}>Potent vs Blueberries</AppText>
+                      </AppView>
+                    </AppView>
+                  </AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
+                    <AppText style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>🔬 Key Compounds:</AppText>
+                    <AppView style={{ marginTop: 10 }}>
+                      <AppView style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                        <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Piperine</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Primary active alkaloid with strong antioxidant activity</AppText>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                        <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Volatile Oils</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Pinene, limonene, and myrcene provide aromatics and antioxidants</AppText>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 8 }}>
+                        <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Phenolic Compounds</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 3 }]}>Support cellular protection against oxidative stress</AppText>
+                      </AppView>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
               {benefitsTab === 'digestive' && (
-                <View>
-                  <View style={[styles.card, { borderColor: colors.border, backgroundColor: '#FFFBEB', borderLeftWidth: 5, borderLeftColor: '#F59E0B' }]}>
-                    <View style={styles.benefitRow}>
-                      <View style={{ backgroundColor: '#F59E0B', width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+                <AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, backgroundColor: '#FFFBEB', borderLeftWidth: 5, borderLeftColor: '#F59E0B' }]}>
+                    <AppView style={styles.benefitRow}>
+                      <AppView style={{ backgroundColor: '#F59E0B', width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
                         <MaterialCommunityIcons name="fire" size={26} color="#FFFFFF" />
-                      </View>
-                      <View style={{ marginLeft: 12, flex: 1 }}>
-                        <Text style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Digestive Fire</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Boost metabolism & absorption</Text>
-                      </View>
-                    </View>
-                    <Text style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
+                      </AppView>
+                      <AppView style={{ marginLeft: 12, flex: 1 }}>
+                        <AppText style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Digestive Fire</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Boost metabolism & absorption</AppText>
+                      </AppView>
+                    </AppView>
+                    <AppText style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
                       Black pepper ignites your digestive fire. Piperine stimulates saliva and gastric juice secretion, preparing your body to break down and absorb nutrients efficiently. It increases intestinal permeability by up to 30%, allowing your body to absorb more nutrients. Traditional Ayurveda calls this activating "Agni" - the metabolic flame.
-                    </Text>
-                  </View>
-                  <View style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
-                    <Text style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>✨ Key Benefits:</Text>
-                    <View style={{ marginTop: 10 }}>
-                      <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', gap: 10 }}>
-                        <View style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
-                          <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>1</Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Enhanced Absorption</Text>
-                          <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Increases nutrient bioavailability up to 2000%</Text>
-                        </View>
-                      </View>
-                      <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', gap: 10 }}>
-                        <View style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
-                          <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>2</Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Metabolic Boost</Text>
-                          <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Increases thermogenesis (heat production) by 3-8%</Text>
-                        </View>
-                      </View>
-                      <View style={{ paddingVertical: 10, flexDirection: 'row', gap: 10 }}>
-                        <View style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
-                          <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>3</Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Gut Health</Text>
-                          <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Promotes beneficial gut bacteria and healthy microbiome</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                </View>
+                    </AppText>
+                  </AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
+                    <AppText style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>✨ Key Benefits:</AppText>
+                    <AppView style={{ marginTop: 10 }}>
+                      <AppView style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', gap: 10 }}>
+                        <AppView style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
+                          <AppText style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>1</AppText>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Enhanced Absorption</AppText>
+                          <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Increases nutrient bioavailability up to 2000%</AppText>
+                        </AppView>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', gap: 10 }}>
+                        <AppView style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
+                          <AppText style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>2</AppText>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Metabolic Boost</AppText>
+                          <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Increases thermogenesis (heat production) by 3-8%</AppText>
+                        </AppView>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 10, flexDirection: 'row', gap: 10 }}>
+                        <AppView style={{ backgroundColor: '#F59E0B', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
+                          <AppText style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>3</AppText>
+                        </AppView>
+                        <AppView style={{ flex: 1 }}>
+                          <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Gut Health</AppText>
+                          <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Promotes beneficial gut bacteria and healthy microbiome</AppText>
+                        </AppView>
+                      </AppView>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
               {benefitsTab === 'antiInflammatory' && (
-                <View>
-                  <View style={[styles.card, { borderColor: colors.border, backgroundColor: '#FEE2E2', borderLeftWidth: 5, borderLeftColor: '#EF4444' }]}>
-                    <View style={styles.benefitRow}>
-                      <View style={{ backgroundColor: '#EF4444', width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+                <AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, backgroundColor: '#FEE2E2', borderLeftWidth: 5, borderLeftColor: '#EF4444' }]}>
+                    <AppView style={styles.benefitRow}>
+                      <AppView style={{ backgroundColor: '#EF4444', width: 50, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
                         <MaterialCommunityIcons name="shield-check" size={26} color="#FFFFFF" />
-                      </View>
-                      <View style={{ marginLeft: 12, flex: 1 }}>
-                        <Text style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Anti-Inflammatory</Text>
-                        <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Combat chronic inflammation</Text>
-                      </View>
-                    </View>
-                    <Text style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
+                      </AppView>
+                      <AppView style={{ marginLeft: 12, flex: 1 }}>
+                        <AppText style={[styles.listTitle, { color: colors.text, fontSize: 16, fontWeight: '800' }]}>Anti-Inflammatory</AppText>
+                        <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12 }]}>Combat chronic inflammation</AppText>
+                      </AppView>
+                    </AppView>
+                    <AppText style={[styles.paragraph, { color: colors.textLight, lineHeight: 20, marginTop: 12 }]}>
                       Piperine is a potent NF-κB (nuclear factor-kappa B) inhibitor - essentially blocking the "master switch" that activates chronic inflammation. It reduces pro-inflammatory cytokines (TNF-α, IL-6, IL-8) by up to 40%, offering relief comparable to pharmaceutical NSAIDs without the side effects. When combined with turmeric's curcumin, the anti-inflammatory effect increases 2-3 fold.
-                    </Text>
-                  </View>
-                  <View style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
-                    <Text style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>⚔️ Inflammation-Fighting Mechanisms:</Text>
-                    <View style={{ marginTop: 10 }}>
-                      <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                          <Text style={{ fontSize: 24 }}>🧬</Text>
-                          <View style={{ flex: 1 }}>
-                            <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>NF-κB Inhibition</Text>
-                            <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Blocks master inflammatory switch - prevents cytokine cascade</Text>
-                          </View>
-                        </View>
-                      </View>
-                      <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                          <Text style={{ fontSize: 24 }}>💪</Text>
-                          <View style={{ flex: 1 }}>
-                            <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Cytokine Reduction</Text>
-                            <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Reduces TNF-α, IL-6, IL-8 by 30-40% - major inflammatory markers</Text>
-                          </View>
-                        </View>
-                      </View>
-                      <View style={{ paddingVertical: 10 }}>
-                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                          <Text style={{ fontSize: 24 }}>🌱</Text>
-                          <View style={{ flex: 1 }}>
-                            <Text style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Turmeric Synergy</Text>
-                            <Text style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Black pepper enhances curcumin absorption 2000%, creating 2-3x stronger anti-inflammatory effect</Text>
-                          </View>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                </View>
+                    </AppText>
+                  </AppView>
+                  <AppView style={[styles.card, { borderColor: colors.border, marginTop: 12, backgroundColor: colors.background }]}>
+                    <AppText style={[styles.listTitle, { color: colors.text, fontSize: 14 }]}>⚔️ Inflammation-Fighting Mechanisms:</AppText>
+                    <AppView style={{ marginTop: 10 }}>
+                      <AppView style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                        <AppView style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                          <AppText style={{ fontSize: 24 }}>🧬</AppText>
+                          <AppView style={{ flex: 1 }}>
+                            <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>NF-κB Inhibition</AppText>
+                            <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Blocks master inflammatory switch - prevents cytokine cascade</AppText>
+                          </AppView>
+                        </AppView>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                        <AppView style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                          <AppText style={{ fontSize: 24 }}>💪</AppText>
+                          <AppView style={{ flex: 1 }}>
+                            <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Cytokine Reduction</AppText>
+                            <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Reduces TNF-α, IL-6, IL-8 by 30-40% - major inflammatory markers</AppText>
+                          </AppView>
+                        </AppView>
+                      </AppView>
+                      <AppView style={{ paddingVertical: 10 }}>
+                        <AppView style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                          <AppText style={{ fontSize: 24 }}>🌱</AppText>
+                          <AppView style={{ flex: 1 }}>
+                            <AppText style={[styles.listDesc, { color: colors.text, fontWeight: '600' }]}>Turmeric Synergy</AppText>
+                            <AppText style={[styles.listDesc, { color: colors.textLight, fontSize: 12, marginTop: 2 }]}>Black pepper enhances curcumin absorption 2000%, creating 2-3x stronger anti-inflammatory effect</AppText>
+                          </AppView>
+                        </AppView>
+                      </AppView>
+                    </AppView>
+                  </AppView>
+                </AppView>
               )}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
 
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
-              <View style={styles.stepsHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>Cultivation Steps</Text>
-                <Text style={[styles.guideSubtext, { color: colors.textLight }]}>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
+              <AppView style={styles.stepsHeader}>
+                <AppText style={[styles.sectionTitle, { color: colors.text }]}>Cultivation Steps</AppText>
+                <AppText style={[styles.guideSubtext, { color: colors.textLight }]}>
                   Follow the crop cycle from nursery preparation to harvest-ready peppercorns
-                </Text>
-              </View>
-              <View style={[styles.cultivationShowcase, { borderColor: colors.border }]}>
-                <View style={styles.cultivationShowcaseGlow} />
-                <Text style={styles.cultivationShowcaseEyebrow}>Field roadmap</Text>
-                <Text style={[styles.cultivationShowcaseTitle, { color: colors.text }]}>
+                </AppText>
+              </AppView>
+              <AppView style={[styles.cultivationShowcase, { borderColor: colors.border }]}>
+                <AppView style={styles.cultivationShowcaseGlow} />
+                <AppText style={styles.cultivationShowcaseEyebrow}>Field roadmap</AppText>
+                <AppText style={[styles.cultivationShowcaseTitle, { color: colors.text }]}>
                   Black pepper cultivation from nursery cuttings to dried peppercorns
-                </Text>
-                <Text style={[styles.cultivationShowcaseText, { color: colors.textLight }]}>
+                </AppText>
+                <AppText style={[styles.cultivationShowcaseText, { color: colors.textLight }]}>
                   This tab covers climate fit, support-tree setup, spacing, field care, and the harvest flow used for black pepper production.
-                </Text>
-                <View style={styles.cultivationShowcaseChips}>
-                  <View style={styles.cultivationShowcaseChip}>
-                    <Text style={styles.cultivationShowcaseChipText}>100-250 cm rainfall</Text>
-                  </View>
-                  <View style={styles.cultivationShowcaseChip}>
-                    <Text style={styles.cultivationShowcaseChipText}>Below 350 m best</Text>
-                  </View>
-                  <View style={styles.cultivationShowcaseChip}>
-                    <Text style={styles.cultivationShowcaseChipText}>3-4 years to bear</Text>
-                  </View>
-                </View>
-              </View>
-              <TouchableOpacity
+                </AppText>
+                <AppView style={styles.cultivationShowcaseChips}>
+                  <AppView style={styles.cultivationShowcaseChip}>
+                    <AppText style={styles.cultivationShowcaseChipText}>100-250 cm rainfall</AppText>
+                  </AppView>
+                  <AppView style={styles.cultivationShowcaseChip}>
+                    <AppText style={styles.cultivationShowcaseChipText}>Below 350 m best</AppText>
+                  </AppView>
+                  <AppView style={styles.cultivationShowcaseChip}>
+                    <AppText style={styles.cultivationShowcaseChipText}>3-4 years to bear</AppText>
+                  </AppView>
+                </AppView>
+              </AppView>
+              <AppTouchableOpacity
                 style={[styles.cultivationHighlightsToggle, { borderColor: colors.border }]}
                 onPress={toggleHighlightsSection}
                 activeOpacity={0.9}
               >
-                <View>
-                  <Text style={styles.cultivationHighlightsToggleLabel}>Key cultivation aspects</Text>
-                  <Text style={[styles.cultivationHighlightsToggleText, { color: colors.textLight }]}>
+                <AppView>
+                  <AppText style={styles.cultivationHighlightsToggleLabel}>Key cultivation aspects</AppText>
+                  <AppText style={[styles.cultivationHighlightsToggleText, { color: colors.textLight }]}>
                     {showCultivationHighlights ? 'Hide the 4 preview cards' : 'Preview the 4 cards'}
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
                 <Animated.View
                   style={[
                     styles.cultivationHighlightsToggleChevron,
@@ -1728,11 +1733,11 @@ export default function KnowledgeScreen({ navigation }) {
                 >
                   <MaterialCommunityIcons name="chevron-down" size={18} color={colors.accent} />
                 </Animated.View>
-              </TouchableOpacity>
+              </AppTouchableOpacity>
               {showCultivationHighlights && (
-                <View style={styles.cultivationHighlightsGrid}>
+                <AppView style={styles.cultivationHighlightsGrid}>
                   {cultivationHighlights.map((item) => (
-                    <View
+                    <AppView
                       key={item.key}
                       style={[
                         styles.cultivationHighlightCard,
@@ -1742,28 +1747,28 @@ export default function KnowledgeScreen({ navigation }) {
                         },
                       ]}
                     >
-                      <View style={styles.cultivationHighlightHeader}>
-                        <View style={[styles.cultivationHighlightIconWrap, { backgroundColor: `${item.accent}18` }]}>
+                      <AppView style={styles.cultivationHighlightHeader}>
+                        <AppView style={[styles.cultivationHighlightIconWrap, { backgroundColor: `${item.accent}18` }]}>
                           <MaterialCommunityIcons name={item.icon} size={20} color={item.accent} />
-                        </View>
-                      </View>
-                      <Text style={[styles.cultivationHighlightTitle, { color: colors.text }]}>{item.title}</Text>
-                      <Text style={[styles.cultivationHighlightBody, { color: colors.textLight }]}>{item.body}</Text>
-                    </View>
+                        </AppView>
+                      </AppView>
+                      <AppText style={[styles.cultivationHighlightTitle, { color: colors.text }]}>{item.title}</AppText>
+                      <AppText style={[styles.cultivationHighlightBody, { color: colors.textLight }]}>{item.body}</AppText>
+                    </AppView>
                   ))}
-                </View>
+                </AppView>
               )}
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[styles.cultivationHighlightsToggle, styles.cultivationStagesToggle, { borderColor: colors.border }]}
                 onPress={toggleStagesSection}
                 activeOpacity={0.9}
               >
-                <View>
-                  <Text style={styles.cultivationHighlightsToggleLabel}>Cultivation stages</Text>
-                  <Text style={[styles.cultivationHighlightsToggleText, { color: colors.textLight }]}>
+                <AppView>
+                  <AppText style={styles.cultivationHighlightsToggleLabel}>Cultivation stages</AppText>
+                  <AppText style={[styles.cultivationHighlightsToggleText, { color: colors.textLight }]}>
                     {showCultivationStages ? 'Hide the stage cards' : 'Preview the stage cards'}
-                  </Text>
-                </View>
+                  </AppText>
+                </AppView>
                 <Animated.View
                   style={[
                     styles.cultivationHighlightsToggleChevron,
@@ -1775,11 +1780,11 @@ export default function KnowledgeScreen({ navigation }) {
                 >
                   <MaterialCommunityIcons name="chevron-down" size={18} color={colors.accent} />
                 </Animated.View>
-              </TouchableOpacity>
+              </AppTouchableOpacity>
               {showCultivationStages && (
-                <View style={styles.cultivationTimeline}>
+                <AppView style={styles.cultivationTimeline}>
                 {cultivationSteps.map((item, index) => (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={item.key}
                     style={[
                       styles.cultivationCard,
@@ -1792,37 +1797,37 @@ export default function KnowledgeScreen({ navigation }) {
                     onPress={() => toggleExpand(item.key)}
                     activeOpacity={0.86}
                   >
-                    <View style={[styles.cultivationAccentRail, { backgroundColor: item.accent }]} />
-                    {index < cultivationSteps.length - 1 && <View style={styles.cultivationConnector} />}
-                    <View style={styles.cultivationHeader}>
-                      <View style={[styles.cultivationStepNumberBox, { backgroundColor: item.accent, shadowColor: item.accent }]}>
-                        <Text style={styles.cultivationStepNumber}>{item.step}</Text>
-                      </View>
-                      <View style={styles.cultivationHeaderBody}>
-                        <View style={styles.cultivationMetaRow}>
-                          <View style={[styles.cultivationStagePill, { backgroundColor: item.tone }]}>
-                            <Text style={[styles.cultivationStagePillText, { color: item.accent }]}>
+                    <AppView style={[styles.cultivationAccentRail, { backgroundColor: item.accent }]} />
+                    {index < cultivationSteps.length - 1 && <AppView style={styles.cultivationConnector} />}
+                    <AppView style={styles.cultivationHeader}>
+                      <AppView style={[styles.cultivationStepNumberBox, { backgroundColor: item.accent, shadowColor: item.accent }]}>
+                        <AppText style={styles.cultivationStepNumber}>{item.step}</AppText>
+                      </AppView>
+                      <AppView style={styles.cultivationHeaderBody}>
+                        <AppView style={styles.cultivationMetaRow}>
+                          <AppView style={[styles.cultivationStagePill, { backgroundColor: item.tone }]}>
+                            <AppText style={[styles.cultivationStagePillText, { color: item.accent }]}>
                               Stage {String(item.step).padStart(2, '0')}
-                            </Text>
-                          </View>
-                          <Text style={[styles.cultivationMetaHint, { color: colors.textLight }]}>
+                            </AppText>
+                          </AppView>
+                          <AppText style={[styles.cultivationMetaHint, { color: colors.textLight }]}>
                             {expandedSections[item.key] ? 'Tap to collapse' : 'Tap to expand'}
-                          </Text>
-                        </View>
-                        <View style={styles.cultivationTitleRow}>
-                          <View style={[styles.cultivationIconWrap, { backgroundColor: item.tone }]}>
+                          </AppText>
+                        </AppView>
+                        <AppView style={styles.cultivationTitleRow}>
+                          <AppView style={[styles.cultivationIconWrap, { backgroundColor: item.tone }]}>
                             <MaterialCommunityIcons name={item.icon} size={20} color={item.accent} />
-                          </View>
-                          <Text style={[styles.cultivationTitle, { color: colors.text }]}>{item.title}</Text>
-                        </View>
-                        <View style={styles.cultivationFactRow}>
+                          </AppView>
+                          <AppText style={[styles.cultivationTitle, { color: colors.text }]}>{item.title}</AppText>
+                        </AppView>
+                        <AppView style={styles.cultivationFactRow}>
                           {item.quickFacts.map((fact) => (
-                            <View key={fact} style={[styles.cultivationFactChip, { backgroundColor: item.tone }]}>
-                              <Text style={[styles.cultivationFactText, { color: item.accent }]}>{fact}</Text>
-                            </View>
+                            <AppView key={fact} style={[styles.cultivationFactChip, { backgroundColor: item.tone }]}>
+                              <AppText style={[styles.cultivationFactText, { color: item.accent }]}>{fact}</AppText>
+                            </AppView>
                           ))}
-                        </View>
-                      </View>
+                        </AppView>
+                      </AppView>
                       <Animated.View
                         style={[
                           styles.cultivationChevronWrap,
@@ -1831,29 +1836,29 @@ export default function KnowledgeScreen({ navigation }) {
                       >
                         <MaterialCommunityIcons name="chevron-down" size={24} color={item.accent} />
                       </Animated.View>
-                    </View>
+                    </AppView>
                     {expandedSections[item.key] && (
-                      <View style={[styles.cultivationExpanded, { borderTopColor: colors.border, backgroundColor: item.tone }]}>
-                        <Text style={[styles.cultivationExpandedLabel, { color: item.accent }]}>Overview</Text>
-                        <Text style={[styles.cultivationExpandedText, { color: colors.textLight }]}>
+                      <AppView style={[styles.cultivationExpanded, { borderTopColor: colors.border, backgroundColor: item.tone }]}>
+                        <AppText style={[styles.cultivationExpandedLabel, { color: item.accent }]}>Overview</AppText>
+                        <AppText style={[styles.cultivationExpandedText, { color: colors.textLight }]}>
                           {item.content}
-                        </Text>
-                        <Text style={[styles.cultivationExpandedLabel, styles.cultivationExpandedLabelSpacing, { color: item.accent }]}>
+                        </AppText>
+                        <AppText style={[styles.cultivationExpandedLabel, styles.cultivationExpandedLabelSpacing, { color: item.accent }]}>
                           Key Points
-                        </Text>
-                        <View style={styles.cultivationDetailList}>
+                        </AppText>
+                        <AppView style={styles.cultivationDetailList}>
                           {item.details.map((detail) => (
-                            <View key={detail} style={styles.cultivationDetailItem}>
-                              <View style={[styles.cultivationDetailDot, { backgroundColor: item.accent }]} />
-                              <Text style={[styles.cultivationDetailText, { color: colors.textLight }]}>{detail}</Text>
-                            </View>
+                            <AppView key={detail} style={styles.cultivationDetailItem}>
+                              <AppView style={[styles.cultivationDetailDot, { backgroundColor: item.accent }]} />
+                              <AppText style={[styles.cultivationDetailText, { color: colors.textLight }]}>{detail}</AppText>
+                            </AppView>
                           ))}
-                        </View>
-                      </View>
+                        </AppView>
+                      </AppView>
                     )}
-                  </TouchableOpacity>
+                  </AppTouchableOpacity>
                 ))}
-                </View>
+                </AppView>
               )}
               {/*
               {false && ([
@@ -1888,7 +1893,7 @@ export default function KnowledgeScreen({ navigation }) {
                   key: 'harvest',
                 },
               ].map((item) => (
-                <TouchableOpacity
+                <AppTouchableOpacity
                   key={item.key}
                   style={[
                     styles.diseaseCard,
@@ -1899,35 +1904,35 @@ export default function KnowledgeScreen({ navigation }) {
                   ]}
                   onPress={() => toggleExpand(item.key)}
                 >
-                  <View style={styles.diseaseHeader}>
-                    <View style={styles.stepNumberBox}>
-                      <Text style={styles.stepNumber}>{item.step}</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.diseaseTitle, { color: colors.text }]}>{item.title}</Text>
-                    </View>
+                  <AppView style={styles.diseaseHeader}>
+                    <AppView style={styles.stepNumberBox}>
+                      <AppText style={styles.stepNumber}>{item.step}</AppText>
+                    </AppView>
+                    <AppView style={{ flex: 1 }}>
+                      <AppText style={[styles.diseaseTitle, { color: colors.text }]}>{item.title}</AppText>
+                    </AppView>
                     <Animated.View style={{ transform: [{ rotate: expandedSections[item.key] ? '180deg' : '0deg' }] }}>
                       <MaterialCommunityIcons name="chevron-down" size={24} color={colors.accent} />
                     </Animated.View>
-                  </View>
+                  </AppView>
                   {expandedSections[item.key] && (
-                    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
-                      <Text style={[styles.diseaseDesc, { color: colors.textLight, lineHeight: 20 }]}>
+                    <AppView style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+                      <AppText style={[styles.diseaseDesc, { color: colors.textLight, lineHeight: 20 }]}>
                         {item.content}
-                      </Text>
-                    </View>
+                      </AppText>
+                    </AppView>
                   )}
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               ))}
               */}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
 
-          <View style={{ width: pageWidth }}>
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Latest News & Resources</Text>
+          <AppView style={{ width: pageWidth }}>
+            <AppView style={styles.section}>
+              <AppText style={[styles.sectionTitle, { color: colors.text }]}>Latest News & Resources</AppText>
               {loadingNews ? (
-                <View style={{ paddingVertical: 8 }}>
+                <AppView style={{ paddingVertical: 8 }}>
                   {[1, 2, 3].map((i) => (
                     <Animated.View
                       key={i}
@@ -1941,11 +1946,11 @@ export default function KnowledgeScreen({ navigation }) {
                       ]}
                     />
                   ))}
-                </View>
+                </AppView>
               ) : (
-                <View>
+                <AppView>
                   {filteredNews.map((item) => (
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       key={item.id || item._id}
                       style={[styles.newsItem, { borderColor: colors.border, backgroundColor: colors.card }]}
                       onPress={() => item.link && Linking.openURL(item.link)}
@@ -1957,33 +1962,33 @@ export default function KnowledgeScreen({ navigation }) {
                           style={styles.newsImage}
                         />
                       )}
-                      <View style={styles.newsContent}>
-                        <Text style={[styles.newsTitle, { color: colors.text }]} numberOfLines={2}>
+                      <AppView style={styles.newsContent}>
+                        <AppText style={[styles.newsTitle, { color: colors.text }]} numberOfLines={2}>
                           {item.title}
-                        </Text>
-                        <Text style={[styles.newsMeta, { color: colors.textLight }]}>
+                        </AppText>
+                        <AppText style={[styles.newsMeta, { color: colors.textLight }]}>
                           {item.source} - {item.date}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[styles.newsDesc, { color: colors.textLight }]}
                           numberOfLines={2}
                         >
                           {item.description}
-                        </Text>
-                        <View style={styles.readMoreBox}>
+                        </AppText>
+                        <AppView style={styles.readMoreBox}>
                           <Feather name="external-link" size={14} color={colors.accent} />
-                          <Text style={[styles.readMore, { color: colors.accent }]}>Read Full Article</Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
+                          <AppText style={[styles.readMore, { color: colors.accent }]}>Read Full Article</AppText>
+                        </AppView>
+                      </AppView>
+                    </AppTouchableOpacity>
                   ))}
-                </View>
+                </AppView>
               )}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
         </ScrollView>
       </ScrollView>
-      <View style={styles.fabContainer}>
+      <AppView style={styles.fabContainer}>
         <Animated.View
           style={[
             styles.fabGlow,
@@ -1993,7 +1998,7 @@ export default function KnowledgeScreen({ navigation }) {
             },
           ]}
         />
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.fab}
           activeOpacity={0.9}
           onPress={() => {
@@ -2019,9 +2024,9 @@ export default function KnowledgeScreen({ navigation }) {
           }}
         >
           <Feather name="aperture" size={22} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+        </AppTouchableOpacity>
+      </AppView>
+    </AppSafeAreaView>
   );
 }
 

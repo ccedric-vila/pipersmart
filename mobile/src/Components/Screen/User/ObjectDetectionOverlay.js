@@ -1,3 +1,5 @@
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React from 'react';
 import {
   View,
@@ -18,22 +20,22 @@ export default function ObjectDetectionOverlay({
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: '#FF9800' + '20' }]}>
-      <Text style={[styles.title, { color: colors.text }]}>
+    <AppView style={[styles.container, { backgroundColor: '#FF9800' + '20' }]}>
+      <AppText style={[styles.title, { color: colors.text }]}>
         👁️ Other Objects Detected ({otherObjects.length})
-      </Text>
-      
+      </AppText>
+
       {otherObjects.map((obj, idx) => (
-        <View key={idx} style={styles.objectItem}>
-          <Text style={[styles.objectLabel, { color: colors.text }]}>
+        <AppView key={idx} style={styles.objectItem}>
+          <AppText style={[styles.objectLabel, { color: colors.text }]}>
             {obj.class || 'Unknown'}
-          </Text>
-          <Text style={[styles.objectStats, { color: colors.textLight }]}>
+          </AppText>
+          <AppText style={[styles.objectStats, { color: colors.textLight }]}>
             {obj.confidence ? Math.round(obj.confidence) + '%' : 'N/A'} • Count: {obj.count || 1}
-          </Text>
-        </View>
+          </AppText>
+        </AppView>
       ))}
-    </View>
+    </AppView>
   );
 }
 

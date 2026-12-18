@@ -1,3 +1,6 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -6,14 +9,8 @@ import {
   Image,
   Modal,
   ScrollView,
-  StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import axios from 'axios';
@@ -21,12 +18,16 @@ import { BACKEND_URL } from 'react-native-dotenv';
 import { useFocusEffect } from '@react-navigation/native';
 import MobileHeader from '../../shared/MobileHeader';
 import { getToken, getUser, logout } from '../../utils/helpers';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppTextInput from '../../shared/AppTextInput';
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
 
 const categoryOptions = [
-  { value: 'black-pepper', label: 'Black pepper' },
-  { value: 'peppercorn', label: 'Peppercorn' },
-  { value: 'farming-supplies', label: 'Farm supplies' },
-  { value: 'equipment', label: 'Equipment' },
+  { value: 'black-pepper', label: 'Pepper' },
+  { value: 'peppercorn', label: 'Peppercorns' },
+  { value: 'farming-supplies', label: 'Supplies' },
+  { value: 'equipment', label: 'Tools' },
   { value: 'services', label: 'Services' },
   { value: 'other', label: 'Other' },
 ];
@@ -42,15 +43,15 @@ const priceUnitOptionsByCategory = {
 
 const priceUnitLabels = {
   kg: 'Per kg',
-  pcs: 'Per pcs',
+  pcs: 'Per item',
   hour: 'Per hour',
   day: 'Per day',
 };
 
 const statusOptions = [
-  { value: 'available', label: 'Available', color: '#237A4B' },
+  { value: 'available', label: 'For sale', color: '#237A4B' },
   { value: 'sold', label: 'Sold', color: '#A26813' },
-  { value: 'inactive', label: 'Paused', color: '#69766F' },
+  { value: 'inactive', label: 'Pause listing', color: '#69766F' },
 ];
 
 const emptyForm = {
@@ -70,7 +71,14 @@ const categoryLabel = (category) => (
 );
 
 const getProfileAddress = (address) => (
-  [address?.street, address?.barangay, address?.city, address?.zipcode]
+  [
+    address?.street,
+    address?.barangay,
+    address?.city,
+    address?.province,
+    address?.region,
+    address?.zipcode,
+  ]
     .map((part) => (typeof part === 'string' ? part.trim() : ''))
     .filter(Boolean)
     .join(', ')
@@ -85,6 +93,7 @@ const listingImages = (listing) => (
 );
 
 export default function FarmerMarketplaceScreen({ navigation }) {
+  const { colors, theme } = useAppPreferences();
   const [user, setUser] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [listings, setListings] = useState([]);
@@ -254,7 +263,7 @@ export default function FarmerMarketplaceScreen({ navigation }) {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (permission.status !== 'granted') {
-        Alert.alert('Permission required', 'Allow photo access to add listing photos.');
+        Alert.alert('Photo access needed', 'Allow photo access to add pictures of your item.');
         return;
       }
 
@@ -405,7 +414,7 @@ export default function FarmerMarketplaceScreen({ navigation }) {
   const renderMarketplaceChat = (chat) => {
     const buyer = chat.friend;
     return (
-      <TouchableOpacity
+      <AppTouchableOpacity
         key={chat._id}
         style={styles.inquiryChat}
         onPress={() => navigation.navigate('Messenger', {
@@ -414,41 +423,56 @@ export default function FarmerMarketplaceScreen({ navigation }) {
           marketplaceOpenChatRequestId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         })}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={`Message from ${buyer?.name || 'a buyer'} about ${chat.marketplaceListing?.title || 'a listing'}`}
+        accessibilityHint="Open buyer conversation"
       >
         <Image
           source={{ uri: buyer?.avatar?.url || `https://ui-avatars.com/api/?name=${buyer?.name || 'Buyer'}` }}
           style={styles.inquiryAvatar}
         />
-        <View style={styles.inquiryChatDetails}>
-          <Text style={styles.inquiryBuyerName} numberOfLines={1}>{buyer?.name || 'Marketplace buyer'}</Text>
-          <Text style={styles.inquiryListingTitle} numberOfLines={1}>
+        <AppView style={styles.inquiryChatDetails}>
+          <AppText style={styles.inquiryBuyerName} numberOfLines={1}>{buyer?.name || 'Marketplace buyer'}</AppText>
+          <AppText style={styles.inquiryListingTitle} numberOfLines={1}>
             {chat.marketplaceListing?.title || 'Marketplace listing'}
-          </Text>
-          <Text style={styles.inquiryLastMessage} numberOfLines={1}>
-            {chat.lastMessage || 'Open conversation'}
-          </Text>
-        </View>
-        <View style={styles.inquiryRight}>
-          <Text style={styles.inquiryTime}>
+          </AppText>
+          <AppText style={styles.inquiryLastMessage} numberOfLines={1}>
+            {chat.lastMessage || 'Tap to reply'}
+          </AppText>
+        </AppView>
+        <AppView style={styles.inquiryRight}>
+          <AppText style={styles.inquiryTime}>
             {chat.lastMessageTime ? new Date(chat.lastMessageTime).toLocaleDateString() : ''}
-          </Text>
+          </AppText>
           {!!chat.unreadCount && (
-            <View style={styles.inquiryUnreadBadge}>
-              <Text style={styles.inquiryUnreadText}>{chat.unreadCount}</Text>
-            </View>
+            <AppView style={styles.inquiryUnreadBadge}>
+              <AppText style={styles.inquiryUnreadText}>{chat.unreadCount}</AppText>
+            </AppView>
           )}
-        </View>
-      </TouchableOpacity>
+        </AppView>
+      </AppTouchableOpacity>
     );
   };
 
   const renderListing = (listing) => {
     const photos = listingImages(listing);
+    const listingStatus = statusOptions.find((option) => option.value === listing.status)?.label || 'Unknown';
     return (
-      <View key={listing._id} style={styles.listingCard}>
+      <AppView key={listing._id} style={styles.listingCard}>
         {photos.length ? (
-          <View>
-            <Image source={{ uri: photos[0].url }} style={styles.listingCover} />
+          <AppView>
+            <Image
+              source={{ uri: photos[0].url }}
+              style={styles.listingCover}
+              resizeMode="contain"
+              accessibilityLabel={`${listing.title} photo`}
+            />
+            {photos.length > 1 && (
+              <AppView style={styles.listingPhotoCount}>
+                <Feather name="image" size={12} color="#FFFFFF" />
+                <AppText style={styles.listingPhotoCountText}>{photos.length} photos</AppText>
+              </AppView>
+            )}
             {photos.length > 1 && (
               <ScrollView
                 horizontal
@@ -460,33 +484,37 @@ export default function FarmerMarketplaceScreen({ navigation }) {
                 ))}
               </ScrollView>
             )}
-          </View>
+          </AppView>
         ) : (
-          <View style={styles.listingImagePlaceholder}>
+          <AppView style={styles.listingImagePlaceholder}>
             <Feather name="package" size={25} color="#4F8066" />
-          </View>
+            <AppText style={styles.listingImagePlaceholderText}>No photo added</AppText>
+          </AppView>
         )}
-        <View style={styles.listingInfo}>
-          <Text style={styles.categoryText}>{categoryLabel(listing.category)}</Text>
-          <Text style={styles.listingTitle} numberOfLines={2}>{listing.title}</Text>
-          <Text style={styles.priceText}>
+        <AppView style={styles.listingInfo}>
+          <AppText style={styles.categoryText}>{categoryLabel(listing.category)}</AppText>
+          <AppText style={styles.listingTitle} numberOfLines={2}>{listing.title}</AppText>
+          <AppText style={styles.priceText}>
             ₱{Number(listing.price).toLocaleString('en-PH')} / {listing.priceUnit}
-          </Text>
-        </View>
-        <Text style={styles.listingDescription} numberOfLines={3}>{listing.description}</Text>
-        <View style={styles.listingMeta}>
-          <Text style={styles.metaText}>
-            <Feather name="box" size={13} color="#6D8075" /> {listing.quantity} available
-          </Text>
-          <Text style={styles.metaText} numberOfLines={1}>
-            <Feather name="map-pin" size={13} color="#6D8075" /> {listing.location}
-          </Text>
-        </View>
-        <View style={styles.statusChoices}>
+          </AppText>
+        </AppView>
+        <AppText style={styles.listingDescription} numberOfLines={3}>{listing.description}</AppText>
+        <AppView style={styles.listingMeta}>
+          <AppView style={styles.metaItem}>
+            <Feather name="box" size={14} color="#6D8075" />
+            <AppText style={styles.metaText}>{listing.quantity} available</AppText>
+          </AppView>
+          <AppView style={styles.metaItem}>
+            <Feather name="map-pin" size={14} color="#6D8075" />
+            <AppText style={styles.metaText} numberOfLines={1}>{listing.location}</AppText>
+          </AppView>
+        </AppView>
+        <AppText style={styles.statusHelp}>Choose how buyers see this listing:</AppText>
+        <AppView style={styles.statusChoices}>
           {statusOptions.map((option) => {
             const selected = listing.status === option.value;
             return (
-              <TouchableOpacity
+              <AppTouchableOpacity
                 key={option.value}
                 style={[
                   styles.statusChoice,
@@ -494,32 +522,49 @@ export default function FarmerMarketplaceScreen({ navigation }) {
                 ]}
                 onPress={() => changeStatus(listing, option.value)}
                 activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`Set listing status to ${selected && option.value === 'inactive' ? 'paused' : option.label}`}
               >
-                <View style={[styles.statusDot, { backgroundColor: option.color }]} />
-                <Text style={[styles.statusChoiceText, selected && { color: option.color, fontWeight: '700' }]}>
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
+                {selected && <Feather name="check" size={12} color={option.color} />}
+                <AppText style={[styles.statusChoiceText, selected && { color: option.color, fontWeight: '700' }]}>
+                  {selected && option.value === 'inactive' ? 'Paused' : option.label}
+                </AppText>
+              </AppTouchableOpacity>
             );
           })}
-        </View>
-        <View style={styles.listingActions}>
-          <TouchableOpacity style={styles.editButton} onPress={() => openEditForm(listing)}>
+        </AppView>
+        <AppText style={styles.currentStatusText}>Current status: {listingStatus}</AppText>
+        <AppView style={styles.listingActions}>
+          <AppTouchableOpacity
+            style={styles.editButton}
+            onPress={() => openEditForm(listing)}
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${listing.title}`}
+          >
             <Feather name="edit-2" size={15} color="#1B4D3E" />
-            <Text style={styles.editButtonText}>Edit</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.deleteButton} onPress={() => deleteListing(listing)}>
+            <AppText style={styles.editButtonText}>Edit</AppText>
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
+            style={styles.deleteButton}
+            onPress={() => deleteListing(listing)}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${listing.title}`}
+          >
             <Feather name="trash-2" size={15} color="#B7463E" />
-            <Text style={styles.deleteButtonText}>Delete</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+            <AppText style={styles.deleteButtonText}>Delete</AppText>
+          </AppTouchableOpacity>
+        </AppView>
+      </AppView>
     );
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#0E3B2E" />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -531,52 +576,55 @@ export default function FarmerMarketplaceScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
-          <View style={styles.heroCopy}>
-            <Text style={styles.eyebrow}>FARMER MARKETPLACE</Text>
-            <Text style={styles.heroTitle}>Your listings</Text>
-            <Text style={styles.heroSubtitle}>Create and manage what you offer to the pepper community.</Text>
-          </View>
-          <View style={styles.heroIcon}>
+        <AppView style={styles.hero}>
+          <AppView style={styles.heroCopy}>
+            <AppText style={styles.eyebrow}>FARMER MARKETPLACE</AppText>
+            <AppText style={styles.heroTitle}>Sell your farm items</AppText>
+            <AppText style={styles.heroSubtitle}>Add items for sale and manage messages from buyers.</AppText>
+          </AppView>
+          <AppView style={styles.heroIcon}>
             <Feather name="shopping-bag" size={25} color="#FFFFFF" />
-          </View>
-        </View>
+          </AppView>
+        </AppView>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.createButton}
           onPress={openCreateForm}
           disabled={loadingAddress}
           activeOpacity={0.85}
+          accessibilityRole="button"
         >
           {loadingAddress ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
               <Feather name="plus" size={19} color="#FFFFFF" />
-              <Text style={styles.createButtonText}>Create a listing</Text>
+              <AppText style={styles.createButtonText}>Add an item for sale</AppText>
             </>
           )}
-        </TouchableOpacity>
-        <TouchableOpacity
+        </AppTouchableOpacity>
+        <AppTouchableOpacity
           style={styles.browseButton}
           onPress={() => navigation.navigate('MarketplaceBrowse')}
           activeOpacity={0.8}
+          accessibilityRole="button"
         >
           <Feather name="shopping-cart" size={16} color="#1B4D3E" />
-          <Text style={styles.browseButtonText}>Browse available items</Text>
+          <AppText style={styles.browseButtonText}>See items from other farmers</AppText>
           <Feather name="arrow-up-right" size={15} color="#1B4D3E" />
-        </TouchableOpacity>
+        </AppTouchableOpacity>
 
-        <View style={styles.inquiriesSection}>
-          <View style={styles.inquiriesHeader}>
-            <View style={styles.inquiriesHeaderCopy}>
-              <Text style={styles.inquiriesTitle}>Product messages</Text>
-              <Text style={styles.inquiriesSubtitle}>Buyers who have messaged you about your listings.</Text>
-            </View>
-            <TouchableOpacity
+        <AppView style={styles.inquiriesSection}>
+          <AppView style={styles.inquiriesHeader}>
+            <AppView style={styles.inquiriesHeaderCopy}>
+              <AppText style={styles.inquiriesTitle}>Messages from buyers</AppText>
+              <AppText style={styles.inquiriesSubtitle}>Open a message to reply to someone interested in your item.</AppText>
+            </AppView>
+            <AppTouchableOpacity
               onPress={loadMarketplaceChats}
               disabled={loadingMarketplaceChats}
               style={styles.inquiriesRefresh}
+              accessibilityRole="button"
               accessibilityLabel="Refresh product messages"
             >
               {loadingMarketplaceChats ? (
@@ -584,107 +632,130 @@ export default function FarmerMarketplaceScreen({ navigation }) {
               ) : (
                 <Feather name="refresh-cw" size={16} color="#315B49" />
               )}
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
           {loadingMarketplaceChats && marketplaceChats.length === 0 ? (
             <ActivityIndicator size="small" color="#1B4D3E" style={styles.inquiriesLoading} />
           ) : marketplaceChatsError && marketplaceChats.length === 0 ? (
-            <View style={styles.inquiriesEmpty}>
-              <Text style={styles.inquiriesEmptyText}>{marketplaceChatsError}</Text>
-              <TouchableOpacity onPress={loadMarketplaceChats} style={styles.inquiriesRetry}>
-                <Text style={styles.inquiriesRetryText}>Try again</Text>
-              </TouchableOpacity>
-            </View>
+            <AppView style={styles.inquiriesEmpty}>
+              <AppText style={styles.inquiriesEmptyText}>{marketplaceChatsError}</AppText>
+              <AppTouchableOpacity onPress={loadMarketplaceChats} style={styles.inquiriesRetry}>
+                <AppText style={styles.inquiriesRetryText}>Try again</AppText>
+              </AppTouchableOpacity>
+            </AppView>
           ) : marketplaceChats.length ? (
             <>
               {marketplaceChats.slice(0, 3).map(renderMarketplaceChat)}
               {marketplaceChats.length > 3 && (
-                <TouchableOpacity onPress={openMarketplaceChatList} style={styles.inquiriesViewAll}>
-                  <Text style={styles.inquiriesViewAllText}>View all {marketplaceChats.length} conversations</Text>
+                <AppTouchableOpacity
+                  onPress={openMarketplaceChatList}
+                  style={styles.inquiriesViewAll}
+                  accessibilityRole="button"
+                >
+                  <AppText style={styles.inquiriesViewAllText}>See all {marketplaceChats.length} buyer messages</AppText>
                   <Feather name="arrow-right" size={15} color="#1B4D3E" />
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               )}
             </>
           ) : (
-            <View style={styles.inquiriesEmpty}>
+            <AppView style={styles.inquiriesEmpty}>
               <Feather name="message-circle" size={22} color="#71917E" />
-              <Text style={styles.inquiriesEmptyText}>No buyers have messaged about your products yet.</Text>
-            </View>
+              <AppText style={styles.inquiriesEmptyText}>No buyers have messaged about your products yet.</AppText>
+            </AppView>
           )}
-        </View>
+        </AppView>
 
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryValue}>{statusCounts.all}</Text>
-            <Text style={styles.summaryLabel}>Total listings</Text>
-          </View>
-          <View style={styles.summaryCard}>
-            <Text style={[styles.summaryValue, { color: '#237A4B' }]}>{statusCounts.available}</Text>
-            <Text style={styles.summaryLabel}>Available</Text>
-          </View>
-          <View style={styles.summaryCard}>
-            <Text style={[styles.summaryValue, { color: '#A26813' }]}>{statusCounts.sold}</Text>
-            <Text style={styles.summaryLabel}>Sold</Text>
-          </View>
-        </View>
+        <AppView style={styles.summaryRow}>
+          <AppView style={styles.summaryCard}>
+            <AppText style={styles.summaryValue}>{statusCounts.all}</AppText>
+            <AppText style={styles.summaryLabel}>All items</AppText>
+          </AppView>
+          <AppView style={styles.summaryCard}>
+            <AppText style={[styles.summaryValue, { color: '#237A4B' }]}>{statusCounts.available}</AppText>
+            <AppText style={styles.summaryLabel}>For sale</AppText>
+          </AppView>
+          <AppView style={styles.summaryCard}>
+            <AppText style={[styles.summaryValue, { color: '#A26813' }]}>{statusCounts.sold}</AppText>
+            <AppText style={styles.summaryLabel}>Sold</AppText>
+          </AppView>
+        </AppView>
 
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Manage products</Text>
-            <Text style={styles.sectionSubtitle}>Update prices, stock, and availability.</Text>
-          </View>
-          <TouchableOpacity onPress={loadListings} disabled={loading} style={styles.refreshButton}>
+        <AppView style={styles.sectionHeader}>
+          <AppView>
+            <AppText style={styles.sectionTitle}>Your items</AppText>
+            <AppText style={styles.sectionSubtitle}>Change prices, quantities, or whether an item is for sale.</AppText>
+          </AppView>
+          <AppTouchableOpacity
+            onPress={loadListings}
+            disabled={loading}
+            style={styles.refreshButton}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh your items"
+          >
             <Feather name="refresh-cw" size={17} color="#315B49" />
-          </TouchableOpacity>
-        </View>
+            <AppText style={styles.refreshButtonText}>Refresh</AppText>
+          </AppTouchableOpacity>
+        </AppView>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {[
             { value: 'all', label: 'All' },
-            { value: 'available', label: 'Available' },
+            { value: 'available', label: 'For sale' },
             { value: 'sold', label: 'Sold' },
             { value: 'inactive', label: 'Paused' },
           ].map((option) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={option.value}
               style={[styles.filterChip, filter === option.value && styles.filterChipActive]}
               onPress={() => setFilter(option.value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === option.value }}
             >
-              <Text style={[styles.filterText, filter === option.value && styles.filterTextActive]}>
+              <AppText style={[styles.filterText, filter === option.value && styles.filterTextActive]}>
                 {option.label} ({statusCounts[option.value]})
-              </Text>
-            </TouchableOpacity>
+              </AppText>
+            </AppTouchableOpacity>
           ))}
         </ScrollView>
 
         {loading ? (
-          <View style={styles.loadingState}>
+          <AppView style={styles.loadingState}>
             <ActivityIndicator size="large" color="#1B4D3E" />
-            <Text style={styles.loadingText}>Loading your listings...</Text>
-          </View>
+            <AppText style={styles.loadingText}>Loading your listings...</AppText>
+          </AppView>
         ) : visibleListings.length ? (
           visibleListings.map(renderListing)
         ) : (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
+          <AppView style={styles.emptyState}>
+            <AppView style={styles.emptyIcon}>
               <Feather name={filter === 'all' ? 'shopping-bag' : 'filter'} size={26} color="#4F8066" />
-            </View>
-            <Text style={styles.emptyTitle}>{filter === 'all' ? 'No listings yet' : `No ${filter} listings`}</Text>
-            <Text style={styles.emptySubtitle}>
-              {filter === 'all' ? 'Add your first pepper product or farm-related item.' : 'Try another status filter or update a listing.'}
-            </Text>
+            </AppView>
+            <AppText style={styles.emptyTitle}>
+              {filter === 'all'
+                ? 'No items added yet'
+                : filter === 'available'
+                  ? 'No items for sale'
+                  : filter === 'inactive'
+                    ? 'No paused items'
+                    : 'No sold items'}
+            </AppText>
+            <AppText style={styles.emptySubtitle}>
+              {filter === 'all'
+                ? 'Add your first item so buyers can find it.'
+                : 'Choose another filter to see your other items.'}
+            </AppText>
             {filter === 'all' && (
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={styles.emptyCreateButton}
                 onPress={openCreateForm}
                 disabled={loadingAddress}
               >
-                <Text style={styles.emptyCreateText}>Create your first listing</Text>
-              </TouchableOpacity>
+                <AppText style={styles.emptyCreateText}>Add your first item</AppText>
+              </AppTouchableOpacity>
             )}
-          </View>
+          </AppView>
         )}
-        <View style={{ height: 30 }} />
+        <AppView style={{ height: 30 }} />
       </ScrollView>
 
       <Modal
@@ -693,70 +764,86 @@ export default function FarmerMarketplaceScreen({ navigation }) {
         presentationStyle="pageSheet"
         onRequestClose={() => setFormVisible(false)}
       >
-        <SafeAreaView style={styles.modalSafeArea}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={styles.modalEyebrow}>{editingListing ? 'UPDATE ITEM' : 'SELL ON PIPERSMART'}</Text>
-              <Text style={styles.modalTitle}>{editingListing ? 'Edit listing' : 'New listing'}</Text>
-            </View>
-            <TouchableOpacity style={styles.modalClose} onPress={() => setFormVisible(false)}>
+        <AppSafeAreaView style={styles.modalSafeArea}>
+          <AppView style={styles.modalHeader}>
+            <AppView>
+              <AppText style={styles.modalEyebrow}>{editingListing ? 'UPDATE YOUR ITEM' : 'ADD AN ITEM FOR SALE'}</AppText>
+              <AppText style={styles.modalTitle}>{editingListing ? 'Edit item details' : 'Add an item'}</AppText>
+            </AppView>
+            <AppTouchableOpacity style={styles.modalClose} onPress={() => setFormVisible(false)}>
               <Feather name="x" size={21} color="#315B49" />
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
           <ScrollView
             contentContainerStyle={styles.formContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View style={styles.photoSection}>
-              <View style={styles.photoSectionHeader}>
-                <Text style={styles.fieldLabel}>Product photos</Text>
-                <Text style={styles.photoCount}>{existingImages.length + newImages.length}/5</Text>
-              </View>
+            <AppText style={styles.formIntro}>
+              Add the item details buyers need. Fields marked required must be filled in.
+            </AppText>
+            <AppView style={styles.photoSection}>
+              <AppView style={styles.photoSectionHeader}>
+                <AppText style={styles.fieldLabel}>Photos (optional)</AppText>
+                <AppText style={styles.photoCount}>{existingImages.length + newImages.length} of 5</AppText>
+              </AppView>
+              <AppText style={styles.photoHelp}>Add clear photos so buyers can see what you are selling.</AppText>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.photoStrip}
               >
                 {existingImages.map((photo, index) => (
-                  <View key={`existing-${photo.public_id || index}`} style={styles.photoThumbWrap}>
+                  <AppView key={`existing-${photo.public_id || index}`} style={styles.photoThumbWrap}>
                     <Image source={{ uri: photo.url }} style={styles.photoThumb} />
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       style={styles.removePhotoButton}
                       onPress={() => setExistingImages((current) => current.filter((_, photoIndex) => photoIndex !== index))}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove photo ${index + 1}`}
                     >
                       <Feather name="x" size={13} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  </View>
+                    </AppTouchableOpacity>
+                  </AppView>
                 ))}
                 {newImages.map((photo, index) => (
-                  <View key={`new-${photo.uri}`} style={styles.photoThumbWrap}>
+                  <AppView key={`new-${photo.uri}`} style={styles.photoThumbWrap}>
                     <Image source={{ uri: photo.uri }} style={styles.photoThumb} />
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       style={styles.removePhotoButton}
                       onPress={() => setNewImages((current) => current.filter((_, photoIndex) => photoIndex !== index))}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove new photo ${index + 1}`}
                     >
                       <Feather name="x" size={13} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  </View>
+                    </AppTouchableOpacity>
+                  </AppView>
                 ))}
                 {existingImages.length + newImages.length < 5 && (
-                  <TouchableOpacity style={styles.addPhotoButton} onPress={pickImages} activeOpacity={0.8}>
+                  <AppTouchableOpacity
+                    style={styles.addPhotoButton}
+                    onPress={pickImages}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add photos of your item"
+                  >
                     <Feather name="plus" size={22} color="#4F8066" />
-                    <Text style={styles.addPhotoText}>Add photos</Text>
-                  </TouchableOpacity>
+                    <AppText style={styles.addPhotoText}>Add photos</AppText>
+                  </AppTouchableOpacity>
                 )}
               </ScrollView>
-            </View>
+            </AppView>
 
-            <Text style={styles.fieldLabel}>Category</Text>
-            <View style={styles.categoryGrid}>
+            <AppText style={styles.fieldLabel}>What are you selling? (required)</AppText>
+            <AppView style={styles.categoryGrid}>
               {categoryOptions.map((option) => {
                 const selected = form.category === option.value;
                 return (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={option.value}
                     style={[styles.categoryChip, selected && styles.categoryChipSelected]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
                     onPress={() => {
                       const units = priceUnitOptionsByCategory[option.value] || ['kg', 'pcs'];
                       setForm((current) => ({
@@ -766,102 +853,119 @@ export default function FarmerMarketplaceScreen({ navigation }) {
                       }));
                     }}
                   >
-                    <Text style={[styles.categoryChipText, selected && styles.categoryChipTextSelected]}>
+                    <AppText style={[styles.categoryChipText, selected && styles.categoryChipTextSelected]}>
                       {option.label}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 );
               })}
-            </View>
+            </AppView>
 
-            <Text style={styles.fieldLabel}>Listing title</Text>
-            <TextInput
+            <AppText style={styles.fieldLabel}>Item or service name (required)</AppText>
+            <AppTextInput
               style={styles.input}
               value={form.title}
               onChangeText={(title) => setForm((current) => ({ ...current, title }))}
-              placeholder="e.g. Premium dried black pepper"
+              placeholder="Example: Dried black pepper"
               maxLength={100}
+              accessibilityLabel="Item or service name"
             />
 
-            <Text style={styles.fieldLabel}>Description</Text>
-            <TextInput
+            <AppText style={styles.fieldLabel}>Tell buyers about it (required)</AppText>
+            <AppTextInput
               style={[styles.input, styles.multilineInput]}
               value={form.description}
               onChangeText={(description) => setForm((current) => ({ ...current, description }))}
-              placeholder="Describe quality, variety, or other useful details"
+              placeholder="Describe its quality, size, or condition"
               multiline
               maxLength={1500}
               textAlignVertical="top"
+              accessibilityLabel="Description for buyers"
             />
 
-            <Text style={styles.fieldLabel}>Price</Text>
-            <TextInput
+            <AppText style={styles.fieldLabel}>Price in pesos (required)</AppText>
+            <AppTextInput
               style={styles.input}
               value={form.price}
               onChangeText={(price) => setForm((current) => ({ ...current, price }))}
-              placeholder="Amount"
+              placeholder="Example: 250"
               keyboardType="decimal-pad"
+              accessibilityLabel="Price in pesos"
             />
-            <Text style={styles.fieldLabel}>Price per</Text>
-            <View style={styles.priceUnitOptions}>
+            <AppText style={styles.fieldLabel}>Price for each...</AppText>
+            <AppView style={styles.priceUnitOptions}>
               {(priceUnitOptionsByCategory[form.category] || ['kg', 'pcs']).map((unit) => {
                 const selected = form.priceUnit === unit;
                 return (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={unit}
                     style={[styles.priceUnitOption, selected && styles.priceUnitOptionSelected]}
                     onPress={() => setForm((current) => ({ ...current, priceUnit: unit }))}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
                   >
-                    <Text style={[styles.priceUnitOptionText, selected && styles.priceUnitOptionTextSelected]}>
+                    <AppText style={[styles.priceUnitOptionText, selected && styles.priceUnitOptionTextSelected]}>
                       {priceUnitLabels[unit]}
-                    </Text>
-                  </TouchableOpacity>
+                    </AppText>
+                  </AppTouchableOpacity>
                 );
               })}
-            </View>
+            </AppView>
+            {!!form.price && (
+              <AppText style={styles.priceHelp}>
+                Buyers will see: ₱{form.price} {priceUnitLabels[form.priceUnit]?.toLowerCase()}
+              </AppText>
+            )}
 
-            <Text style={styles.fieldLabel}>Available quantity</Text>
-            <TextInput
+            <AppText style={styles.fieldLabel}>How many are available? (required)</AppText>
+            <AppTextInput
               style={styles.input}
               value={form.quantity}
               onChangeText={(quantity) => setForm((current) => ({ ...current, quantity }))}
-              placeholder="Enter quantity"
+              placeholder={form.priceUnit === 'kg' ? 'Enter amount in kilograms' : 'Enter number available'}
               keyboardType="decimal-pad"
+              accessibilityLabel="Available quantity"
             />
 
-            <Text style={styles.fieldLabel}>Location</Text>
-            <TextInput
+            <AppText style={styles.fieldLabel}>Where is it located? (required)</AppText>
+            <AppTextInput
               style={styles.input}
               value={form.location}
               onChangeText={(location) => setForm((current) => ({ ...current, location }))}
-              placeholder="Enter item location"
+              placeholder="Enter town, barangay, or address"
               maxLength={120}
+              accessibilityLabel="Item location"
             />
-            <Text style={styles.locationHint}>
-              Prefilled from your profile address. You can edit it if the item is located elsewhere.
-            </Text>
+            <AppText style={styles.locationHint}>
+              {form.location
+                ? 'This starts with your profile address. Change it if your item is somewhere else.'
+                : 'Enter where buyers can find or collect this item.'}
+            </AppText>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[styles.saveButton, saving && styles.saveButtonDisabled]}
               onPress={saveListing}
               disabled={saving}
               activeOpacity={0.85}
             >
               {saving ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <>
+                  <ActivityIndicator color="#FFFFFF" />
+                  <AppText style={styles.saveButtonText}>Saving item...</AppText>
+                </>
               ) : (
                 <>
                   <Feather name="check" size={18} color="#FFFFFF" />
-                  <Text style={styles.saveButtonText}>{editingListing ? 'Save changes' : 'Publish listing'}</Text>
+                  <AppText style={styles.saveButtonText}>{editingListing ? 'Save item details' : 'Post item for sale'}</AppText>
                 </>
               )}
-            </TouchableOpacity>
-            <View style={{ height: 25 }} />
+            </AppTouchableOpacity>
+            <AppView style={{ height: 25 }} />
           </ScrollView>
-        </SafeAreaView>
+        </AppSafeAreaView>
       </Modal>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
@@ -901,8 +1005,8 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     color: '#E0ECE5',
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   heroIcon: {
     width: 49,
@@ -925,7 +1029,7 @@ const styles = StyleSheet.create({
   },
   createButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '800',
   },
   browseButton: {
@@ -942,7 +1046,7 @@ const styles = StyleSheet.create({
   },
   browseButtonText: {
     color: '#1B4D3E',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   inquiriesSection: {
@@ -964,13 +1068,13 @@ const styles = StyleSheet.create({
   },
   inquiriesTitle: {
     color: '#0E3B2E',
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
   },
   inquiriesSubtitle: {
     color: '#718179',
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 13,
+    lineHeight: 19,
     marginTop: 3,
   },
   inquiriesRefresh: {
@@ -1004,18 +1108,18 @@ const styles = StyleSheet.create({
   },
   inquiryBuyerName: {
     color: '#173F32',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
   inquiryListingTitle: {
     color: '#4C8064',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     marginTop: 2,
   },
   inquiryLastMessage: {
     color: '#718179',
-    fontSize: 10,
+    fontSize: 12,
     marginTop: 3,
   },
   inquiryRight: {
@@ -1024,7 +1128,7 @@ const styles = StyleSheet.create({
   },
   inquiryTime: {
     color: '#87958D',
-    fontSize: 9,
+    fontSize: 11,
   },
   inquiryUnreadBadge: {
     minWidth: 20,
@@ -1037,7 +1141,7 @@ const styles = StyleSheet.create({
   },
   inquiryUnreadText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
   },
   inquiriesEmpty: {
@@ -1048,8 +1152,8 @@ const styles = StyleSheet.create({
   },
   inquiriesEmptyText: {
     color: '#718179',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 19,
     textAlign: 'center',
   },
   inquiriesRetry: {
@@ -1060,7 +1164,7 @@ const styles = StyleSheet.create({
   },
   inquiriesRetryText: {
     color: '#1B4D3E',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
   },
   inquiriesViewAll: {
@@ -1074,7 +1178,7 @@ const styles = StyleSheet.create({
   },
   inquiriesViewAllText: {
     color: '#1B4D3E',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
   },
   summaryRow: {
@@ -1099,7 +1203,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: '#718179',
-    fontSize: 10,
+    fontSize: 12,
     marginTop: 3,
   },
   sectionHeader: {
@@ -1115,22 +1219,32 @@ const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     color: '#718179',
-    fontSize: 11,
+    fontSize: 13,
     marginTop: 3,
   },
   refreshButton: {
-    width: 38,
-    height: 38,
+    minHeight: 38,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 10,
     borderRadius: 12,
     backgroundColor: '#E6F1EA',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  refreshButtonText: {
+    color: '#315B49',
+    fontSize: 12,
+    fontWeight: '700',
   },
   filters: {
     gap: 8,
     paddingBottom: 13,
   },
   filterChip: {
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#DDE7E1',
     backgroundColor: '#FFFFFF',
@@ -1144,7 +1258,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     color: '#5D7066',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
   },
   filterTextActive: {
@@ -1163,10 +1277,26 @@ const styles = StyleSheet.create({
   },
   listingCover: {
     width: '100%',
-    height: 190,
+    height: 220,
     borderRadius: 13,
     backgroundColor: '#EAF4EF',
-    resizeMode: 'cover',
+  },
+  listingPhotoCount: {
+    position: 'absolute',
+    right: 9,
+    bottom: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: 'rgba(14,59,46,0.88)',
+  },
+  listingPhotoCountText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
   listingThumbnails: {
     gap: 7,
@@ -1186,67 +1316,84 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 11,
+    gap: 7,
+  },
+  listingImagePlaceholderText: {
+    color: '#4F8066',
+    fontSize: 13,
+    fontWeight: '600',
   },
   listingInfo: {
     marginBottom: 10,
   },
   categoryText: {
     color: '#4C8064',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     marginBottom: 3,
   },
   listingTitle: {
     color: '#173F32',
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '800',
     marginBottom: 5,
   },
   priceText: {
     color: '#16804E',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
   },
   listingDescription: {
     color: '#63756C',
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
     marginBottom: 10,
   },
   listingMeta: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     gap: 8,
     marginBottom: 12,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   metaText: {
     color: '#6D8075',
     flex: 1,
-    fontSize: 11,
+    fontSize: 13,
+  },
+  statusHelp: {
+    color: '#718179',
+    fontSize: 13,
+    marginBottom: 7,
   },
   statusChoices: {
     flexDirection: 'row',
-    gap: 7,
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 11,
   },
   statusChoice: {
-    minHeight: 31,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E2EAE5',
-    borderRadius: 18,
-    paddingHorizontal: 9,
+    borderRadius: 20,
+    paddingHorizontal: 12,
     gap: 5,
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
   },
   statusChoiceText: {
     color: '#65766D',
-    fontSize: 10,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  currentStatusText: {
+    color: '#52685E',
+    fontSize: 12,
+    marginTop: -4,
+    marginBottom: 11,
   },
   listingActions: {
     flexDirection: 'row',
@@ -1257,7 +1404,7 @@ const styles = StyleSheet.create({
   },
   editButton: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 44,
     borderRadius: 10,
     backgroundColor: '#EAF4EF',
     flexDirection: 'row',
@@ -1267,12 +1414,12 @@ const styles = StyleSheet.create({
   },
   editButtonText: {
     color: '#1B4D3E',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   deleteButton: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 44,
     borderRadius: 10,
     backgroundColor: '#FFF0EE',
     flexDirection: 'row',
@@ -1282,7 +1429,7 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: {
     color: '#B7463E',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   loadingState: {
@@ -1291,7 +1438,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: '#718179',
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 10,
   },
   emptyState: {
@@ -1375,6 +1522,12 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingBottom: 28,
   },
+  formIntro: {
+    color: '#5D7066',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 16,
+  },
   photoSection: {
     marginBottom: 18,
   },
@@ -1386,8 +1539,14 @@ const styles = StyleSheet.create({
   },
   photoCount: {
     color: '#708177',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
+  },
+  photoHelp: {
+    color: '#718179',
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 8,
   },
   photoStrip: {
     gap: 9,
@@ -1428,12 +1587,12 @@ const styles = StyleSheet.create({
   },
   addPhotoText: {
     color: '#4F8066',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
   },
   fieldLabel: {
     color: '#264E3D',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 7,
     marginTop: 4,
@@ -1445,6 +1604,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   categoryChip: {
+    minHeight: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#DDE7E1',
     backgroundColor: '#FFFFFF',
@@ -1458,7 +1620,7 @@ const styles = StyleSheet.create({
   },
   categoryChipText: {
     color: '#5D7066',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
   },
   categoryChipTextSelected: {
@@ -1471,6 +1633,9 @@ const styles = StyleSheet.create({
     marginBottom: 13,
   },
   priceUnitOption: {
+    minHeight: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#DDE7E1',
     backgroundColor: '#FFFFFF',
@@ -1484,21 +1649,28 @@ const styles = StyleSheet.create({
   },
   priceUnitOptionText: {
     color: '#5D7066',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
   },
   priceUnitOptionTextSelected: {
     color: '#1B4D3E',
   },
+  priceHelp: {
+    color: '#5D7066',
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: -7,
+    marginBottom: 13,
+  },
   input: {
-    minHeight: 46,
+    minHeight: 50,
     borderWidth: 1,
     borderColor: '#DDE7E1',
     borderRadius: 11,
     backgroundColor: '#FFFFFF',
     color: '#173F32',
-    fontSize: 13,
-    paddingHorizontal: 12,
+    fontSize: 14,
+    paddingHorizontal: 14,
     marginBottom: 13,
   },
   multilineInput: {
@@ -1507,8 +1679,8 @@ const styles = StyleSheet.create({
   },
   locationHint: {
     color: '#718179',
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 13,
+    lineHeight: 19,
     marginTop: -7,
     marginBottom: 13,
   },
@@ -1527,7 +1699,7 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
   },
 });

@@ -1,3 +1,8 @@
+import AppText from './AppText';
+import AppTextInput from './AppTextInput';
+import AppTouchableOpacity from './AppTouchableOpacity';
+import AppView from './AppView';
+import { useAppPreferences } from '../../context/AppPreferencesContext';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -41,6 +46,7 @@ const THEME = {
 };
 
 export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
+  const { colors, theme, t } = useAppPreferences();
   const [modalVisible, setModalVisible] = useState(false);
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -110,7 +116,7 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
 
   const handleSaveNote = async () => {
     if (!title.trim()) {
-      Alert.alert('Required', 'Please enter a title for your note');
+      Alert.alert(t('required'), t('pleaseEnterNoteTitle'));
       return;
     }
 
@@ -147,17 +153,17 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
       setEditingNote(null);
     } catch (error) {
       console.error('Error saving note:', error);
-      Alert.alert('Error', 'Failed to save note');
+      Alert.alert(t('error'), t('failedToSaveNote'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteNote = async (id) => {
-    Alert.alert('Delete Note', 'Are you sure you want to delete this note?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteNote'), t('confirmDeleteNote'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -218,7 +224,7 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
   return (
     <>
       <Animated.View style={[styles.fabContainer, fabPositionStyle, { transform: [{ scale: fabAnim }] }]}>
-        <TouchableOpacity style={styles.fabShell} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
+        <AppTouchableOpacity style={styles.fabShell} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
           <LinearGradient
             colors={[THEME.accent, '#C3932B']}
             start={{ x: 0, y: 0 }}
@@ -227,42 +233,53 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
           >
             <Feather name="edit-3" size={22} color="#FFFFFF" />
           </LinearGradient>
-        </TouchableOpacity>
+        </AppTouchableOpacity>
       </Animated.View>
 
       <Modal visible={modalVisible} transparent animationType="none" onRequestClose={() => setModalVisible(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalRoot}>
           <Animated.View style={[styles.modalOverlay, { opacity: overlayAnim }]}>
-            <TouchableOpacity style={styles.dismissArea} activeOpacity={1} onPress={() => setModalVisible(false)} />
+            <AppTouchableOpacity style={styles.dismissArea} activeOpacity={1} onPress={() => setModalVisible(false)} />
 
-            <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
+            <Animated.View
+              style={[
+                styles.modalContent,
+                theme === 'dark' && {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+                { transform: [{ scale: scaleAnim }] },
+              ]}
+            >
               <LinearGradient
                 colors={[THEME.primary, THEME.primarySoft]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.modalHeader}
               >
-                <View>
-                  <Text style={styles.modalEyebrow}>Field Notes</Text>
-                  <Text style={styles.modalTitle}>My Notepad</Text>
-                  <Text style={styles.modalSubTitle}>{notes.length} saved note{notes.length === 1 ? '' : 's'}</Text>
-                </View>
+                <AppView>
+                  <AppText style={styles.modalEyebrow}>Field Notes</AppText>
+                  <AppText style={styles.modalTitle}>My Notepad</AppText>
+                  <AppText style={styles.modalSubTitle}>
+                    {notes.length} {t(notes.length === 1 ? 'savedNote' : 'savedNotes')}
+                  </AppText>
+                </AppView>
 
-                <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeButton}>
+                <AppTouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeButton}>
                   <Feather name="x" size={20} color="#FFFFFF" />
-                </TouchableOpacity>
+                </AppTouchableOpacity>
               </LinearGradient>
 
-              <View style={styles.inputSection}>
-                <TextInput
+              <AppView style={styles.inputSection}>
+                <AppTextInput
                   style={styles.titleInput}
-                  placeholder="Title"
+                  placeholder="Note title"
                   value={title}
                   onChangeText={setTitle}
                   placeholderTextColor="#90A9A0"
                 />
 
-                <TextInput
+                <AppTextInput
                   style={styles.contentInput}
                   placeholder="Write your note here..."
                   value={content}
@@ -272,11 +289,11 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
                   placeholderTextColor="#90A9A0"
                 />
 
-                <View style={styles.colorPickerRow}>
+                <AppView style={styles.colorPickerRow}>
                   {COLORS.map((color) => {
                     const selected = selectedColor === color;
                     return (
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         key={color}
                         style={[
                           styles.colorOption,
@@ -286,19 +303,19 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
                         onPress={() => setSelectedColor(color)}
                       >
                         {selected ? <Feather name="check" size={12} color={THEME.primary} /> : null}
-                      </TouchableOpacity>
+                      </AppTouchableOpacity>
                     );
                   })}
-                </View>
+                </AppView>
 
-                <View style={styles.actionButtons}>
+                <AppView style={styles.actionButtons}>
                   {editingNote ? (
-                    <TouchableOpacity style={styles.cancelButton} onPress={cancelEditing}>
-                      <Text style={styles.cancelButtonText}>Cancel</Text>
-                    </TouchableOpacity>
+                    <AppTouchableOpacity style={styles.cancelButton} onPress={cancelEditing}>
+                      <AppText style={styles.cancelButtonText}>Cancel</AppText>
+                    </AppTouchableOpacity>
                   ) : null}
 
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     style={[styles.saveButton, saving && styles.saveButtonDisabled]}
                     onPress={handleSaveNote}
                     disabled={saving}
@@ -308,65 +325,65 @@ export default function Notepad({ side = 'right', bottom = 20, offset = 20 }) {
                     ) : (
                       <Feather name="check" size={16} color="#FFFFFF" />
                     )}
-                    <Text style={styles.saveButtonText}>
-                      {saving ? 'Saving...' : editingNote ? 'Update' : 'Add Note'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+                    <AppText style={styles.saveButtonText}>
+                      {saving ? t('saving') : editingNote ? t('update') : t('addNote')}
+                    </AppText>
+                  </AppTouchableOpacity>
+                </AppView>
+              </AppView>
 
-              <View style={styles.listHeaderRow}>
-                <Text style={styles.listTitle}>Saved Notes</Text>
-                <Text style={styles.listCount}>{notes.length}</Text>
-              </View>
+              <AppView style={styles.listHeaderRow}>
+                <AppText style={styles.listTitle}>Saved Notes</AppText>
+                <AppText style={styles.listCount}>{notes.length}</AppText>
+              </AppView>
 
               {loading ? (
                 <ActivityIndicator size="large" color={THEME.primary} style={styles.loader} />
               ) : (
                 <ScrollView style={styles.notesList} contentContainerStyle={styles.notesListContent}>
                   {notes.length === 0 ? (
-                    <View style={styles.emptyState}>
+                    <AppView style={styles.emptyState}>
                       <Feather name="file-text" size={38} color="#BFD3C9" />
-                      <Text style={styles.emptyTitle}>No notes yet</Text>
-                      <Text style={styles.emptyText}>Add your first field note above.</Text>
-                    </View>
+                      <AppText style={styles.emptyTitle}>No notes yet</AppText>
+                      <AppText style={styles.emptyText}>Add your first field note above.</AppText>
+                    </AppView>
                   ) : (
                     notes.map((note) => (
-                      <View key={note._id} style={[styles.noteCard, { backgroundColor: note.color || '#FFFFFF' }]}>
-                        <TouchableOpacity style={styles.checkbox} onPress={() => handleToggleComplete(note)}>
+                      <AppView key={note._id} style={[styles.noteCard, { backgroundColor: note.color || '#FFFFFF' }]}>
+                        <AppTouchableOpacity style={styles.checkbox} onPress={() => handleToggleComplete(note)}>
                           <Feather
                             name={note.isCompleted ? 'check-circle' : 'circle'}
                             size={22}
                             color={note.isCompleted ? '#27AE60' : '#8AA79C'}
                           />
-                        </TouchableOpacity>
+                        </AppTouchableOpacity>
 
-                        <TouchableOpacity style={styles.noteContent} onPress={() => startEditing(note)}>
-                          <View style={styles.noteTopRow}>
-                            <Text style={[styles.noteTitle, note.isCompleted && styles.completedText]} numberOfLines={1}>
+                        <AppTouchableOpacity style={styles.noteContent} onPress={() => startEditing(note)}>
+                          <AppView style={styles.noteTopRow}>
+                            <AppText style={[styles.noteTitle, note.isCompleted && styles.completedText]} numberOfLines={1}>
                               {note.title}
-                            </Text>
+                            </AppText>
                             {!!formatNoteDate(note.createdAt || note.updatedAt) && (
-                              <Text style={styles.noteDate}>{formatNoteDate(note.createdAt || note.updatedAt)}</Text>
+                              <AppText style={styles.noteDate}>{formatNoteDate(note.createdAt || note.updatedAt)}</AppText>
                             )}
-                          </View>
+                          </AppView>
 
                           {note.content ? (
-                            <Text
+                            <AppText
                               style={[styles.noteBody, note.isCompleted && styles.completedText]}
                               numberOfLines={3}
                             >
                               {note.content}
-                            </Text>
+                            </AppText>
                           ) : (
-                            <Text style={styles.noteBodyPlaceholder}>No additional details</Text>
+                            <AppText style={styles.noteBodyPlaceholder}>No additional details</AppText>
                           )}
-                        </TouchableOpacity>
+                        </AppTouchableOpacity>
 
-                        <TouchableOpacity style={styles.deleteButton} onPress={() => handleDeleteNote(note._id)}>
+                        <AppTouchableOpacity style={styles.deleteButton} onPress={() => handleDeleteNote(note._id)}>
                           <Feather name="trash-2" size={16} color="#E65A4D" />
-                        </TouchableOpacity>
-                      </View>
+                        </AppTouchableOpacity>
+                      </AppView>
                     ))
                   )}
                 </ScrollView>

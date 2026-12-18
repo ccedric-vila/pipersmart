@@ -1,3 +1,9 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -22,10 +28,27 @@ import { BACKEND_URL } from 'react-native-dotenv';
 import { logout, getUser, getToken } from '../../utils/helpers';
 import MobileHeader from '../../shared/MobileHeader';
 import { exportAsPDF, exportAsWord } from '../../../utils/exportService';
+import {
+  getPeppercornHealthBand,
+  getPeppercornQualityGrade,
+} from '../../../utils/peppercornHealth';
 
 const { width } = Dimensions.get('window');
 
 const bungaLogo = require('../../../../picsbl/logowalangbg.png');
+const isNewPeppercornClass = (className) => !!getPeppercornHealthBand(className);
+const getActivityQualityGrade = (activity) => (
+  activity.results?.market_grade && activity.results.market_grade !== 'Unknown'
+    ? activity.results.market_grade
+    : getPeppercornQualityGrade(activity.results?.class)
+);
+const getHealthBandLabel = (className) => {
+  const healthBand = getPeppercornHealthBand(className);
+  if (!healthBand) return null;
+
+  const healthLabels = { A: 'Good', B: 'Fair', C: 'Poor' };
+  return `${healthLabels[healthBand.grade]} (${healthBand.minimum}–${healthBand.maximum}%)`;
+};
 
 const colors = {
   primary: '#1B4D3E',
@@ -177,8 +200,14 @@ export default function RecentActivitiesScreen({ navigation }) {
 
   const getActivityTitle = (activity) => {
     switch (activity.type) {
-      case 'BUNGA_ANALYSIS':
+      case 'BUNGA_ANALYSIS': {
+        if (isNewPeppercornClass(activity.results?.class)) {
+          const variety = activity.results?.variant_class;
+          const qualityGrade = getActivityQualityGrade(activity);
+          return `Peppercorn Analysis • ${qualityGrade} • Class ${activity.results.class}${variety ? ` • ${variety}` : ''}`;
+        }
         return `Peppercorn Analysis${activity.results?.class ? ` • ${activity.results.class}` : ''}: ${activity.results?.ripeness || 'Unknown'} (${activity.results?.market_grade || 'N/A'})`;
+      }
       case 'LEAF_ANALYSIS':
         return `Leaf Disease: ${activity.results?.disease || 'Unknown'}`;
       case 'FORUM_POST':
@@ -192,8 +221,15 @@ export default function RecentActivitiesScreen({ navigation }) {
 
   const getActivityDescription = (activity) => {
     switch (activity.type) {
-      case 'BUNGA_ANALYSIS':
+      case 'BUNGA_ANALYSIS': {
+        if (isNewPeppercornClass(activity.results?.class)) {
+          const variety = activity.results?.variant_class || 'Variety not identified';
+          const healthBand = getHealthBandLabel(activity.results.class);
+          const qualityGrade = getActivityQualityGrade(activity);
+          return `Class ${activity.results.class} • Quality: ${qualityGrade} (guide) • Health: ${healthBand} (guide) • ${variety} • Confidence: ${activity.results?.confidence || 0}%`;
+        }
         return `${activity.results?.class ? `${activity.results.class} • ` : ''}${activity.results?.ripeness} • Health: ${activity.results?.health_class || 'N/A'} • Confidence: ${activity.results?.confidence || 0}%`;
+      }
       case 'LEAF_ANALYSIS':
         return `${activity.results?.disease || 'Unknown'} • Confidence: ${activity.results?.confidence || 0}%`;
       case 'FORUM_POST':
@@ -229,21 +265,43 @@ export default function RecentActivitiesScreen({ navigation }) {
 
   const getActivityDetails = (activity) => {
     switch (activity.type) {
-      case 'BUNGA_ANALYSIS':
-        // Handle both new and old data structures
-        const ripenessValue = typeof activity.results?.ripeness === 'object' 
-          ? activity.results?.ripeness?.grade || 'Unknown' 
+      case 'BUNGA_ANALYSIS': {
+        if (isNewPeppercornClass(activity.results?.class)) {
+          const variant = activity.results?.variant_class;
+          const variantConfidence = activity.results?.variant_confidence;
+          const healthBand = getHealthBandLabel(activity.results.class);
+          const qualityGrade = getActivityQualityGrade(activity);
+          return [
+            { label: 'Detection Class', value: String(activity.results.class), icon: '🔎', metric: true },
+            { label: 'Sorting grade (guide)', value: qualityGrade, icon: '⭐', metric: true },
+            { label: 'Health rating (guide)', value: healthBand, icon: '💚', metric: true },
+            {
+              label: 'Variety',
+              value: variant
+                ? `${variant}${variantConfidence !== undefined && variantConfidence !== null ? ` (${variantConfidence}%)` : ''}`
+                : 'Not identified',
+              icon: '🌱',
+              metric: true
+            },
+            { label: 'Confidence', value: `${activity.results?.confidence || 0}%`, icon: '🎯', percentage: activity.results?.confidence || 0 },
+            { label: 'Scan Image', value: activity.image?.url ? 'View Image' : 'No Image', icon: '📸', isImage: true, imageUrl: activity.image?.url },
+            { label: 'Processing Time', value: `${activity.processingTime || 0}ms`, icon: '⏱️', metric: true },
+          ];
+        }
+        // Keep displaying legacy analyses with their original ripeness fields.
+        const ripenessValue = typeof activity.results?.ripeness === 'object'
+          ? activity.results?.ripeness?.grade || 'Unknown'
           : activity.results?.ripeness || 'Unknown';
-        const ripenessPercent = typeof activity.results?.ripeness_percentage === 'number' 
-          ? activity.results?.ripeness_percentage 
+        const ripenessPercent = typeof activity.results?.ripeness_percentage === 'number'
+          ? activity.results?.ripeness_percentage
           : (activity.results?.ripeness?.percentage || 0);
-        const healthPercent = typeof activity.results?.health_percentage === 'number' 
-          ? activity.results?.health_percentage 
+        const healthPercent = typeof activity.results?.health_percentage === 'number'
+          ? activity.results?.health_percentage
           : (activity.results?.health?.percentage || 0);
-        const confidenceValue = typeof activity.results?.confidence === 'number' 
-          ? activity.results?.confidence 
+        const confidenceValue = typeof activity.results?.confidence === 'number'
+          ? activity.results?.confidence
           : (activity.results?.ripeness?.confidence || 0);
-        
+
         return [
           ...(activity.results?.class
             ? [{ label: 'Detection Class', value: String(activity.results.class), icon: '🔎', metric: true }]
@@ -257,6 +315,7 @@ export default function RecentActivitiesScreen({ navigation }) {
           { label: 'Scan Image', value: activity.image?.url ? 'View Image' : 'No Image', icon: '📸', isImage: true, imageUrl: activity.image?.url },
           { label: 'Processing Time', value: `${activity.processingTime || 0}ms`, icon: '⏱️', metric: true },
         ];
+      }
       case 'LEAF_ANALYSIS':
         return [
           { label: 'Disease', value: String(activity.results?.disease || 'Unknown'), icon: '🍃', metric: true },
@@ -354,7 +413,7 @@ export default function RecentActivitiesScreen({ navigation }) {
 
   const handleDeleteActivity = (activity) => {
     const activityType = activity.type === 'BUNGA_ANALYSIS' ? 'peppercorn' : 'leaf';
-    
+
     Alert.alert(
       'Delete Analysis?',
       `Are you sure you want to delete this ${activityType} analysis? This action cannot be undone.`,
@@ -367,17 +426,17 @@ export default function RecentActivitiesScreen({ navigation }) {
             try {
               // Remove from local state immediately for instant UI feedback
               setActivities(activities.filter(a => a._id !== activity._id));
-              
+
               const token = await getToken();
-              const endpoint = activity.type === 'BUNGA_ANALYSIS' 
+              const endpoint = activity.type === 'BUNGA_ANALYSIS'
                 ? `/api/v1/predict/bunga/${activity._id}`
                 : `/api/v1/predict/leaf/${activity._id}`;
-              
+
               const response = await axios.delete(
                 `${BACKEND_URL}${endpoint}`,
                 { headers: { Authorization: `Bearer ${token}` } }
               );
-              
+
               if (response.data.success) {
                 console.log(`✅ ${activityType} analysis deleted`);
               }
@@ -408,10 +467,10 @@ export default function RecentActivitiesScreen({ navigation }) {
       if (exportNotes.trim()) {
         filters.notes = exportNotes.trim();
       }
-      
+
       console.log('📄 Exporting as PDF with filters:', filters);
       await exportAsPDF(filters);
-      
+
       Alert.alert('✅ Success', 'PDF exported successfully! Check your downloads or share it.');
     } catch (error) {
       console.error('❌ PDF export error:', error);
@@ -434,10 +493,10 @@ export default function RecentActivitiesScreen({ navigation }) {
       if (exportNotes.trim()) {
         filters.notes = exportNotes.trim();
       }
-      
+
       console.log('📝 Exporting as Word with filters:', filters);
       await exportAsWord(filters);
-      
+
       Alert.alert('✅ Success', 'Word document exported successfully! Check your downloads or share it.');
     } catch (error) {
       console.error('❌ Word export error:', error);
@@ -454,7 +513,7 @@ export default function RecentActivitiesScreen({ navigation }) {
     const [expanded, setExpanded] = useState(false);
 
     return (
-      <TouchableOpacity 
+      <AppTouchableOpacity
         style={[
           styles.activityCard,
           expanded && styles.activityCardExpanded
@@ -462,120 +521,120 @@ export default function RecentActivitiesScreen({ navigation }) {
         activeOpacity={0.9}
         onPress={() => setExpanded(!expanded)}
       >
-        <View style={[styles.cardAccent, { backgroundColor: iconData.color }]} />
+        <AppView style={[styles.cardAccent, { backgroundColor: iconData.color }]} />
 
         {/* Header with icon and title */}
-        <View style={styles.cardHeader}>
-          <View style={[styles.iconContainer, { backgroundColor: iconData.color + '20' }]}>
+        <AppView style={styles.cardHeader}>
+          <AppView style={[styles.iconContainer, { backgroundColor: iconData.color + '20' }]}>
             {iconData.isImage ? (
-              <Image 
-                source={iconData.image} 
+              <Image
+                source={iconData.image}
                 style={styles.activityImage}
                 resizeMode="contain"
               />
             ) : (
               <Icon name={iconData.name} size={28} color={iconData.color} />
             )}
-          </View>
-          
-          <View style={styles.titleSection}>
-            <Text style={styles.activityTitle} numberOfLines={2}>{getActivityTitle(activity)}</Text>
-            <Text style={styles.activityTime}>
-              {formatDate(activity.createdAt || activity.savedAt)}
-            </Text>
-          </View>
+          </AppView>
 
-          <View style={styles.headerRight}>
-            <View style={styles.activityBadge}>
-              <Text style={styles.activityType}>
+          <AppView style={styles.titleSection}>
+            <AppText style={styles.activityTitle} numberOfLines={2}>{getActivityTitle(activity)}</AppText>
+            <AppText style={styles.activityTime}>
+              {formatDate(activity.createdAt || activity.savedAt)}
+            </AppText>
+          </AppView>
+
+          <AppView style={styles.headerRight}>
+            <AppView style={styles.activityBadge}>
+              <AppText style={styles.activityType}>
                 {getActivityTypeChipLabel(activity.type)}
-              </Text>
-            </View>
-            <MaterialCommunityIcons 
-              name={expanded ? 'chevron-up' : 'chevron-down'} 
-              size={20} 
+              </AppText>
+            </AppView>
+            <MaterialCommunityIcons
+              name={expanded ? 'chevron-up' : 'chevron-down'}
+              size={20}
               color={iconData.color}
               style={styles.expandIcon}
             />
-          </View>
-        </View>
+          </AppView>
+        </AppView>
 
         {/* Description line */}
-        <View style={styles.descriptionSection}>
-          <Text style={styles.activityDesc}>{getActivityDescription(activity)}</Text>
-        </View>
+        <AppView style={styles.descriptionSection}>
+          <AppText style={styles.activityDesc}>{getActivityDescription(activity)}</AppText>
+        </AppView>
 
         {/* Details grid - shown when expanded */}
         {expanded && details.length > 0 && (
-          <View style={styles.expandedDetails}>
-            <View style={styles.detailsDivider} />
-            <View style={styles.detailsGrid}>
+          <AppView style={styles.expandedDetails}>
+            <AppView style={styles.detailsDivider} />
+            <AppView style={styles.detailsGrid}>
               {details.map((detail, idx) => (
-                <View key={idx}>
+                <AppView key={idx}>
                   {detail.isImage && detail.imageUrl ? (
-                    <View style={styles.detailItem}>
+                    <AppView style={styles.detailItem}>
                       {detail.iconImage ? (
                         <Image source={detail.iconImage} style={styles.detailIconImage} resizeMode="contain" />
                       ) : (
-                        <Text style={styles.detailIcon}>{detail.icon}</Text>
+                        <AppText style={styles.detailIcon}>{detail.icon}</AppText>
                       )}
-                      <View style={styles.detailContent}>
-                        <Text style={styles.detailLabel}>{detail.label}</Text>
-                        <Image 
-                          source={{ uri: detail.imageUrl }} 
+                      <AppView style={styles.detailContent}>
+                        <AppText style={styles.detailLabel}>{detail.label}</AppText>
+                        <Image
+                          source={{ uri: detail.imageUrl }}
                           style={{ width: '100%', height: 150, borderRadius: 8, marginTop: 8 }}
                           resizeMode="cover"
                         />
-                      </View>
-                    </View>
+                      </AppView>
+                    </AppView>
                   ) : (
-                    <TouchableOpacity 
+                    <AppTouchableOpacity
                       style={styles.detailItem}
                       activeOpacity={0.7}
                     >
-                      <Text style={styles.detailIcon}>{detail.icon}</Text>
-                      <View style={styles.detailContent}>
-                        <Text style={styles.detailLabel}>{detail.label}</Text>
+                      <AppText style={styles.detailIcon}>{detail.icon}</AppText>
+                      <AppView style={styles.detailContent}>
+                        <AppText style={styles.detailLabel}>{detail.label}</AppText>
                         {detail.percentage !== undefined ? (
-                          <View style={styles.progressBarContainer}>
-                            <View style={[styles.progressBar, { width: `${Math.min(detail.percentage, 100)}%` }]} />
-                          </View>
+                          <AppView style={styles.progressBarContainer}>
+                            <AppView style={[styles.progressBar, { width: `${Math.min(detail.percentage, 100)}%` }]} />
+                          </AppView>
                         ) : null}
-                        <Text style={styles.detailValue}>{detail.value}</Text>
-                      </View>
-                    </TouchableOpacity>
+                        <AppText style={styles.detailValue}>{detail.value}</AppText>
+                      </AppView>
+                    </AppTouchableOpacity>
                   )}
-                </View>
+                </AppView>
               ))}
-            </View>
-            
+            </AppView>
+
             {/* Action Buttons */}
-            <View style={styles.actionsContainer}>
+            <AppView style={styles.actionsContainer}>
               {(activity.type === 'BUNGA_ANALYSIS' || activity.type === 'LEAF_ANALYSIS') && (
-                <TouchableOpacity 
+                <AppTouchableOpacity
                   style={[styles.actionButton, { flex: 1, backgroundColor: colors.danger }]}
                   activeOpacity={0.8}
                   onPress={() => handleDeleteActivity(activity)}
                 >
                   <MaterialCommunityIcons name="trash-can" size={18} color="#FFFFFF" />
-                  <Text style={styles.actionButtonText}>Delete</Text>
-                </TouchableOpacity>
+                  <AppText style={styles.actionButtonText}>Delete</AppText>
+                </AppTouchableOpacity>
               )}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
         )}
-      </TouchableOpacity>
+      </AppTouchableOpacity>
     );
   };
 
   const renderEmptyState = () => (
-    <View style={styles.emptyContainer}>
+    <AppView style={styles.emptyContainer}>
       <Feather name="inbox" size={64} color={colors.border} />
-      <Text style={styles.emptyTitle}>No Activities Yet</Text>
-      <Text style={styles.emptyDesc}>
+      <AppText style={styles.emptyTitle}>No Activities Yet</AppText>
+      <AppText style={styles.emptyDesc}>
         Your recent activities will appear here. Start by analyzing leaves or saving locations!
-      </Text>
-    </View>
+      </AppText>
+    </AppView>
   );
 
   const filteredActivities = getFilteredActivities();
@@ -591,12 +650,12 @@ export default function RecentActivitiesScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.primary} />
-      <View pointerEvents="none" style={styles.backgroundDecor}>
-        <View style={styles.decorCircleA} />
-        <View style={styles.decorCircleB} />
-      </View>
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar barStyle="dark-content" backgroundColor={colors.primary} />
+      <AppView pointerEvents="none" style={styles.backgroundDecor}>
+        <AppView style={styles.decorCircleA} />
+        <AppView style={styles.decorCircleB} />
+      </AppView>
 
       <MobileHeader
         navigation={navigation}
@@ -610,40 +669,40 @@ export default function RecentActivitiesScreen({ navigation }) {
 
       <ScrollView contentContainerStyle={styles.screenScroll} showsVerticalScrollIndicator={false}>
       {/* Hero Section */}
-      <View style={styles.headerSection}>
+      <AppView style={styles.headerSection}>
         <LinearGradient
           colors={['#0E3224', '#1B4D3E', '#2C6A55']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.heroCard}
         >
-          <View style={styles.heroGlowTop} />
-          <View style={styles.heroGlowBottom} />
+          <AppView style={styles.heroGlowTop} />
+          <AppView style={styles.heroGlowBottom} />
 
-          <Text style={styles.pageEyebrow}>PiperSmart Feed</Text>
-          <Text style={styles.pageTitle}>Recent Activities</Text>
-          <Text style={styles.pageSubtitle}>
+          <AppText style={styles.pageEyebrow}>PiperSmart Feed</AppText>
+          <AppText style={styles.pageTitle}>Recent Activities</AppText>
+          <AppText style={styles.pageSubtitle}>
             {totalActivities} activities | page {page} of {totalPages}
-          </Text>
+          </AppText>
 
-          <View style={styles.heroStatsRow}>
-            <View style={styles.heroStatCard}>
-              <Text style={styles.heroStatValue}>{filteredActivities.length}</Text>
-              <Text style={styles.heroStatLabel}>Visible</Text>
-            </View>
-            <View style={styles.heroStatCard}>
-              <Text style={styles.heroStatValue}>{pageCounts.bunga + pageCounts.leaf}</Text>
-              <Text style={styles.heroStatLabel}>Scans</Text>
-            </View>
-            <View style={styles.heroStatCard}>
-              <Text style={styles.heroStatValue}>{pageCounts.other}</Text>
-              <Text style={styles.heroStatLabel}>Community</Text>
-            </View>
-          </View>
+          <AppView style={styles.heroStatsRow}>
+            <AppView style={styles.heroStatCard}>
+              <AppText style={styles.heroStatValue}>{filteredActivities.length}</AppText>
+              <AppText style={styles.heroStatLabel}>Visible</AppText>
+            </AppView>
+            <AppView style={styles.heroStatCard}>
+              <AppText style={styles.heroStatValue}>{pageCounts.bunga + pageCounts.leaf}</AppText>
+              <AppText style={styles.heroStatLabel}>Scans</AppText>
+            </AppView>
+            <AppView style={styles.heroStatCard}>
+              <AppText style={styles.heroStatValue}>{pageCounts.other}</AppText>
+              <AppText style={styles.heroStatLabel}>Community</AppText>
+            </AppView>
+          </AppView>
         </LinearGradient>
 
-        <View style={styles.controlsRow}>
-          <TouchableOpacity
+        <AppView style={styles.controlsRow}>
+          <AppTouchableOpacity
             style={[styles.sortButton, sortMenuVisible && styles.sortButtonActive]}
             onPress={() => {
               setExportMenuVisible(false);
@@ -651,10 +710,10 @@ export default function RecentActivitiesScreen({ navigation }) {
             }}
           >
             <MaterialCommunityIcons name="sort" size={18} color={sortMenuVisible ? '#FFFFFF' : colors.primary} />
-            <Text style={[styles.sortButtonText, sortMenuVisible && styles.sortButtonTextActive]}>{filterSort}</Text>
-          </TouchableOpacity>
+            <AppText style={[styles.sortButtonText, sortMenuVisible && styles.sortButtonTextActive]}>{filterSort}</AppText>
+          </AppTouchableOpacity>
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[
               styles.exportButton,
               exportMenuVisible && styles.exportButtonActive,
@@ -670,15 +729,15 @@ export default function RecentActivitiesScreen({ navigation }) {
             {exporting ? (
               <ActivityIndicator size="small" color="#FFFFFF" style={{ marginLeft: 6 }} />
             ) : (
-              <Text style={styles.exportButtonText}>Export</Text>
+              <AppText style={styles.exportButtonText}>Export</AppText>
             )}
-          </TouchableOpacity>
-        </View>
-      </View>
+          </AppTouchableOpacity>
+        </AppView>
+      </AppView>
       {/* Sort Menu */}
       {sortMenuVisible && (
-        <View style={styles.sortMenu}>
-          <TouchableOpacity
+        <AppView style={styles.sortMenu}>
+          <AppTouchableOpacity
             style={[styles.sortOption, filterSort === 'newest' && styles.sortOptionActive]}
             onPress={() => {
               setFilterSort('newest');
@@ -686,11 +745,11 @@ export default function RecentActivitiesScreen({ navigation }) {
               setSortMenuVisible(false);
             }}
           >
-            <Text style={[styles.sortOptionText, filterSort === 'newest' && styles.sortOptionTextActive]}>
+            <AppText style={[styles.sortOptionText, filterSort === 'newest' && styles.sortOptionTextActive]}>
               Newest First
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+            </AppText>
+          </AppTouchableOpacity>
+          <AppTouchableOpacity
             style={[styles.sortOption, filterSort === 'oldest' && styles.sortOptionActive]}
             onPress={() => {
               setFilterSort('oldest');
@@ -698,39 +757,39 @@ export default function RecentActivitiesScreen({ navigation }) {
               setSortMenuVisible(false);
             }}
           >
-            <Text style={[styles.sortOptionText, filterSort === 'oldest' && styles.sortOptionTextActive]}>
+            <AppText style={[styles.sortOptionText, filterSort === 'oldest' && styles.sortOptionTextActive]}>
               Oldest First
-            </Text>
-          </TouchableOpacity>
-        </View>
+            </AppText>
+          </AppTouchableOpacity>
+        </AppView>
       )}
 
       {/* Export Menu */}
       {exportMenuVisible && (
-        <View style={styles.exportMenu}>
-          <View style={styles.exportHeader}>
-            <Text style={styles.exportTitle}>Export Report</Text>
-            <TouchableOpacity onPress={() => setExportMenuVisible(false)}>
+        <AppView style={styles.exportMenu}>
+          <AppView style={styles.exportHeader}>
+            <AppText style={styles.exportTitle}>Export Report</AppText>
+            <AppTouchableOpacity onPress={() => setExportMenuVisible(false)}>
               <MaterialCommunityIcons name="close" size={20} color={colors.textLight} />
-            </TouchableOpacity>
-          </View>
+            </AppTouchableOpacity>
+          </AppView>
 
-          <Text style={styles.exportSubtitle}>Current filters for this export</Text>
-          <View style={styles.exportChipRow}>
-            <View style={styles.exportChip}>
+          <AppText style={styles.exportSubtitle}>Current filters for this export</AppText>
+          <AppView style={styles.exportChipRow}>
+            <AppView style={styles.exportChip}>
               <MaterialCommunityIcons name="filter-variant" size={14} color={colors.primary} />
-              <Text style={styles.exportChipText}>{getExportFilterLabel()}</Text>
-            </View>
-            <View style={styles.exportChip}>
+              <AppText style={styles.exportChipText}>{getExportFilterLabel()}</AppText>
+            </AppView>
+            <AppView style={styles.exportChip}>
               <MaterialCommunityIcons name="sort" size={14} color={colors.primary} />
-              <Text style={styles.exportChipText}>
+              <AppText style={styles.exportChipText}>
                 {filterSort === 'newest' ? 'Newest First' : 'Oldest First'}
-              </Text>
-            </View>
-          </View>
+              </AppText>
+            </AppView>
+          </AppView>
 
-          <Text style={styles.exportLabel}>Notes (optional)</Text>
-          <TextInput
+          <AppText style={styles.exportLabel}>Notes (optional)</AppText>
+          <AppTextInput
             value={exportNotes}
             onChangeText={setExportNotes}
             placeholder="Example: Weekly report for team review"
@@ -741,19 +800,19 @@ export default function RecentActivitiesScreen({ navigation }) {
             style={styles.exportNotesInput}
             textAlignVertical="top"
           />
-          <Text style={styles.exportCounter}>{exportNotes.length}/1000</Text>
+          <AppText style={styles.exportCounter}>{exportNotes.length}/1000</AppText>
 
-          <View style={styles.exportActionRow}>
-            <TouchableOpacity
+          <AppView style={styles.exportActionRow}>
+            <AppTouchableOpacity
               style={[styles.exportActionBtn, exporting && { opacity: 0.6 }]}
               onPress={handleExportPDF}
               disabled={exporting}
             >
               <MaterialCommunityIcons name="file-pdf-box" size={18} color="#FFFFFF" />
-              <Text style={styles.exportActionBtnText}>{exporting ? 'Exporting...' : 'PDF'}</Text>
-            </TouchableOpacity>
+              <AppText style={styles.exportActionBtnText}>{exporting ? 'Exporting...' : 'PDF'}</AppText>
+            </AppTouchableOpacity>
 
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={[
                 styles.exportActionBtn,
                 styles.exportActionBtnSecondary,
@@ -763,51 +822,51 @@ export default function RecentActivitiesScreen({ navigation }) {
               disabled={exporting}
             >
               <MaterialCommunityIcons name="file-word-box" size={18} color="#FFFFFF" />
-              <Text style={styles.exportActionBtnText}>{exporting ? 'Exporting...' : 'Word'}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+              <AppText style={styles.exportActionBtnText}>{exporting ? 'Exporting...' : 'Word'}</AppText>
+            </AppTouchableOpacity>
+          </AppView>
+        </AppView>
       )}
 
       {/* Filter Toggle Button */}
-      <View style={styles.filterHeaderContainer}>
-        <View style={styles.activeFilterMeta}>
-          <View style={styles.activeFilterChip}>
+      <AppView style={styles.filterHeaderContainer}>
+        <AppView style={styles.activeFilterMeta}>
+          <AppView style={styles.activeFilterChip}>
             <MaterialCommunityIcons name="filter-variant" size={14} color={colors.primary} />
-            <Text style={styles.activeFilterChipText}>{getExportFilterLabel()}</Text>
-          </View>
-          <View style={styles.activeFilterChip}>
+            <AppText style={styles.activeFilterChipText}>{getExportFilterLabel()}</AppText>
+          </AppView>
+          <AppView style={styles.activeFilterChip}>
             <MaterialCommunityIcons name="sort" size={14} color={colors.primary} />
-            <Text style={styles.activeFilterChipText}>
+            <AppText style={styles.activeFilterChipText}>
               {filterSort === 'newest' ? 'Newest First' : 'Oldest First'}
-            </Text>
-          </View>
-        </View>
+            </AppText>
+          </AppView>
+        </AppView>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.filterToggleButton}
           onPress={() => setFilterExpanded(!filterExpanded)}
         >
-          <MaterialCommunityIcons 
-            name={filterExpanded ? 'chevron-up' : 'chevron-down'} 
-            size={20} 
-            color={colors.primary} 
+          <MaterialCommunityIcons
+            name={filterExpanded ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={colors.primary}
           />
-          <Text style={styles.filterToggleText}>
+          <AppText style={styles.filterToggleText}>
             Filters
-          </Text>
-          <View style={styles.filterBadge}>
-            <Text style={styles.filterBadgeText}>
+          </AppText>
+          <AppView style={styles.filterBadge}>
+            <AppText style={styles.filterBadgeText}>
               {getFilterBadgeLabel()}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+            </AppText>
+          </AppView>
+        </AppTouchableOpacity>
+      </AppView>
 
       {/* Filter Buttons - Vertical Toggle Layout */}
       {filterExpanded && (
-        <View style={styles.filterPanelExpanded}>
-          <TouchableOpacity
+        <AppView style={styles.filterPanelExpanded}>
+          <AppTouchableOpacity
             style={[
               styles.filterToggle,
               activityFilter === 'all' && styles.filterToggleActive
@@ -818,20 +877,20 @@ export default function RecentActivitiesScreen({ navigation }) {
               setFilterExpanded(false);
             }}
           >
-            <View style={[styles.filterToggleCircle, activityFilter === 'all' && styles.filterToggleCircleActive]}>
-              {activityFilter === 'all' && <View style={styles.filterToggleDot} />}
-            </View>
-            <Text style={[
+            <AppView style={[styles.filterToggleCircle, activityFilter === 'all' && styles.filterToggleCircleActive]}>
+              {activityFilter === 'all' && <AppView style={styles.filterToggleDot} />}
+            </AppView>
+            <AppText style={[
               styles.filterToggleLabel,
               activityFilter === 'all' && styles.filterToggleLabelActive
             ]}>
               Show All Activities
-            </Text>
-          </TouchableOpacity>
+            </AppText>
+          </AppTouchableOpacity>
 
-          <View style={styles.filterDivider} />
+          <AppView style={styles.filterDivider} />
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[
               styles.filterToggle,
               activityFilter === 'BUNGA_ANALYSIS' && styles.filterToggleActive
@@ -842,23 +901,23 @@ export default function RecentActivitiesScreen({ navigation }) {
               setFilterExpanded(false);
             }}
           >
-            <View style={[styles.filterToggleCircle, activityFilter === 'BUNGA_ANALYSIS' && styles.filterToggleCircleActive]}>
-              {activityFilter === 'BUNGA_ANALYSIS' && <View style={styles.filterToggleDot} />}
-            </View>
-            <View style={styles.filterToggleLabelRow}>
+            <AppView style={[styles.filterToggleCircle, activityFilter === 'BUNGA_ANALYSIS' && styles.filterToggleCircleActive]}>
+              {activityFilter === 'BUNGA_ANALYSIS' && <AppView style={styles.filterToggleDot} />}
+            </AppView>
+            <AppView style={styles.filterToggleLabelRow}>
               <Image source={bungaLogo} style={styles.filterToggleLogo} resizeMode="contain" />
-              <Text style={[
+              <AppText style={[
                 styles.filterToggleLabel,
                 activityFilter === 'BUNGA_ANALYSIS' && styles.filterToggleLabelActive
               ]}>
                 Peppercorn Analysis
-              </Text>
-            </View>
-          </TouchableOpacity>
+              </AppText>
+            </AppView>
+          </AppTouchableOpacity>
 
-          <View style={styles.filterDivider} />
+          <AppView style={styles.filterDivider} />
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[
               styles.filterToggle,
               activityFilter === 'LEAF_ANALYSIS' && styles.filterToggleActive
@@ -869,20 +928,20 @@ export default function RecentActivitiesScreen({ navigation }) {
               setFilterExpanded(false);
             }}
           >
-            <View style={[styles.filterToggleCircle, activityFilter === 'LEAF_ANALYSIS' && styles.filterToggleCircleActive]}>
-              {activityFilter === 'LEAF_ANALYSIS' && <View style={styles.filterToggleDot} />}
-            </View>
-            <Text style={[
+            <AppView style={[styles.filterToggleCircle, activityFilter === 'LEAF_ANALYSIS' && styles.filterToggleCircleActive]}>
+              {activityFilter === 'LEAF_ANALYSIS' && <AppView style={styles.filterToggleDot} />}
+            </AppView>
+            <AppText style={[
               styles.filterToggleLabel,
               activityFilter === 'LEAF_ANALYSIS' && styles.filterToggleLabelActive
             ]}>
               🍃 Leaf Disease
-            </Text>
-          </TouchableOpacity>
+            </AppText>
+          </AppTouchableOpacity>
 
-          <View style={styles.filterDivider} />
+          <AppView style={styles.filterDivider} />
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[
               styles.filterToggle,
               activityFilter === 'FORUM_POST' && styles.filterToggleActive
@@ -893,20 +952,20 @@ export default function RecentActivitiesScreen({ navigation }) {
               setFilterExpanded(false);
             }}
           >
-            <View style={[styles.filterToggleCircle, activityFilter === 'FORUM_POST' && styles.filterToggleCircleActive]}>
-              {activityFilter === 'FORUM_POST' && <View style={styles.filterToggleDot} />}
-            </View>
-            <Text style={[
+            <AppView style={[styles.filterToggleCircle, activityFilter === 'FORUM_POST' && styles.filterToggleCircleActive]}>
+              {activityFilter === 'FORUM_POST' && <AppView style={styles.filterToggleDot} />}
+            </AppView>
+            <AppText style={[
               styles.filterToggleLabel,
               activityFilter === 'FORUM_POST' && styles.filterToggleLabelActive
             ]}>
               💬 Forum Posts
-            </Text>
-          </TouchableOpacity>
+            </AppText>
+          </AppTouchableOpacity>
 
-          <View style={styles.filterDivider} />
+          <AppView style={styles.filterDivider} />
 
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={[
               styles.filterToggle,
               activityFilter === 'SAVED_LOCATION' && styles.filterToggleActive
@@ -917,26 +976,26 @@ export default function RecentActivitiesScreen({ navigation }) {
               setFilterExpanded(false);
             }}
           >
-            <View style={[styles.filterToggleCircle, activityFilter === 'SAVED_LOCATION' && styles.filterToggleCircleActive]}>
-              {activityFilter === 'SAVED_LOCATION' && <View style={styles.filterToggleDot} />}
-            </View>
-            <Text style={[
+            <AppView style={[styles.filterToggleCircle, activityFilter === 'SAVED_LOCATION' && styles.filterToggleCircleActive]}>
+              {activityFilter === 'SAVED_LOCATION' && <AppView style={styles.filterToggleDot} />}
+            </AppView>
+            <AppText style={[
               styles.filterToggleLabel,
               activityFilter === 'SAVED_LOCATION' && styles.filterToggleLabelActive
             ]}>
               📍 Saved Locations
-            </Text>
-          </TouchableOpacity>
-        </View>
+            </AppText>
+          </AppTouchableOpacity>
+        </AppView>
       )}
 
       {/* Activities List */}
-      <View style={styles.scrollContent}>
+      <AppView style={styles.scrollContent}>
         {loading && page === 1 ? (
-          <View style={styles.loaderContainer}>
+          <AppView style={styles.loaderContainer}>
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loaderText}>Loading activities...</Text>
-          </View>
+            <AppText style={styles.loaderText}>Loading activities...</AppText>
+          </AppView>
         ) : filteredActivities.length > 0 ? (
           <>
             {pagedActivities.map((activity, index) => (
@@ -944,40 +1003,40 @@ export default function RecentActivitiesScreen({ navigation }) {
             ))}
 
             {/* Pagination Controls */}
-            <View style={styles.paginationContainer}>
-              <TouchableOpacity
+            <AppView style={styles.paginationContainer}>
+              <AppTouchableOpacity
                 style={[styles.paginationButton, page === 1 && styles.paginationButtonDisabled]}
                 onPress={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
               >
                 <Feather name="chevron-left" size={20} color={page === 1 ? colors.border : colors.primary} />
-                <Text style={[styles.paginationButtonText, page === 1 && styles.paginationButtonTextDisabled]}>
+                <AppText style={[styles.paginationButtonText, page === 1 && styles.paginationButtonTextDisabled]}>
                   Previous
-                </Text>
-              </TouchableOpacity>
+                </AppText>
+              </AppTouchableOpacity>
 
-              <View style={styles.pageIndicator}>
-                <Text style={styles.pageIndicatorText}>{page} / {totalPages}</Text>
-              </View>
+              <AppView style={styles.pageIndicator}>
+                <AppText style={styles.pageIndicatorText}>{page} / {totalPages}</AppText>
+              </AppView>
 
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[styles.paginationButton, page === totalPages && styles.paginationButtonDisabled]}
                 onPress={() => setPage(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}
               >
-                <Text style={[styles.paginationButtonText, page === totalPages && styles.paginationButtonTextDisabled]}>
+                <AppText style={[styles.paginationButtonText, page === totalPages && styles.paginationButtonTextDisabled]}>
                   Next
-                </Text>
+                </AppText>
                 <Feather name="chevron-right" size={20} color={page === totalPages ? colors.border : colors.primary} />
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
           </>
         ) : (
           renderEmptyState()
         )}
-      </View>
+      </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

@@ -136,19 +136,43 @@ exports.updateProfile = async (req, res) => {
 
     // Handle address fields
     const addressFields = {};
-    
+
+    if (req.body.region !== undefined) {
+      addressFields.region = req.body.region?.trim() || '';
+    }
+
+    if (req.body.regionCode !== undefined) {
+      addressFields.regionCode = req.body.regionCode?.trim() || '';
+    }
+
+    if (req.body.province !== undefined) {
+      addressFields.province = req.body.province?.trim() || '';
+    }
+
+    if (req.body.provinceCode !== undefined) {
+      addressFields.provinceCode = req.body.provinceCode?.trim() || '';
+    }
+
     if (req.body.city !== undefined) {
       addressFields.city = req.body.city?.trim() || '';
     }
-    
+
+    if (req.body.cityCode !== undefined) {
+      addressFields.cityCode = req.body.cityCode?.trim() || '';
+    }
+
     if (req.body.barangay !== undefined) {
       addressFields.barangay = req.body.barangay?.trim() || '';
     }
-    
+
+    if (req.body.barangayCode !== undefined) {
+      addressFields.barangayCode = req.body.barangayCode?.trim() || '';
+    }
+
     if (req.body.street !== undefined) {
       addressFields.street = req.body.street?.trim() || '';
     }
-    
+
     if (req.body.zipcode !== undefined) {
       const zipcode = req.body.zipcode?.trim() || '';
       // Validate zipcode if provided
@@ -160,11 +184,12 @@ exports.updateProfile = async (req, res) => {
       }
       addressFields.zipcode = zipcode;
     }
-    
-    // Only add address if any field has value
-    const hasAddressData = Object.values(addressFields).some(value => value !== '');
-    if (hasAddressData) {
-      updateData.address = addressFields;
+
+    // Update only submitted address fields so older clients retain newer location data.
+    if (Object.values(addressFields).some(value => value !== '')) {
+      Object.entries(addressFields).forEach(([field, value]) => {
+        updateData[`address.${field}`] = value;
+      });
     }
 
     // Handle avatar upload

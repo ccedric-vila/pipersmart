@@ -1,3 +1,6 @@
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import axios from 'axios';
@@ -53,27 +56,27 @@ export default function ChangePassword({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Change Password</Text>
+    <AppView style={styles.container}>
+      <AppText style={styles.title}>Change Password</AppText>
 
-      {message ? <Text style={styles.success}>{message}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {message ? <AppText style={styles.success}>{message}</AppText> : null}
+      {error ? <AppText style={styles.error}>{error}</AppText> : null}
 
-      <TextInput
+      <AppTextInput
         placeholder="Current Password"
         value={currentPassword}
         onChangeText={setCurrentPassword}
         secureTextEntry
         style={styles.input}
       />
-      <TextInput
+      <AppTextInput
         placeholder="New Password"
         value={newPassword}
         onChangeText={setNewPassword}
         secureTextEntry
         style={styles.input}
       />
-      <TextInput
+      <AppTextInput
         placeholder="Confirm New Password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
@@ -88,7 +91,7 @@ export default function ChangePassword({ navigation }) {
       />
 
       {loading && <ActivityIndicator style={{ marginTop: 10 }} />}
-    </View>
+    </AppView>
   );
 }
 

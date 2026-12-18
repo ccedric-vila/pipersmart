@@ -28,8 +28,8 @@ const bungaAnalysisSchema = new mongoose.Schema({
     // Ripeness: "Ripe", "Unripe", "Rotten"
     ripeness: {
       type: String,
-      enum: ['Ripe', 'Unripe', 'Rotten'],
-      required: true
+      enum: ['Ripe', 'Unripe', 'Rotten', null],
+      default: null
     },
     ripeness_percentage: {
       type: Number,
@@ -58,6 +58,17 @@ const bungaAnalysisSchema = new mongoose.Schema({
       type: String,
       enum: ['Premium', 'Standard', 'Commercial', 'Reject', 'Unknown'],
       default: 'Unknown'
+    },
+    variant_class: {
+      type: String,
+      enum: ['TAGALOG', 'TAIWAN', null],
+      default: null
+    },
+    variant_confidence: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: null
     }
   },
   processingTime: {

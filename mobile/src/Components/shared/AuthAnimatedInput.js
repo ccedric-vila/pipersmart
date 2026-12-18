@@ -1,6 +1,8 @@
 import React from 'react';
-import { Animated, TextInput, View, StyleSheet } from 'react-native';
+import { Animated, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import AppTextInput from './AppTextInput';
+import { useAppPreferences } from '../../context/AppPreferencesContext';
 
 const AuthAnimatedInput = React.forwardRef(({
   label,
@@ -14,9 +16,10 @@ const AuthAnimatedInput = React.forwardRef(({
   inputStyle,
   ...inputProps
 }, ref) => {
+  const { colors, theme, textScale, t } = useAppPreferences();
   const borderColor = focusAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#E8F6F0', '#27AE60'],
+    outputRange: [theme === 'dark' ? colors.border : '#E8F6F0', colors.accent],
   });
   const labelTranslate = focusAnim.interpolate({
     inputRange: [0, 1],
@@ -28,7 +31,7 @@ const AuthAnimatedInput = React.forwardRef(({
   });
   const labelColor = focusAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#52866A', '#27AE60'],
+    outputRange: [colors.muted, colors.accent],
   });
   const activeColor = error ? '#FF6B6B' : validEmail ? '#27AE60' : null;
 
@@ -36,12 +39,13 @@ const AuthAnimatedInput = React.forwardRef(({
     <View style={[styles.inputContainer, containerStyle]}>
       <Animated.View style={[
         styles.inputWrapper,
+        { backgroundColor: theme === 'dark' ? colors.surface : 'rgba(255,255,255,0.9)' },
         { borderColor: activeColor || borderColor },
       ]}>
         <Feather
           name={icon}
           size={20}
-          color={activeColor || '#52866A'}
+          color={activeColor || colors.muted}
           style={styles.icon}
         />
         <View style={styles.inputContent}>
@@ -50,13 +54,14 @@ const AuthAnimatedInput = React.forwardRef(({
             {
               transform: [{ translateY: labelTranslate }, { scale: labelScale }],
               color: activeColor || labelColor,
+              fontSize: 14 * textScale,
             },
           ]}>
-            {label}
+            {t(label)}
           </Animated.Text>
-          <TextInput
+          <AppTextInput
             ref={ref}
-            style={[styles.input, inputStyle]}
+            style={[styles.input, inputStyle, { color: colors.text }]}
             placeholder=""
             placeholderTextColor="transparent"
             onFocus={() => Animated.timing(focusAnim, {

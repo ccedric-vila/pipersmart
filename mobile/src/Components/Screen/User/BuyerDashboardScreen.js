@@ -1,3 +1,6 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -7,9 +10,7 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
-  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -17,6 +18,12 @@ import * as Location from 'expo-location';
 import MobileHeader from '../../shared/MobileHeader';
 import { getUser, logout } from '../../utils/helpers';
 import { getWeatherData } from '../../../utils/weatherService';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import { useAppPreferences } from '../../../context/AppPreferencesContext';
+
+const Text = AppText;
+const View = AppView;
 
 const features = [
   { title: 'Piper Knowledge', icon: 'book-open', screen: 'PiperKnowledge', color: '#1565C0', tint: '#E3F2FD' },
@@ -28,6 +35,7 @@ const features = [
 ];
 
 export default function BuyerDashboardScreen({ navigation }) {
+  const { colors, theme, t } = useAppPreferences();
   const [user, setUser] = useState(null);
   const [weather, setWeather] = useState(null);
   const [weatherLocation, setWeatherLocation] = useState(null);
@@ -151,8 +159,11 @@ export default function BuyerDashboardScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#0E3B2E" />
+    <AppSafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <AppStatusBar
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <MobileHeader
         navigation={navigation}
         drawerOpen={drawerOpen}
@@ -164,66 +175,66 @@ export default function BuyerDashboardScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.greetingRow}>
-          <View style={styles.greeting}>
-            <Text style={styles.eyebrow}>BUYER</Text>
-            <Text style={styles.title}>
-              Welcome{user?.name ? `, ${user.name.trim().split(/\s+/)[0]}` : ''}
-            </Text>
-            <Text style={styles.subtitle}>What would you like to explore today?</Text>
-          </View>
-          <TouchableOpacity
+        <AppView style={styles.greetingRow}>
+          <AppView style={styles.greeting}>
+            <AppText style={[styles.eyebrow, { fontSize: 11 }]}>{t('buyer')}</AppText>
+            <AppText style={[styles.title, { color: colors.text, fontSize: 24 }]}>
+              {t('welcome')}{user?.name ? `, ${user.name.trim().split(/\s+/)[0]}` : ''}
+            </AppText>
+            <AppText style={[styles.subtitle, { fontSize: 13 }]}>{t('exploreToday')}</AppText>
+          </AppView>
+          <AppTouchableOpacity
             style={styles.weatherSummary}
             onPress={handleWeatherPress}
             accessibilityRole="button"
             accessibilityLabel={locationSettingsRequired ? 'Open app settings to enable location' : 'Get weather for your location'}
             activeOpacity={0.8}
           >
-            <View style={styles.weatherTopRow}>
+            <AppView style={styles.weatherTopRow}>
               <Feather name="cloud" size={17} color="#237A4B" />
               {weatherLoading ? (
                 <ActivityIndicator size="small" color="#237A4B" />
               ) : (
-                <Text style={styles.weatherTemperature}>
+                <AppText style={styles.weatherTemperature}>
                   {weather ? `${weather.temp}°C` : '--'}
-                </Text>
+                </AppText>
               )}
-            </View>
-            <Text style={styles.weatherCondition} numberOfLines={1}>
+            </AppView>
+            <AppText style={styles.weatherCondition} numberOfLines={1}>
               {weather?.isFallback ? 'Saved forecast' : weather?.condition || weatherMessage || 'Tap to get local weather'}
-            </Text>
-            <Text style={styles.weatherLocation} numberOfLines={1}>
+            </AppText>
+            <AppText style={styles.weatherLocation} numberOfLines={1}>
               {weatherLocation || (weatherLoading ? 'Locating...' : 'Your location')}
-            </Text>
-          </TouchableOpacity>
-        </View>
+            </AppText>
+          </AppTouchableOpacity>
+        </AppView>
 
-        <TouchableOpacity
+        <AppTouchableOpacity
           style={styles.marketplaceCard}
           onPress={() => navigation.navigate('MarketplaceBrowse')}
           accessibilityRole="button"
           accessibilityLabel="Browse the PiperSmart Marketplace"
           activeOpacity={0.82}
         >
-          <View style={styles.marketplaceIcon}>
+          <AppView style={styles.marketplaceIcon}>
             <Feather name="shopping-cart" size={23} color="#FFFFFF" />
-          </View>
-          <View style={styles.marketplaceText}>
-            <Text style={styles.marketplaceTitle}>Browse Marketplace</Text>
-            <Text style={styles.marketplaceSubtitle}>
+          </AppView>
+          <AppView style={styles.marketplaceText}>
+            <AppText style={[styles.marketplaceTitle, { fontSize: 16 }]}>{t('browseMarketplace')}</AppText>
+            <AppText style={styles.marketplaceSubtitle}>
               Pepper, seedlings, and farming supplies
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
           <Feather name="arrow-right" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        </AppTouchableOpacity>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick access</Text>
-        </View>
+        <AppView style={styles.sectionHeader}>
+          <AppText style={[styles.sectionTitle, { color: colors.text, fontSize: 17 }]}>{t('quickAccess')}</AppText>
+        </AppView>
 
-        <View style={styles.featureGrid}>
+        <AppView style={styles.featureGrid}>
           {features.map((feature) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={feature.screen}
               style={styles.featureCard}
               onPress={() => navigation.navigate(feature.screen)}
@@ -231,16 +242,16 @@ export default function BuyerDashboardScreen({ navigation }) {
               accessibilityLabel={feature.title}
               activeOpacity={0.82}
             >
-              <View style={[styles.featureIcon, { backgroundColor: feature.tint }]}>
+              <AppView style={[styles.featureIcon, { backgroundColor: feature.tint }]}>
                 <Feather name={feature.icon} size={22} color={feature.color} />
-              </View>
-              <Text style={styles.featureTitle}>{feature.title}</Text>
+              </AppView>
+              <AppText style={styles.featureTitle}>{feature.title}</AppText>
               <Feather name="chevron-right" size={16} color="#789087" style={styles.featureArrow} />
-            </TouchableOpacity>
+            </AppTouchableOpacity>
           ))}
-        </View>
+        </AppView>
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

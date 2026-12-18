@@ -20,12 +20,14 @@ import MacromappingScreen from '../Screen/User/MacromappingScreen';
 import TestMapScreen from '../Screen/User/TestMapScreen';
 import BoundingBoxScreen from '../Screen/User/BoundingBoxScreen';
 import LeafAnalysisScreen from '../Screen/User/LeafAnalysisScreen';
+import OnnxWasmPocScreen from '../Screen/User/OnnxWasmPocScreen';
 import BungaRipenessScreen from '../Screen/User/BungaRipenessScreen';
 import ForumScreen from '../Screen/User/ForumScreen';
 import MessengerScreen from '../Screen/User/MessengerScreen';
 import KnowledgeScreen from '../Screen/User/KnowledgeScreen';
 import PiperbotScreen from '../Screen/User/piperbotScreen';
 import RecentActivitiesScreen from '../Screen/User/RecentActivitiesScreen';
+import SettingsScreen from '../Screen/User/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -128,13 +130,20 @@ export default function UserStack({ userRole }) {
       <Stack.Screen
         name="BoundingBoxTest"
         component={boundingBoxScreen}
-        options={{ headerShown: false }}
+        options={{ headerShown: false, contentStyle: { flex: 1 } }}
       />
       <Stack.Screen 
         name="LeafAnalysis" 
         component={analysisScreen}
         options={{ headerShown: false }}
       />
+      {__DEV__ && (
+        <Stack.Screen
+          name="OnnxWasmPoc"
+          component={OnnxWasmPocScreen}
+          options={{ title: 'Local ML proof' }}
+        />
+      )}
       <Stack.Screen 
         name="BungaRipeness" 
         component={bungaScreen}
@@ -153,6 +162,11 @@ export default function UserStack({ userRole }) {
       <Stack.Screen 
         name="RecentActivities" 
         component={RecentActivitiesScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

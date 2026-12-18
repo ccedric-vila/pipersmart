@@ -5,6 +5,7 @@ import AdminProfileScreen from '../Screen/Admin/AdminProfileScreen';
 import AdminUpdateProfileScreen from '../Screen/Admin/AdminUpdateProfileScreen';
 import LoginScreen from '../Screen/User/LoginScreen';
 import ForgotPassword from '../Screen/User/ForgotPassword';
+import SettingsScreen from '../Screen/User/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -16,6 +17,7 @@ export default function AdminStack() {
       <Stack.Screen name="AdminUpdateProfile" component={AdminUpdateProfileScreen} />
       <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
+      <Stack.Screen name="Settings" component={SettingsScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   );
 }

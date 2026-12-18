@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppStatusBar from '../../shared/AppStatusBar';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -145,13 +150,13 @@ export default function AboutScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#1B4D3E" />
+    <AppSafeAreaView style={styles.screen}>
+      <AppStatusBar barStyle="dark-content" backgroundColor="#1B4D3E" />
 
-      <View pointerEvents="none" style={styles.backgroundDecor}>
-        <View style={styles.decorOrbOne} />
-        <View style={styles.decorOrbTwo} />
-      </View>
+      <AppView pointerEvents="none" style={styles.backgroundDecor}>
+        <AppView style={styles.decorOrbOne} />
+        <AppView style={styles.decorOrbTwo} />
+      </AppView>
 
       <MobileHeader
         navigation={navigation}
@@ -178,269 +183,269 @@ export default function AboutScreen({ navigation }) {
             source={require('../../../../picsbl/logowalangbg.png')}
             style={styles.headerLogo}
           />
-          <Text style={styles.headerEyebrow}>About</Text>
-          <Text style={styles.headerTitle}>PiperSmart</Text>
-          <Text style={styles.tagline}>
+          <AppText style={styles.headerEyebrow}>About</AppText>
+          <AppText style={styles.headerTitle}>PiperSmart</AppText>
+          <AppText style={styles.tagline}>
             Revolutionizing Black Pepper Agriculture Through Intelligent Technology
-          </Text>
-          <View style={styles.visionBadge}>
-            <Text style={styles.visionText}>Empowering Farmers, Sustaining Excellence</Text>
-          </View>
+          </AppText>
+          <AppView style={styles.visionBadge}>
+            <AppText style={styles.visionText}>Empowering Farmers, Sustaining Excellence</AppText>
+          </AppView>
         </LinearGradient>
 
-        <View style={styles.tabContainer}>
+        <AppView style={styles.tabContainer}>
           {['overview', 'pepper', 'mission'].map((tab) => (
-            <TouchableOpacity
+            <AppTouchableOpacity
               key={tab}
               style={[styles.tabBtn, activeTab === tab && styles.tabBtnActive]}
               onPress={() => setActiveTab(tab)}
             >
-              <Text style={[styles.tabBtnText, activeTab === tab && styles.tabBtnTextActive]}>
+              <AppText style={[styles.tabBtnText, activeTab === tab && styles.tabBtnTextActive]}>
                 {tab === 'overview' ? 'Overview' : tab === 'pepper' ? 'Black Pepper' : 'About Us'}
-              </Text>
-            </TouchableOpacity>
+              </AppText>
+            </AppTouchableOpacity>
           ))}
-        </View>
+        </AppView>
 
         {activeTab === 'overview' && (
-          <View style={styles.tabContent}>
-            <View style={[styles.section, styles.overviewHeroSection]}>
-              <View style={styles.heroGlow} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.forestBadge]}>
+          <AppView style={styles.tabContent}>
+            <AppView style={[styles.section, styles.overviewHeroSection]}>
+              <AppView style={styles.heroGlow} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.forestBadge]}>
                   <Feather name="grid" size={18} color="#1B4D3E" />
-                </View>
-                <Text style={styles.sectionTitle}>Platform Features</Text>
-              </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>Platform Features</AppText>
+              </AppView>
 
-              <View style={styles.overviewGrid}>
+              <AppView style={styles.overviewGrid}>
                 {overviewFeatures.map((feature, idx) => (
-                  <TouchableOpacity
+                  <AppTouchableOpacity
                     key={idx}
                     activeOpacity={0.88}
                     style={styles.overviewCard}
                     onPress={() => handleFeatureNavigation(feature.route)}
                   >
-                    <View
+                    <AppView
                       style={[
                         styles.overviewIconWrap,
                         { backgroundColor: feature.tint, borderColor: feature.border },
                       ]}
                     >
                       <Feather name={feature.icon} size={20} color="#1B4D3E" />
-                    </View>
-                    <View style={styles.overviewTextWrap}>
-                      <Text style={styles.overviewFeatureTitle}>{feature.title}</Text>
-                      <Text style={styles.overviewFeatureDesc}>{feature.desc}</Text>
-                    </View>
-                    <View style={styles.overviewArrowWrap}>
+                    </AppView>
+                    <AppView style={styles.overviewTextWrap}>
+                      <AppText style={styles.overviewFeatureTitle}>{feature.title}</AppText>
+                      <AppText style={styles.overviewFeatureDesc}>{feature.desc}</AppText>
+                    </AppView>
+                    <AppView style={styles.overviewArrowWrap}>
                       <Feather name="arrow-up-right" size={16} color="#1B4D3E" />
-                    </View>
-                  </TouchableOpacity>
+                    </AppView>
+                  </AppTouchableOpacity>
                 ))}
-              </View>
-            </View>
+              </AppView>
+            </AppView>
 
             {false && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>🚀 Platform Features</Text>
+          <AppView style={styles.section}>
+            <AppText style={styles.sectionTitle}>🚀 Platform Features</AppText>
             {features.map((feature, idx) => (
-              <View key={idx} style={styles.featureCard}>
-                <Text style={styles.featureIcon}>{feature.icon}</Text>
-                <View style={styles.featureContent}>
-                  <Text style={styles.featureTitle}>{feature.title}</Text>
-                  <Text style={styles.featureDesc}>{feature.desc}</Text>
-                </View>
-              </View>
+              <AppView key={idx} style={styles.featureCard}>
+                <AppText style={styles.featureIcon}>{feature.icon}</AppText>
+                <AppView style={styles.featureContent}>
+                  <AppText style={styles.featureTitle}>{feature.title}</AppText>
+                  <AppText style={styles.featureDesc}>{feature.desc}</AppText>
+                </AppView>
+              </AppView>
             ))}
-          </View>
+          </AppView>
         )}
 
-          </View>
+          </AppView>
         )}
 
         {activeTab === 'pepper' && (
-          <View style={styles.tabContent}>
-            <View style={[styles.section, styles.heroSection]}>
-              <View style={styles.heroGlow} />
-              <View style={styles.heroTitleRow}>
-                <View style={styles.logoBadge}>
+          <AppView style={styles.tabContent}>
+            <AppView style={[styles.section, styles.heroSection]}>
+              <AppView style={styles.heroGlow} />
+              <AppView style={styles.heroTitleRow}>
+                <AppView style={styles.logoBadge}>
                   <Image source={require('../../../../picsbl/rara.png')} style={styles.sectionLogo} />
-                </View>
-                <Text style={[styles.sectionTitle, styles.heroTitle]}>Black Pepper: The King of Spices</Text>
-              </View>
-              <Text style={styles.sectionText}>
+                </AppView>
+                <AppText style={[styles.sectionTitle, styles.heroTitle]}>Black Pepper: The King of Spices</AppText>
+              </AppView>
+              <AppText style={styles.sectionText}>
                 Black pepper (Piper nigrum), often referred to as the "King of Spices" holds immense global significance, acting as a cornerstone of the international spice trade for thousands of years, a vital culinary staple, and a potent, multi-functional medicinal agent. Native to the Malabar Coast of India, it is currently the world's most traded spice, accounting for approximately 20% of all global spice imports.
-              </Text>
-            </View>
+              </AppText>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.amberAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.amberBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.amberAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.amberBadge]}>
                   <Feather name="dollar-sign" size={18} color="#955A19" />
-                </View>
-                <Text style={styles.sectionTitle}>💰 Historical and Economic Significance</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Historical Currency: "Black Gold"</Text>
-                <Text style={styles.benefitDesc}>In ancient and medieval times, black pepper was so highly valued it was used as a form of money, rent, and dowry, earning the nickname "black gold".</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Driver of Exploration</Text>
-                <Text style={styles.benefitDesc}>The desire to control trade routes from Asia to Europe in the 15th century fuelled the Age of Exploration, directly prompting voyages by explorers like Vasco da Gama.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Current Economic Value</Text>
-                <Text style={styles.benefitDesc}>The global black pepper market is a multi-billion dollar industry (projected at 7.2 billion USD by 2026). It is a crucial export crop for countries like Vietnam (the top producer), Brazil, Indonesia, and India, supporting thousands of smallholder farmers.</Text>
-              </View>
-            </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>💰 Historical and Economic Significance</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Historical Currency: "Black Gold"</AppText>
+                <AppText style={styles.benefitDesc}>In ancient and medieval times, black pepper was so highly valued it was used as a form of money, rent, and dowry, earning the nickname "black gold".</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Driver of Exploration</AppText>
+                <AppText style={styles.benefitDesc}>The desire to control trade routes from Asia to Europe in the 15th century fuelled the Age of Exploration, directly prompting voyages by explorers like Vasco da Gama.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Current Economic Value</AppText>
+                <AppText style={styles.benefitDesc}>The global black pepper market is a multi-billion dollar industry (projected at 7.2 billion USD by 2026). It is a crucial export crop for countries like Vietnam (the top producer), Brazil, Indonesia, and India, supporting thousands of smallholder farmers.</AppText>
+              </AppView>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.terracottaAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.terracottaBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.terracottaAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.terracottaBadge]}>
                   <Feather name="coffee" size={18} color="#8B4E1F" />
-                </View>
-                <Text style={styles.sectionTitle}>🍽️ Culinary Ubiquity</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Global Standard</Text>
-                <Text style={styles.benefitDesc}>It is one of the few seasonings, along with salt, that is used almost universally in kitchens, restaurants, and dining tables across the globe.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Flavor Profile</Text>
-                <Text style={styles.benefitDesc}>It provides a unique pungent, earthy, and aromatic flavor to dishes, making it essential in cuisines ranging from Asian to European.</Text>
-              </View>
-            </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>🍽️ Culinary Ubiquity</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Global Standard</AppText>
+                <AppText style={styles.benefitDesc}>It is one of the few seasonings, along with salt, that is used almost universally in kitchens, restaurants, and dining tables across the globe.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Flavor Profile</AppText>
+                <AppText style={styles.benefitDesc}>It provides a unique pungent, earthy, and aromatic flavor to dishes, making it essential in cuisines ranging from Asian to European.</AppText>
+              </AppView>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.mintAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.mintBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.mintAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.mintBadge]}>
                   <Feather name="activity" size={18} color="#186E59" />
-                </View>
-                <Text style={styles.sectionTitle}>🧬 Nutritional and Medicinal Significance</Text>
-              </View>
-              <Text style={styles.sectionText}>The primary active compound in black pepper is piperine, which is responsible for its pungent taste and extensive health benefits.</Text>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Digestive Aid</Text>
-                <Text style={styles.benefitDesc}>Piperine stimulates pancreatic and intestinal enzymes, enhancing digestion and nutrient absorption.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Bioenhancer</Text>
-                <Text style={styles.benefitDesc}>A critical function of black pepper is its ability to enhance the bioavailability of other nutrients and phytochemicals (e.g., increasing the absorption of curcumin from turmeric by up to 20-fold).</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Therapeutic Properties</Text>
-                <Text style={styles.benefitDesc}>It possesses antioxidant, antimicrobial, anti-inflammatory, and antidepressant properties. It is used in traditional medicines (Ayurveda, Unani) to treat respiratory issues, gastrointestinal issues, and to enhance immune function.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Potential Future Medicine</Text>
-                <Text style={styles.benefitDesc}>Research suggests piperine may have anti-cancer properties and potential in treating neurodegenerative conditions like Alzheimer's disease.</Text>
-              </View>
-            </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>🧬 Nutritional and Medicinal Significance</AppText>
+              </AppView>
+              <AppText style={styles.sectionText}>The primary active compound in black pepper is piperine, which is responsible for its pungent taste and extensive health benefits.</AppText>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Digestive Aid</AppText>
+                <AppText style={styles.benefitDesc}>Piperine stimulates pancreatic and intestinal enzymes, enhancing digestion and nutrient absorption.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Bioenhancer</AppText>
+                <AppText style={styles.benefitDesc}>A critical function of black pepper is its ability to enhance the bioavailability of other nutrients and phytochemicals (e.g., increasing the absorption of curcumin from turmeric by up to 20-fold).</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Therapeutic Properties</AppText>
+                <AppText style={styles.benefitDesc}>It possesses antioxidant, antimicrobial, anti-inflammatory, and antidepressant properties. It is used in traditional medicines (Ayurveda, Unani) to treat respiratory issues, gastrointestinal issues, and to enhance immune function.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Potential Future Medicine</AppText>
+                <AppText style={styles.benefitDesc}>Research suggests piperine may have anti-cancer properties and potential in treating neurodegenerative conditions like Alzheimer's disease.</AppText>
+              </AppView>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.sageAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.sageBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.sageAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.sageBadge]}>
                   <Feather name="briefcase" size={18} color="#406957" />
-                </View>
-                <Text style={styles.sectionTitle}>🏭 Industrial and Agricultural Use</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Food Industry</Text>
-                <Text style={styles.benefitDesc}>Beyond household use, it is a key ingredient in the processed food industry, used in meat products, sauces, and as a natural preservative due to its antimicrobial properties.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Cosmetics</Text>
-                <Text style={styles.benefitDesc}>It is used in the flavoring and fragrance industry.</Text>
-              </View>
-              <View style={styles.benefitCard}>
-                <Text style={styles.benefitTitle}>Agriculture</Text>
-                <Text style={styles.benefitDesc}>Black pepper is an excellent intercropping plant (often grown with coffee or in agroforestry systems), supporting sustainable agricultural practices, particularly in Asia.</Text>
-              </View>
-            </View>
-          </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>🏭 Industrial and Agricultural Use</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Food Industry</AppText>
+                <AppText style={styles.benefitDesc}>Beyond household use, it is a key ingredient in the processed food industry, used in meat products, sauces, and as a natural preservative due to its antimicrobial properties.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Cosmetics</AppText>
+                <AppText style={styles.benefitDesc}>It is used in the flavoring and fragrance industry.</AppText>
+              </AppView>
+              <AppView style={styles.benefitCard}>
+                <AppText style={styles.benefitTitle}>Agriculture</AppText>
+                <AppText style={styles.benefitDesc}>Black pepper is an excellent intercropping plant (often grown with coffee or in agroforestry systems), supporting sustainable agricultural practices, particularly in Asia.</AppText>
+              </AppView>
+            </AppView>
+          </AppView>
         )}
 
         {activeTab === 'mission' && (
-          <View style={styles.tabContent}>
-            <View style={[styles.section, styles.heroSection]}>
-              <View style={styles.heroGlow} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.forestBadge]}>
+          <AppView style={styles.tabContent}>
+            <AppView style={[styles.section, styles.heroSection]}>
+              <AppView style={styles.heroGlow} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.forestBadge]}>
                   <Feather name="target" size={18} color="#1B4D3E" />
-                </View>
-                <Text style={styles.sectionTitle}>🎯 Our Mission</Text>
-              </View>
-              <Text style={styles.missionText}>PiperSmart democratizes advanced agricultural intelligence for black pepper farmers worldwide by bridging traditional farming wisdom with cutting-edge technology. We empower farmers to detect crop diseases in real-time, optimize harvest timing, and connect with thriving community networks through AI-powered image analysis and precise crop grading. Our commitment is to maximize farmer profitability by providing market-grade classification that reduces waste and commands premium prices. We believe that breaking geographic isolation through community-driven intelligence accelerates the adoption of sustainable, high-yield cultivation methods.</Text>
-            </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>🎯 Our Mission</AppText>
+              </AppView>
+              <AppText style={styles.missionText}>PiperSmart democratizes advanced agricultural intelligence for black pepper farmers worldwide by bridging traditional farming wisdom with cutting-edge technology. We empower farmers to detect crop diseases in real-time, optimize harvest timing, and connect with thriving community networks through AI-powered image analysis and precise crop grading. Our commitment is to maximize farmer profitability by providing market-grade classification that reduces waste and commands premium prices. We believe that breaking geographic isolation through community-driven intelligence accelerates the adoption of sustainable, high-yield cultivation methods.</AppText>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.skyAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.skyBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.skyAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.skyBadge]}>
                   <Feather name="star" size={18} color="#2B6281" />
-                </View>
-                <Text style={styles.sectionTitle}>✨ Our Vision</Text>
-              </View>
-              <Text style={styles.sectionText}>We envision revolutionizing global black pepper agriculture by creating an interconnected, intelligent ecosystem that seamlessly bridges traditional farming wisdom with contemporary technology. By 2030, we aspire to empower 500,000+ farmers across Vietnam, India, Indonesia, Brazil, and emerging regions through data-driven precision farming that reduces crop losses by 30-40% and increases premium-grade yield by 25%+. In this vision, farmers own their agricultural data, global cooperatives leverage transparent pricing and blockchain certification, and 50 million crops generate unprecedented insights into pathology and optimization. We envision technology that respects regional traditions while delivering world-class innovation that sustains excellence for generations to come.</Text>
-            </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>✨ Our Vision</AppText>
+              </AppView>
+              <AppText style={styles.sectionText}>We envision revolutionizing global black pepper agriculture by creating an interconnected, intelligent ecosystem that seamlessly bridges traditional farming wisdom with contemporary technology. By 2030, we aspire to empower 500,000+ farmers across Vietnam, India, Indonesia, Brazil, and emerging regions through data-driven precision farming that reduces crop losses by 30-40% and increases premium-grade yield by 25%+. In this vision, farmers own their agricultural data, global cooperatives leverage transparent pricing and blockchain certification, and 50 million crops generate unprecedented insights into pathology and optimization. We envision technology that respects regional traditions while delivering world-class innovation that sustains excellence for generations to come.</AppText>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.roseAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.roseBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.roseAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.roseBadge]}>
                   <Feather name="shield" size={18} color="#8B3F63" />
-                </View>
-                <Text style={styles.sectionTitle}>💎 Core Values</Text>
-              </View>
-              <View style={styles.valuesGrid}>
-                <View style={[styles.valueColumn, styles.valueColumnLeft]}>
+                </AppView>
+                <AppText style={styles.sectionTitle}>💎 Core Values</AppText>
+              </AppView>
+              <AppView style={styles.valuesGrid}>
+                <AppView style={[styles.valueColumn, styles.valueColumnLeft]}>
                   {coreValues.slice(0, 3).map((item) => (
-                    <View key={item.title} style={styles.valueRow}>
-                      <Text style={styles.valueTitle}>{item.title}</Text>
-                      <Text style={styles.valueDesc}>{item.desc}</Text>
-                    </View>
+                    <AppView key={item.title} style={styles.valueRow}>
+                      <AppText style={styles.valueTitle}>{item.title}</AppText>
+                      <AppText style={styles.valueDesc}>{item.desc}</AppText>
+                    </AppView>
                   ))}
-                </View>
-                <View style={styles.valueColumn}>
+                </AppView>
+                <AppView style={styles.valueColumn}>
                   {coreValues.slice(3).map((item) => (
-                    <View key={item.title} style={styles.valueRow}>
-                      <Text style={styles.valueTitle}>{item.title}</Text>
-                      <Text style={styles.valueDesc}>{item.desc}</Text>
-                    </View>
+                    <AppView key={item.title} style={styles.valueRow}>
+                      <AppText style={styles.valueTitle}>{item.title}</AppText>
+                      <AppText style={styles.valueDesc}>{item.desc}</AppText>
+                    </AppView>
                   ))}
-                </View>
-              </View>
-            </View>
+                </AppView>
+              </AppView>
+            </AppView>
 
-            <View style={[styles.section, styles.decoratedSection]}>
-              <View style={[styles.topAccent, styles.goldAccent]} />
-              <View style={styles.decoratedHeader}>
-                <View style={[styles.iconBadge, styles.goldBadge]}>
+            <AppView style={[styles.section, styles.decoratedSection]}>
+              <AppView style={[styles.topAccent, styles.goldAccent]} />
+              <AppView style={styles.decoratedHeader}>
+                <AppView style={[styles.iconBadge, styles.goldBadge]}>
                   <Feather name="users" size={18} color="#8A6816" />
-                </View>
-                <Text style={styles.sectionTitle}>👨‍💻 Development Team</Text>
-              </View>
+                </AppView>
+                <AppText style={styles.sectionTitle}>👨‍💻 Development Team</AppText>
+              </AppView>
               {developers.map((dev, idx) => (
-                <View key={idx} style={styles.developerCard}>
+                <AppView key={idx} style={styles.developerCard}>
                   <Image source={devTeamImages[idx]} style={styles.devProfileImage} />
-                  <View style={styles.devInfo}>
-                    <Text style={styles.devName}>{dev}</Text>
-                    <Text style={styles.devRole}>Team Member</Text>
-                  </View>
-                </View>
+                  <AppView style={styles.devInfo}>
+                    <AppText style={styles.devName}>{dev}</AppText>
+                    <AppText style={styles.devRole}>Team Member</AppText>
+                  </AppView>
+                </AppView>
               ))}
-            </View>
-          </View>
+            </AppView>
+          </AppView>
         )}
 
-        <View style={styles.spacer} />
+        <AppView style={styles.spacer} />
       </ScrollView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 

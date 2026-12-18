@@ -1,3 +1,7 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -266,7 +270,7 @@ export default function RegisterScreen({ navigation, route }) {
   };
 
   return (
-    <View style={styles.container}>
+    <AppView style={styles.container}>
       {/* Solid green gradient background (no rotating photos) */}
       <LinearGradient
         colors={['#0E3B2E', '#087F5B']}
@@ -274,7 +278,7 @@ export default function RegisterScreen({ navigation, route }) {
         end={{ x: 0.6, y: 1.0 }}
         style={styles.overlay}
       />
-      <View pointerEvents="none" style={styles.backgroundDecor}>
+      <AppView pointerEvents="none" style={styles.backgroundDecor}>
         <Animated.View
           style={[
             styles.backgroundOrb,
@@ -339,12 +343,12 @@ export default function RegisterScreen({ navigation, route }) {
             },
           ]}
         />
-        <View style={[styles.backgroundRing, styles.backgroundRingTop]} />
-        <View style={[styles.backgroundRing, styles.backgroundRingBottom]} />
-      </View>
+        <AppView style={[styles.backgroundRing, styles.backgroundRingTop]} />
+        <AppView style={[styles.backgroundRing, styles.backgroundRingBottom]} />
+      </AppView>
 
-      <SafeAreaView style={styles.formSafeArea}>
-        <View style={styles.formWrapper}>
+      <AppSafeAreaView style={styles.formSafeArea}>
+        <AppView style={styles.formWrapper}>
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={24}
@@ -357,25 +361,25 @@ export default function RegisterScreen({ navigation, route }) {
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
             >
-              <View style={styles.formCard}>
+              <AppView style={styles.formCard}>
                 {/* Form Header */}
-                <View style={styles.formHeader}>
+                <AppView style={styles.formHeader}>
                   <Image source={logoImage} style={styles.formLogo} resizeMode="contain" />
-                  <Text style={styles.formTitle}>Create Account</Text>
-                  <Text style={styles.formSubtitle}>Join PiperSmart Today</Text>
-                </View>
+                  <AppText style={styles.formTitle}>Create Account</AppText>
+                  <AppText style={styles.formSubtitle}>Join PiperSmart Today</AppText>
+                </AppView>
 
                 {/* Form Inputs */}
-                <View style={styles.formContainer}>
-                <Text style={styles.roleLabel}>I am registering as a</Text>
-                <View style={styles.roleOptions}>
+                <AppView style={styles.formContainer}>
+                <AppText style={styles.roleLabel}>I am registering as a</AppText>
+                <AppView style={styles.roleOptions}>
                   {[
                     { value: 'farmer', label: 'Farmer', description: 'Grow and sell pepper products', icon: 'feather' },
                     { value: 'buyer', label: 'Buyer', description: 'Discover pepper products', icon: 'shopping-bag' },
                   ].map((option) => {
                     const selected = role === option.value;
                     return (
-                      <TouchableOpacity
+                      <AppTouchableOpacity
                         key={option.value}
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}
@@ -390,7 +394,7 @@ export default function RegisterScreen({ navigation, route }) {
                         }}
                         activeOpacity={0.8}
                       >
-                        <View style={styles.roleOptionHeader}>
+                        <AppView style={styles.roleOptionHeader}>
                           <Feather
                             name={option.icon}
                             size={20}
@@ -401,18 +405,18 @@ export default function RegisterScreen({ navigation, route }) {
                             size={18}
                             color={selected ? '#27AE60' : '#AABAB2'}
                           />
-                        </View>
-                        <View style={styles.roleOptionText}>
-                          <Text style={[styles.roleOptionTitle, selected && styles.roleOptionTitleSelected]}>
+                        </AppView>
+                        <AppView style={styles.roleOptionText}>
+                          <AppText style={[styles.roleOptionTitle, selected && styles.roleOptionTitleSelected]}>
                             {option.label}
-                          </Text>
-                          <Text style={styles.roleOptionDescription}>{option.description}</Text>
-                        </View>
-                      </TouchableOpacity>
+                          </AppText>
+                          <AppText style={styles.roleOptionDescription}>{option.description}</AppText>
+                        </AppView>
+                      </AppTouchableOpacity>
                     );
                   })}
-                </View>
-                {fieldErrors.role && <Text style={styles.roleErrorText}>{fieldErrors.role}</Text>}
+                </AppView>
+                {fieldErrors.role && <AppText style={styles.roleErrorText}>{fieldErrors.role}</AppText>}
 
                 <AnimatedInput
                   label="Full Name"
@@ -431,7 +435,7 @@ export default function RegisterScreen({ navigation, route }) {
                   autoComplete="name"
                   error={fieldErrors.name}
                 />
-                {fieldErrors.name && <Text style={styles.errorText}>{fieldErrors.name}</Text>}
+                {fieldErrors.name && <AppText style={styles.errorText}>{fieldErrors.name}</AppText>}
 
                 <AnimatedInput
                   label="Email Address"
@@ -452,9 +456,9 @@ export default function RegisterScreen({ navigation, route }) {
                   error={fieldErrors.email}
                   validEmail={email && validateEmail(email)}
                 />
-                {fieldErrors.email && <Text style={styles.errorText}>{fieldErrors.email}</Text>}
+                {fieldErrors.email && <AppText style={styles.errorText}>{fieldErrors.email}</AppText>}
                 {email && validateEmail(email) && !fieldErrors.email && (
-                  <Text style={styles.successText}>✓ Valid email</Text>
+                  <AppText style={styles.successText}>✓ Valid email</AppText>
                 )}
 
                 <AnimatedInput
@@ -472,7 +476,7 @@ export default function RegisterScreen({ navigation, route }) {
                   returnKeyType="next"
                   onSubmitEditing={() => confirmPasswordInput.current?.focus()}
                   rightElement={
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       onPress={() => setShowPassword(!showPassword)}
                       style={styles.eyeButton}
                       accessibilityRole="button"
@@ -481,61 +485,61 @@ export default function RegisterScreen({ navigation, route }) {
                       hitSlop={8}
                       activeOpacity={0.7}
                     >
-                      <Feather 
-                        name={showPassword ? "eye-off" : "eye"} 
-                        size={19} 
-                        color="#426F5B" 
+                      <Feather
+                        name={showPassword ? "eye-off" : "eye"}
+                        size={19}
+                        color="#426F5B"
                       />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   }
                   textContentType="newPassword"
                   autoComplete="password-new"
                   error={fieldErrors.password}
                 />
-                {fieldErrors.password && <Text style={styles.errorText}>{fieldErrors.password}</Text>}
-                
+                {fieldErrors.password && <AppText style={styles.errorText}>{fieldErrors.password}</AppText>}
+
                 {/* Password Strength Indicator */}
                 {password && (
-                  <View style={styles.passwordStrengthContainer}>
-                    <View style={styles.strengthBarContainer}>
-                      <View 
+                  <AppView style={styles.passwordStrengthContainer}>
+                    <AppView style={styles.strengthBarContainer}>
+                      <AppView
                         style={[
                           styles.strengthBar,
-                          { 
+                          {
                             width: `${(getPasswordStrength(password) / 5) * 100}%`,
                             backgroundColor: getPasswordStrengthColor(getPasswordStrength(password))
                           }
-                        ]} 
+                        ]}
                       />
-                    </View>
-                    <Text style={[styles.strengthLabel, { color: getPasswordStrengthColor(getPasswordStrength(password)) }]}>
+                    </AppView>
+                    <AppText style={[styles.strengthLabel, { color: getPasswordStrengthColor(getPasswordStrength(password)) }]}>
                       Strength: {getPasswordStrengthLabel(getPasswordStrength(password))}
-                    </Text>
+                    </AppText>
 
                     {/* Requirements Checklist */}
-                    <View style={styles.requirementsContainer}>
-                      <RequirementItem 
-                        met={password.length >= 8} 
-                        text="At least 8 characters" 
+                    <AppView style={styles.requirementsContainer}>
+                      <RequirementItem
+                        met={password.length >= 8}
+                        text="At least 8 characters"
                       />
-                      <RequirementItem 
-                        met={/[a-z]/.test(password)} 
-                        text="Lowercase letter (a-z)" 
+                      <RequirementItem
+                        met={/[a-z]/.test(password)}
+                        text="Lowercase letter (a-z)"
                       />
-                      <RequirementItem 
-                        met={/[A-Z]/.test(password)} 
-                        text="Uppercase letter (A-Z)" 
+                      <RequirementItem
+                        met={/[A-Z]/.test(password)}
+                        text="Uppercase letter (A-Z)"
                       />
-                      <RequirementItem 
-                        met={/[0-9]/.test(password)} 
-                        text="Number (0-9)" 
+                      <RequirementItem
+                        met={/[0-9]/.test(password)}
+                        text="Number (0-9)"
                       />
-                      <RequirementItem 
-                        met={/[^a-zA-Z0-9]/.test(password)} 
-                        text="Special character (!@#$%)" 
+                      <RequirementItem
+                        met={/[^a-zA-Z0-9]/.test(password)}
+                        text="Special character (!@#$%)"
                       />
-                    </View>
-                  </View>
+                    </AppView>
+                  </AppView>
                 )}
 
                 <AnimatedInput
@@ -552,7 +556,7 @@ export default function RegisterScreen({ navigation, route }) {
                   returnKeyType="done"
                   onSubmitEditing={handleRegister}
                   rightElement={
-                    <TouchableOpacity
+                    <AppTouchableOpacity
                       onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                       style={styles.eyeButton}
                       accessibilityRole="button"
@@ -561,25 +565,25 @@ export default function RegisterScreen({ navigation, route }) {
                       hitSlop={8}
                       activeOpacity={0.7}
                     >
-                      <Feather 
-                        name={showConfirmPassword ? "eye-off" : "eye"} 
-                        size={19} 
-                        color="#426F5B" 
+                      <Feather
+                        name={showConfirmPassword ? "eye-off" : "eye"}
+                        size={19}
+                        color="#426F5B"
                       />
-                    </TouchableOpacity>
+                    </AppTouchableOpacity>
                   }
                   textContentType="newPassword"
                   autoComplete="password-new"
                   error={fieldErrors.confirmPassword}
                 />
-                {fieldErrors.confirmPassword && <Text style={styles.errorText}>{fieldErrors.confirmPassword}</Text>}
+                {fieldErrors.confirmPassword && <AppText style={styles.errorText}>{fieldErrors.confirmPassword}</AppText>}
                 {confirmPassword && password === confirmPassword && !fieldErrors.confirmPassword && (
-                  <Text style={styles.successText}>✓ Passwords match</Text>
+                  <AppText style={styles.successText}>✓ Passwords match</AppText>
                 )}
 
                 {/* Terms & Conditions Checkbox */}
-                <View style={styles.termsContainer}>
-                  <TouchableOpacity
+                <AppView style={styles.termsContainer}>
+                  <AppTouchableOpacity
                     style={styles.checkbox}
                     onPress={() => setAgreedToTerms(!agreedToTerms)}
                   >
@@ -588,23 +592,23 @@ export default function RegisterScreen({ navigation, route }) {
                     ) : (
                       <Feather name="square" size={20} color="#C8E6C9" />
                     )}
-                  </TouchableOpacity>
-                  <View style={styles.termsTextContainer}>
-                    <Text style={styles.termsText}>I agree to the </Text>
-                    <TouchableOpacity onPress={() => setLegalModal('terms')}>
-                      <Text style={styles.termsLink}>Terms & Conditions</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.termsText}> and </Text>
-                    <TouchableOpacity onPress={() => setLegalModal('privacy')}>
-                      <Text style={styles.termsLink}>Privacy Policy</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
+                  </AppTouchableOpacity>
+                  <AppView style={styles.termsTextContainer}>
+                    <AppText style={styles.termsText}>I agree to the </AppText>
+                    <AppTouchableOpacity onPress={() => setLegalModal('terms')}>
+                      <AppText style={styles.termsLink}>Terms & Conditions</AppText>
+                    </AppTouchableOpacity>
+                    <AppText style={styles.termsText}> and </AppText>
+                    <AppTouchableOpacity onPress={() => setLegalModal('privacy')}>
+                      <AppText style={styles.termsLink}>Privacy Policy</AppText>
+                    </AppTouchableOpacity>
+                  </AppView>
+                </AppView>
+              </AppView>
 
               {/* Register Button */}
-              <View>
-                <TouchableOpacity
+              <AppView>
+                <AppTouchableOpacity
                   style={[
                     styles.registerButton,
                     { opacity: agreedToTerms ? 1 : 0.6 }
@@ -629,45 +633,45 @@ export default function RegisterScreen({ navigation, route }) {
                   </Animated.View>
 
                   {loading ? (
-                    <View style={styles.loadingRow}>
+                    <AppView style={styles.loadingRow}>
                       <ActivityIndicator size="small" color="#FFFFFF" />
-                      <Text style={styles.loadingText}>Creating account...</Text>
-                    </View>
+                      <AppText style={styles.loadingText}>Creating account...</AppText>
+                    </AppView>
                   ) : (
-                    <Text style={styles.buttonText}>Create Account</Text>
+                    <AppText style={styles.buttonText}>Create Account</AppText>
                   )}
-                </TouchableOpacity>
-              </View>
+                </AppTouchableOpacity>
+              </AppView>
 
               {/* Divider */}
-              {/* <View style={styles.divider}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>or</Text>
-                <View style={styles.dividerLine} />
-              </View> */}
+              {/* <AppView style={styles.divider}>
+                <AppView style={styles.dividerLine} />
+                <AppText style={styles.dividerText}>or</AppText>
+                <AppView style={styles.dividerLine} />
+              </AppView> */}
 
               {/* Social Login */}
-              {/* <TouchableOpacity
+              {/* <AppTouchableOpacity
                 style={styles.googleButton}
                 onPress={onGoogleButtonPress}
                 disabled={loading}
               >
                 <Feather name="chrome" size={20} color="#1B4D3E" />
-                <Text style={styles.googleButtonText}>Continue with Google</Text>
-              </TouchableOpacity> */}
+                <AppText style={styles.googleButtonText}>Continue with Google</AppText>
+              </AppTouchableOpacity> */}
 
               {/* Login Link */}
-              <View style={styles.loginContainer}>
-                <Text style={styles.loginText}>Already have an account? </Text>
-                <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('Login')}>
-                  <Text style={styles.loginLink}>Sign In</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+              <AppView style={styles.loginContainer}>
+                <AppText style={styles.loginText}>Already have an account? </AppText>
+                <AppTouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('Login')}>
+                  <AppText style={styles.loginLink}>Sign In</AppText>
+                </AppTouchableOpacity>
+              </AppView>
+            </AppView>
           </ScrollView>
         </KeyboardAvoidingView>
-      </View>
-    </SafeAreaView>
+      </AppView>
+    </AppSafeAreaView>
     <Modal
       visible={!!activeLegalDocument}
       transparent
@@ -675,74 +679,74 @@ export default function RegisterScreen({ navigation, route }) {
       statusBarTranslucent
       onRequestClose={() => setLegalModal(null)}
     >
-      <View style={styles.legalOverlay}>
-        <TouchableOpacity
+      <AppView style={styles.legalOverlay}>
+        <AppTouchableOpacity
           style={styles.legalBackdrop}
           activeOpacity={1}
           onPress={() => setLegalModal(null)}
           accessibilityLabel="Close legal information"
         />
         {activeLegalDocument && (
-          <View style={styles.legalCard}>
-            <View style={styles.legalHeader}>
-              <View style={styles.legalTitleContainer}>
-                <Text style={styles.legalEyebrow}>PIPERSMART</Text>
-                <Text style={styles.legalTitle}>{activeLegalDocument.title}</Text>
-              </View>
-              <TouchableOpacity
+          <AppView style={styles.legalCard}>
+            <AppView style={styles.legalHeader}>
+              <AppView style={styles.legalTitleContainer}>
+                <AppText style={styles.legalEyebrow}>PIPERSMART</AppText>
+                <AppText style={styles.legalTitle}>{activeLegalDocument.title}</AppText>
+              </AppView>
+              <AppTouchableOpacity
                 style={styles.legalCloseButton}
                 onPress={() => setLegalModal(null)}
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
                 <Feather name="x" size={20} color="#315B49" />
-              </TouchableOpacity>
-            </View>
-            <Text style={styles.legalIntro}>{activeLegalDocument.intro}</Text>
+              </AppTouchableOpacity>
+            </AppView>
+            <AppText style={styles.legalIntro}>{activeLegalDocument.intro}</AppText>
             <ScrollView
               style={styles.legalScroll}
               contentContainerStyle={styles.legalSections}
               showsVerticalScrollIndicator
             >
               {activeLegalDocument.sections.map((section) => (
-                <View key={section.title} style={styles.legalSection}>
-                  <Text style={styles.legalSectionTitle}>{section.title}</Text>
-                  <Text style={styles.legalSectionBody}>{section.body}</Text>
-                </View>
+                <AppView key={section.title} style={styles.legalSection}>
+                  <AppText style={styles.legalSectionTitle}>{section.title}</AppText>
+                  <AppText style={styles.legalSectionBody}>{section.body}</AppText>
+                </AppView>
               ))}
-              <Text style={styles.legalDisclaimer}>
+              <AppText style={styles.legalDisclaimer}>
                 This in-app summary is not a substitute for the complete policies approved by PiperSmart.
-              </Text>
+              </AppText>
             </ScrollView>
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={styles.legalDoneButton}
               onPress={() => setLegalModal(null)}
               activeOpacity={0.85}
             >
-              <Text style={styles.legalDoneText}>Close</Text>
-            </TouchableOpacity>
-          </View>
+              <AppText style={styles.legalDoneText}>Close</AppText>
+            </AppTouchableOpacity>
+          </AppView>
         )}
-      </View>
+      </AppView>
     </Modal>
-    </View>
+    </AppView>
   );
 }
 
 // Custom Input Component with Animated Border - MOVED OUTSIDE COMPONENT TO PREVENT RE-RENDERS
 // Requirement Item Component
 const RequirementItem = ({ met, text }) => (
-  <View style={styles.requirementItem}>
-    <Feather 
-      name={met ? 'check-circle' : 'circle'} 
-      size={16} 
+  <AppView style={styles.requirementItem}>
+    <Feather
+      name={met ? 'check-circle' : 'circle'}
+      size={16}
       color={met ? '#27AE60' : '#C8E6C9'}
       style={{ marginRight: 8 }}
     />
-    <Text style={[styles.requirementText, { color: '#000000' }]}>
+    <AppText style={[styles.requirementText, { color: '#000000' }]}>
       {text}
-    </Text>
-  </View>
+    </AppText>
+  </AppView>
 );
 
 

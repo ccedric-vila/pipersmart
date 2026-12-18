@@ -1,3 +1,8 @@
+import AppTouchableOpacity from '../../shared/AppTouchableOpacity';
+import AppTextInput from '../../shared/AppTextInput';
+import AppText from '../../shared/AppText';
+import AppView from '../../shared/AppView';
+import AppSafeAreaView from '../../shared/AppSafeAreaView';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -72,7 +77,7 @@ export default function ForgotPassword({ navigation, route }) {
   };
 
   const renderPasswordInput = (label, value, onChangeText) => (
-    <TextInput
+    <AppTextInput
       style={styles.input}
       placeholder={label}
       placeholderTextColor="#71847A"
@@ -88,29 +93,29 @@ export default function ForgotPassword({ navigation, route }) {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <AppSafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <TouchableOpacity
+          <AppTouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
             <Feather name="arrow-left" size={20} color="#1B4D3E" />
-          </TouchableOpacity>
+          </AppTouchableOpacity>
 
-          <View style={styles.header}>
-            <View style={styles.iconCircle}>
+          <AppView style={styles.header}>
+            <AppView style={styles.iconCircle}>
               <Feather name={isResetMode ? 'lock' : 'mail'} size={30} color="#27AE60" />
-            </View>
-            <Text style={styles.title}>
+            </AppView>
+            <AppText style={styles.title}>
               {resetComplete ? 'Password updated' : isResetMode ? 'Choose a new password' : 'Reset password'}
-            </Text>
-            <Text style={styles.subtitle}>
+            </AppText>
+            <AppText style={styles.subtitle}>
               {resetComplete
                 ? 'Your password has been changed. Sign in with your new password.'
                 : isResetMode
@@ -118,21 +123,21 @@ export default function ForgotPassword({ navigation, route }) {
                   : requestSent
                     ? 'If an account matches that email, a reset link is on its way. Open it on this device to choose a new password.'
                     : 'Enter your account email and we will send a secure reset link.'}
-            </Text>
-          </View>
+            </AppText>
+          </AppView>
 
           {!requestSent && !resetComplete && (
-            <View style={styles.form}>
+            <AppView style={styles.form}>
               {isResetMode ? (
                 <>
                   {renderPasswordInput('New password', password, setPassword)}
                   {renderPasswordInput('Confirm new password', confirmPassword, setConfirmPassword)}
-                  <Text style={styles.hint}>
+                  <AppText style={styles.hint}>
                     Use at least 8 characters with uppercase, lowercase, number, and special character.
-                  </Text>
+                  </AppText>
                 </>
               ) : (
-                <TextInput
+                <AppTextInput
                   style={styles.input}
                   placeholder="Email address"
                   placeholderTextColor="#71847A"
@@ -147,9 +152,9 @@ export default function ForgotPassword({ navigation, route }) {
                 />
               )}
 
-              {!!errorMessage && <Text style={styles.error}>{errorMessage}</Text>}
+              {!!errorMessage && <AppText style={styles.error}>{errorMessage}</AppText>}
 
-              <TouchableOpacity
+              <AppTouchableOpacity
                 style={[styles.submitButton, loading && styles.disabledButton]}
                 onPress={handleSubmit}
                 disabled={loading}
@@ -158,26 +163,26 @@ export default function ForgotPassword({ navigation, route }) {
                 {loading ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.submitText}>
+                  <AppText style={styles.submitText}>
                     {isResetMode ? 'Update password' : 'Send reset link'}
-                  </Text>
+                  </AppText>
                 )}
-              </TouchableOpacity>
-            </View>
+              </AppTouchableOpacity>
+            </AppView>
           )}
 
           {(requestSent || resetComplete) && (
-            <TouchableOpacity
+            <AppTouchableOpacity
               style={styles.submitButton}
               onPress={() => navigation.navigate('Login')}
               accessibilityRole="button"
             >
-              <Text style={styles.submitText}>Back to login</Text>
-            </TouchableOpacity>
+              <AppText style={styles.submitText}>Back to login</AppText>
+            </AppTouchableOpacity>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </AppSafeAreaView>
   );
 }
 
